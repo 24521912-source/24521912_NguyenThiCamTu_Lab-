@@ -138,7 +138,7 @@ Task statuses:
 | ID | Task | Dependency | Status |
 |---|---|---|---|
 | T01 | Project documentation | None | DONE |
-| T02 | Initialize backend project | T01 | TODO |
+| T02 | Initialize backend project | T01 | DONE |
 | T03 | Environment and database connection | T02 | TODO |
 | T04 | Implement EvidenceReel model | T03 | TODO |
 | T05 | Set up Express application | T03 | TODO |
