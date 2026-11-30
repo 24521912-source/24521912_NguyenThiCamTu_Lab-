@@ -41,7 +41,10 @@ function cancelled(request, reason) {
 export function createSendSupportMessage({ requestConsent, transport, createId = createRequestId }) {
     let inFlight = false;
 
-    return async function sendSupportMessage(input, { signal } = {}) {
+    // A per-call requestConsent lets the UI and a WebMCP agent share one
+    // executor (and its overlap guard) while using their own consent wrapper.
+    return async function sendSupportMessage(input, { signal, requestConsent: callConsent } = {}) {
+        const consent = callConsent ?? requestConsent;
         const validation = validateSupportMessageInput(input);
 
         if (!validation.ok) {
@@ -61,7 +64,7 @@ export function createSendSupportMessage({ requestConsent, transport, createId =
             return cancelled(null, 'The operation was aborted before approval was requested.');
         }
 
-        if (typeof requestConsent !== 'function') {
+        if (typeof consent !== 'function') {
             return cancelled(null, 'Human approval is not available, so nothing was sent.');
         }
 
@@ -77,7 +80,7 @@ export function createSendSupportMessage({ requestConsent, transport, createId =
             let decision;
 
             try {
-                decision = await requestConsent(request, { signal });
+                decision = await consent(request, { signal });
             } catch {
                 return cancelled(request, 'Approval could not be obtained, so nothing was sent.');
             }
