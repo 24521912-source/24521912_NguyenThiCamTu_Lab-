@@ -7,7 +7,7 @@ const sampleReel = {
   title: 'Demo Highlight 01',
   description: 'A sample video for testing.',
   videoSrc: '/videos/video-01.mp4',
-  ticker: 'Demo content',
+  ticker: 'Sample ticker message',
   isDemo: true,
 }
 
@@ -55,5 +55,19 @@ describe('ReelCard', () => {
     expect(
       screen.getByText('Demo content')
     ).toBeInTheDocument()
+  })
+
+  it('renders the ticker text from the reel data', () => {
+    render(<ReelCard reel={sampleReel} />)
+
+    expect(
+      screen.getByRole('region', {
+        name: 'Reel information',
+      })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getAllByText(sampleReel.ticker)
+    ).toHaveLength(2)
   })
 })

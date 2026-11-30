@@ -59,7 +59,7 @@ Documentation-only tasks do not require automated tests.
 | T05 | Visibility-based video playback | T04 | DONE |
 | T06 | Rapid scrolling and playback safety | T05 | DONE |
 | T07 | Accessible playback controls | T06 | DONE |
-| T08 | CSS animated ticker | T04 | TODO |
+| T08 | CSS animated ticker | T04 | DONE |
 | T09 | Responsive layout and reduced motion | T07, T08 | TODO |
 | T10 | Final verification and defense | T09 | TODO |
 

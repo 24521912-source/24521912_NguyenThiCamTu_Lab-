@@ -1,4 +1,6 @@
+
 import { useEffect, useRef, useState } from 'react'
+import ReelTicker from './ReelTicker'
 
 function ReelCard({ reel }) {
   const cardRef = useRef(null)
@@ -154,6 +156,8 @@ function ReelCard({ reel }) {
         playsInline
         preload="metadata"
       />
+
+      <ReelTicker text={reel.ticker} />
 
       <button
         type="button"

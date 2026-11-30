@@ -1,3 +1,6 @@
+
+/* Vertical feed */
+
 .reel-feed {
   width: 100%;
   height: 100dvh;
@@ -7,6 +10,8 @@
   overscroll-behavior-y: contain;
   background-color: #000000;
 }
+
+/* Reel card and video */
 
 .reel-card {
   position: relative;
@@ -23,6 +28,8 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Reel information */
 
 .reel-overlay {
   position: absolute;
@@ -71,6 +78,8 @@
   text-align: center;
 }
 
+/* Video playback controls */
+
 .reel-playback-button {
   position: absolute;
   right: 24px;
@@ -104,4 +113,105 @@
 .reel-playback-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Animated ticker */
+
+.reel-ticker {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #ffffff;
+}
+
+.reel-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.reel-ticker-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: ticker-scroll 16s linear infinite;
+}
+
+.reel-ticker-text {
+  flex: 1 0 auto;
+  padding: 12px 24px;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.reel-ticker-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Ticker controls */
+
+.reel-ticker-button {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+
+  border: 0;
+  border-left: 1px solid #666666;
+  background-color: #222222;
+  color: #ffffff;
+
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.reel-ticker-button[aria-pressed="true"] {
+  background-color: #555555;
+}
+
+.reel-ticker-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+}
+
+/* Reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-ticker-track {
+    width: 100%;
+    min-width: 0;
+    animation: none;
+    transform: none;
+  }
+
+  .reel-ticker-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .reel-ticker-text[aria-hidden="true"],
+  .reel-ticker-button {
+    display: none;
+  }
 }
