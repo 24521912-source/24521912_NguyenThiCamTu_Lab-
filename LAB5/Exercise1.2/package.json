@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Atomic reel endorsement API using Express 5 and Mongoose 8",
   "scripts": {
-    "test": "node --test"
+    "test": "node --env-file=.env.test --test"
   },
   "keywords": [],
   "author": "",
