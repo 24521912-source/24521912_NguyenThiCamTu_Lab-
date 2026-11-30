@@ -61,7 +61,7 @@ Documentation-only tasks do not require automated tests.
 | T07 | Accessible playback controls | T06 | DONE |
 | T08 | CSS animated ticker | T04 | DONE |
 | T09 | Responsive layout and reduced motion | T07, T08 | DONE |
-| T10 | Final verification and defense | T09 | TODO |
+| T10 | Final verification and defense | T09 | DONE |
 
 ## T01 - Project Planning and Documentation
 

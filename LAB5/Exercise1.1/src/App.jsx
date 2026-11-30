@@ -3,7 +3,7 @@ import { reels } from './data/reels'
 
 function App() {
   return (
-    <main>
+    <main className="app">
       <ReelFeed reels={reels} />
     </main>
   )
