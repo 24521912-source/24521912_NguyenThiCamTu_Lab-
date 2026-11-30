@@ -44,7 +44,7 @@ Each implementation task follows this process:
 | T06 | Implement WebMCP registration hook | T05 | DONE |
 | T07 | Verify registration lifecycle and safety | T06 | DONE |
 | T08 | Build evidence search interface | T04, T07 | DONE |
-| T09 | Verify browser integration | T08 | TODO |
+| T09 | Verify browser integration | T08 | DONE |
 | T10 | Finalize testing and documentation | T09 | TODO |
 
 ## T01 — Prepare Project Documentation
@@ -309,6 +309,17 @@ Unchanged from the lecture: the tool name `searchEvidenceClips`, the `player` st
 **Verification:** Perform manual browser checks and record actual results locally.
 
 **Commit:** `docs(ex3.1): record WebMCP browser verification`
+
+### T09 Notes
+
+- Installed browsers: Chrome 158.0.8127.38 and Edge 158.0.4370.45. Only Chrome was tested.
+- Chrome 158 without a flag: `document.modelContext` is absent, and the app shows "Not available".
+- Chrome 158 with `enable-webmcp-testing` enabled (temporary isolated profile, headless, inspected through the DevTools Protocol):
+  - The tool was natively registered and returned by `getTools()` with the expected schema and annotations.
+  - `executeTool` returned 3 clips for `nova` and a structured error for a blank player.
+  - A duplicate name was rejected with `InvalidStateError`.
+  - Aborting the signal removed a probe tool.
+- Full results and limitations are in `README.md` under "Browser Verification". Mock-based tests are listed separately and are not presented as native evidence.
 
 ## T10 — Finalize Testing and Documentation
 
