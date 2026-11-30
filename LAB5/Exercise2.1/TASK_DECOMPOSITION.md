@@ -112,7 +112,7 @@ Allowed statuses: TODO, IN PROGRESS, BLOCKED, DONE.
 | T00 | Inspect the development environment | DONE |
 | T01 | Prepare project documentation | DONE |
 | T02 | Initialize React and testing infrastructure | DONE |
-| T03 | Configure dependencies and environment variables | TODO |
+| T03 | Configure dependencies and environment variables | DONE |
 | T04 | Implement and test the real-time room hook | TODO |
 | T05 | Implement and test Firebase authentication | TODO |
 | T06 | Build the messaging workspace | TODO |
