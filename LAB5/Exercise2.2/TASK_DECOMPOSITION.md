@@ -28,7 +28,7 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 | T01 | Environment inspection and documentation | DONE |
 | T02 | Backend initialization and configuration | DONE |
 | T03 | MongoDB replica set and database connection | DONE |
-| T04 | Message model and validation | TODO |
+| T04 | Message model and validation | DONE |
 | T05 | Firebase Admin and authentication middleware | TODO |
 | T06 | Protected message creation API | TODO |
 | T07 | Pusher broadcasting service | TODO |
@@ -77,9 +77,19 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 - Prerequisites: T03.
 - Files: src/models/message.js, test/message.test.js.
 - Contract: Define roomId, senderUid, senderName, role, text and automatic timestamps.
+- Implementation choices (not lecturer-mandated):
+  - `roomId`: required, trimmed, 1-64 characters matching `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`, so `room-${roomId}` is always a valid Pusher channel name.
+  - `senderUid`: required, trimmed, at most 128 characters (Firebase UID limit).
+  - `senderName`: required, trimmed, at most 100 characters.
+  - `role`: required, trimmed, at most 32 characters, server default `member`. No role enum is defined because the lecture does not specify one.
+  - `text`: required, trimmed, at most 2000 characters; whitespace-only text is rejected.
+  - `timestamps: true` adds `createdAt` and `updatedAt`; MongoDB's ObjectId `_id` is kept as the stable message ID.
+  - No extra index: the exercise has no read endpoint that would justify one.
+- Shared constants: `ROOM_ID_PATTERN`, `DEFAULT_ROLE` and `MESSAGE_LIMITS` are exported for request validation in T06.
 - Acceptance: Valid messages pass validation; invalid messages are rejected.
 - Edge cases: Empty text, invalid room IDs, missing fields and invalid roles.
-- Verification: npm test.
+- Verification: npm test (schema tests use `validateSync()` without a database connection).
+- Status: DONE
 - Commit: `feat(ex2.2): implement validated message model`
 
 ## T05 — Firebase Authentication
