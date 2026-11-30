@@ -54,4 +54,4 @@ The integration test only accepts a database name ending in `_test` and uses fic
 - Token revocation checking is not enabled.
 - One watcher per process; no multi-instance coordination, outbox or guaranteed replay.
 - If Pusher fails, the message stays saved and the failure is logged; there is no retry.
-- Real Firebase and Pusher checks are pending until credentials are configured locally.
+- Real Firebase Admin rejects missing, garbage and forged tokens (verified). Acceptance of a real signed-in user's token and real Pusher delivery are pending until a demo token and Pusher server credentials are available locally.

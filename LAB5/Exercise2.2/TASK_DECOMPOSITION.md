@@ -187,5 +187,6 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 
 ## Pending Integration Checks (T10)
 
-- Real Firebase ID token verification with the Exercise 2.1 Firebase project: PENDING (needs local `FIREBASE_PROJECT_ID` and a fresh ID token from the demo client).
+- Real Firebase rejection check (observed 2026-11-30): with the Exercise 2.1 `FIREBASE_PROJECT_ID`, the real Firebase Admin `verifyIdToken` returned 401 for a missing header, a garbage token and a forged unsigned JWT carrying this project's issuer and audience.
+- Real Firebase acceptance of a valid ID token from a signed-in demo user: PENDING (needs a fresh ID token from the Exercise 2.1 client).
 - Real Pusher delivery visible in the Pusher dashboard or a subscriber: PENDING (needs local Pusher credentials in `.env`).
