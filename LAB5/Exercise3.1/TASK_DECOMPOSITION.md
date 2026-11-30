@@ -45,7 +45,7 @@ Each implementation task follows this process:
 | T07 | Verify registration lifecycle and safety | T06 | DONE |
 | T08 | Build evidence search interface | T04, T07 | DONE |
 | T09 | Verify browser integration | T08 | DONE |
-| T10 | Finalize testing and documentation | T09 | TODO |
+| T10 | Finalize testing and documentation | T09 | DONE |
 
 ## T01 — Prepare Project Documentation
 
@@ -344,6 +344,13 @@ Unchanged from the lecture: the tool name `searchEvidenceClips`, the `player` st
 **Verification:** Run npm test, npm run lint, npm run build and git status -sb.
 
 **Commit:** `docs(ex3.1): finalize exercise documentation and verification`
+
+### T10 Notes
+
+- `npx vitest run`: 6 test files, 80 tests passed. `npm run lint`: no problems. `npm run build`: succeeded.
+- The app works without WebMCP (manual search, "Not available" status). Native results and limitations are documented in `README.md`.
+- No Exercise 3.1 commit touches files outside `LAB5/Exercise3.1`, so previous exercises are unchanged.
+- `AI_FAILURE_AUDIT.md` is written by the student; this task does not add entries to it.
 
 ## Definition of Done
 

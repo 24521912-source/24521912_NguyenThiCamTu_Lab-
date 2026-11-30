@@ -103,6 +103,25 @@ Interpretation:
 - The native checks called the tool from the page itself through `getTools()` and `executeTool()`. An external browser agent or extension was not used.
 - The `navigator.modelContext` API used in the lecture is not supported and was not implemented.
 
+## Final Verification (2026-11-30)
+
+| Command | Result |
+|---|---|
+| `npx vitest run` | 6 test files, 80 tests passed |
+| `npm run lint` | No errors or warnings |
+| `npm run build` | Production build succeeded |
+
+| Test file | Focus |
+|---|---|
+| `src/data/evidenceClips.test.js` | Unique IDs, field types, fictional labels, deep freeze, serializability |
+| `src/services/queryClips.test.js` | Exact, partial, trimmed and case-insensitive search; empty, invalid and unknown input; no mutation |
+| `src/mcp/evidenceTool.test.js` | Tool name, schema, annotations, runtime validation, `{ error }` results, abort handling |
+| `src/hooks/useEvidenceMcp.test.jsx` | Feature detection, registration with `AbortSignal`, cleanup on unmount, failure states |
+| `src/hooks/useEvidenceMcp.lifecycle.test.jsx` | No registration during render, Strict Mode, repeated mounts, duplicate safety, stale registrations |
+| `src/App.test.jsx` | Manual search, keyboard use, feedback messages, WebMCP status display |
+
+The lifecycle tests were checked by temporarily injecting bugs (missing `abort()` cleanup, missing stale-result guards) and confirming that tests fail.
+
 ### Mock-based tests (not native evidence)
 
 The Vitest suites for the hook, lifecycle and UI use `src/test/mockModelContext.js`, which models the registry behavior from the draft specification. These tests check the React logic (Strict Mode, cleanup, duplicate safety, error states). They do not prove native browser support; native support is recorded only in the table above.
