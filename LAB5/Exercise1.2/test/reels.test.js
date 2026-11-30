@@ -133,3 +133,59 @@ test('ignores client-supplied endorsement amounts', async (t) => {
         { $inc: { endorsements: 1 } }
     );
 });
+
+const invalidIds = [
+    'invalid-id',
+    '123',
+    'abcdefghijkl',
+    'zzzzzzzzzzzzzzzzzzzzzzzz'
+];
+
+for (const invalidId of invalidIds) {
+    test(`returns HTTP 400 for malformed ObjectId: ${invalidId}`, async (t) => {
+        const updateMock = t.mock.method(
+            EvidenceReel,
+            'findByIdAndUpdate',
+            async () => null
+        );
+
+        const response = await request(app)
+            .patch(`/api/v2/reels/${invalidId}/endorse`);
+
+        assert.equal(response.status, 400);
+
+        assert.deepEqual(response.body, {
+            message: 'Invalid reel ID.'
+        });
+
+        assert.equal(updateMock.mock.callCount(), 0);
+    });
+}
+
+test('returns HTTP 500 when the database operation fails', async (t) => {
+    const updateMock = t.mock.method(
+        EvidenceReel,
+        'findByIdAndUpdate',
+        async () => {
+            throw new Error('Simulated database failure.');
+        }
+    );
+
+    const response = await request(app)
+        .patch(endpoint);
+
+    assert.equal(response.status, 500);
+
+    assert.deepEqual(response.body, {
+        message: 'Internal server error.'
+    });
+
+    assert.equal(updateMock.mock.callCount(), 1);
+
+    assert.equal(response.body.stack, undefined);
+
+    assert.doesNotMatch(
+        response.text,
+        /Simulated database failure/
+    );
+});

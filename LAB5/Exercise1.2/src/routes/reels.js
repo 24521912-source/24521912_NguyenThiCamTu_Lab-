@@ -1,5 +1,6 @@
 
 import express from 'express';
+import mongoose from 'mongoose';
 
 import EvidenceReel from '../models/EvidenceReel.js';
 
@@ -7,6 +8,12 @@ const router = express.Router();
 
 router.patch('/:id/endorse', async (req, res) => {
     const { id } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            message: 'Invalid reel ID.'
+        });
+    }
 
     const updatedReel = await EvidenceReel.findByIdAndUpdate(
         id,

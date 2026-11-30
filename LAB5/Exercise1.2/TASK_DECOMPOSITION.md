@@ -142,8 +142,8 @@ Task statuses:
 | T03 | Environment and database connection | T02 | DONE |
 | T04 | Implement EvidenceReel model | T03 | DONE |
 | T05 | Set up Express application | T03 | DONE |
-| T06 | Implement atomic endorsement endpoint | T04, T05 | TODO |
-| T07 | Validate requests and handle errors | T06 | TODO |
+| T06 | Implement atomic endorsement endpoint | T04, T05 | DONE |
+| T07 | Validate requests and handle errors | T06 | DONE |
 | T08 | Verify concurrent endorsements | T07 | TODO |
 | T09 | Seed data and perform manual API checks | T08 | TODO |
 | T10 | Final verification and documentation | T09 | TODO |
