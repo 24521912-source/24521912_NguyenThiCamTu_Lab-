@@ -140,7 +140,7 @@ Task statuses:
 | T01 | Project documentation | None | DONE |
 | T02 | Initialize backend project | T01 | DONE |
 | T03 | Environment and database connection | T02 | DONE |
-| T04 | Implement EvidenceReel model | T03 | TODO |
+| T04 | Implement EvidenceReel model | T03 | DONE |
 | T05 | Set up Express application | T03 | TODO |
 | T06 | Implement atomic endorsement endpoint | T04, T05 | TODO |
 | T07 | Validate requests and handle errors | T06 | TODO |
