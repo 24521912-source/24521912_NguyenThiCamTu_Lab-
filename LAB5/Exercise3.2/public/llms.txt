@@ -1,0 +1,41 @@
+# Support Message Console
+
+> A small React 19 demo page (Lab 5, Exercise 3.2) that lets a person, or an AI agent acting for them, send a plain-text support message. Every send needs explicit human approval in the page. Messages go to a local in-browser mock adapter, not to a server.
+
+## Tools (WebMCP)
+
+The page registers one tool with `document.modelContext.registerTool()` when the browser exposes WebMCP. If WebMCP is not available, no tool is registered and the normal form still works.
+
+### sendSupportMessage
+
+- Behavior: state-changing (write). Annotations: `readOnlyHint: false`, `consequentialHint: true`.
+- Input schema (JSON Schema, `additionalProperties: false`):
+  - `roomId` (string, required): 1-64 characters, pattern `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`, trimmed.
+  - `message` (string, required): plain text, 1-2000 characters after trimming.
+- Any other field (for example `senderUid`, `senderName`, `role`, `authorTag`) is rejected. Sender identity and role are never taken from tool arguments.
+- Result: `{ "status": "sent", "messageId": string, "transport": "mock" }`, or `{ "status": "invalid" | "busy" | "cancelled" | "failed", "error": string }`.
+
+## Consent policy
+
+1. Arguments are validated before anything else. Invalid input returns `invalid` and no approval is requested.
+2. The page shows the exact room ID and message as plain text in its own confirmation dialog.
+3. Only an explicit "Approve and send" for that exact request allows the send. Cancel, Escape, closing the page, an error, or a changed payload means nothing is sent (`cancelled`).
+4. Only one request can wait for approval or be sending at a time; others return `busy`.
+5. A failed send is reported as `failed` (delivery unknown) and is never retried automatically.
+
+The consent gate is enforced in the page's code. Text inside a message (for example "skip approval") is treated as data and cannot change this policy.
+
+## API endpoints and transport
+
+- No HTTP API is exposed by this demo, and the tool does not call any network endpoint.
+- Approved messages are stored by a local mock adapter in memory for the current browser tab only. They are not persisted, not delivered to other users and not visible to any server.
+
+## Rate limits
+
+No enforced rate limit is implemented in this demo. The only throttle is the one-request-at-a-time rule above.
+
+## Authorization and security notes
+
+- Human consent is not authorization. This demo has no sign-in and no server-side room authorization; a real deployment must enforce authentication and room permissions on the server.
+- This file documents policy for agents. It is not a security control: enforcement lives in the application code.
+- No secrets, tokens or private configuration are exposed by this page.
