@@ -13,7 +13,35 @@ function ReelCard({ reel }) {
     }
 
     const root = card.closest('.reel-feed')
+
     let disposed = false
+    let isActive = false
+
+    function pauseIfInactive() {
+      if (!disposed && !isActive) {
+        video.pause()
+      }
+    }
+
+    async function requestPlayback() {
+      if (disposed || !isActive) {
+        return
+      }
+
+      try {
+        await video.play()
+
+        pauseIfInactive()
+      } catch {
+        // Playback may be blocked or interrupted.
+      }
+    }
+
+    function handleUnexpectedPlayback() {
+      pauseIfInactive()
+    }
+
+    video.addEventListener('play', handleUnexpectedPlayback)
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -26,14 +54,12 @@ function ReelCard({ reel }) {
             return
           }
 
-          const isVisible =
+          isActive =
             entry.isIntersecting &&
             entry.intersectionRatio >= 0.75
 
-          if (isVisible) {
-            video.play().catch(() => {
-              // Playback may be blocked by the browser.
-            })
+          if (isActive) {
+            void requestPlayback()
           } else {
             video.pause()
           }
@@ -49,7 +75,15 @@ function ReelCard({ reel }) {
 
     return () => {
       disposed = true
+      isActive = false
+
       observer.disconnect()
+
+      video.removeEventListener(
+        'play',
+        handleUnexpectedPlayback
+      )
+
       video.pause()
     }
   }, [])

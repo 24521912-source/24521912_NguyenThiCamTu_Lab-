@@ -43,7 +43,21 @@ function emitVisibility(card, ratio, isIntersecting = true) {
     },
   ])
 }
+function createDeferredPromise() {
+  let resolve
+  let reject
 
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise
+    reject = rejectPromise
+  })
+
+  return {
+    promise,
+    resolve,
+    reject,
+  }
+}
 describe('ReelCard playback', () => {
   it('observes the reel with a threshold of 0.75', () => {
     const { feed, card } = renderReel()
@@ -166,5 +180,135 @@ describe('ReelCard playback', () => {
 
     expect(observers[1].disconnect)
       .toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ReelCard playback safety', () => {
+  it('keeps an inactive reel paused after a pending play resolves', async () => {
+    const { card } = renderReel()
+    const pending = createDeferredPromise()
+
+    HTMLMediaElement.prototype.play.mockReturnValueOnce(
+      pending.promise
+    )
+
+    emitVisibility(card, 0.9)
+    emitVisibility(card, 0.2)
+
+    expect(HTMLMediaElement.prototype.pause)
+      .toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      pending.resolve()
+    })
+
+    expect(HTMLMediaElement.prototype.pause)
+      .toHaveBeenCalledTimes(2)
+  })
+
+  it('does not pause a newly active reel when an older play resolves', async () => {
+    const { card } = renderReel()
+    const firstRequest = createDeferredPromise()
+    const secondRequest = createDeferredPromise()
+
+    HTMLMediaElement.prototype.play
+      .mockReturnValueOnce(firstRequest.promise)
+      .mockReturnValueOnce(secondRequest.promise)
+
+    emitVisibility(card, 0.9)
+    emitVisibility(card, 0.2)
+    emitVisibility(card, 0.9)
+
+    await act(async () => {
+      firstRequest.resolve()
+      secondRequest.resolve()
+    })
+
+    expect(HTMLMediaElement.prototype.play)
+      .toHaveBeenCalledTimes(2)
+
+    expect(HTMLMediaElement.prototype.pause)
+      .toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores an observer callback after unmount', () => {
+    const { card, unmount } = renderReel()
+
+    const callback =
+      IntersectionObserver.mock.calls[0][0]
+
+    unmount()
+
+    callback([
+      {
+        target: card,
+        isIntersecting: true,
+        intersectionRatio: 0.9,
+      },
+    ])
+
+    expect(HTMLMediaElement.prototype.play)
+      .not.toHaveBeenCalled()
+  })
+
+  it('handles a rejected play request after the reel becomes inactive', async () => {
+    const { card } = renderReel()
+    const pending = createDeferredPromise()
+
+    HTMLMediaElement.prototype.play.mockReturnValueOnce(
+      pending.promise
+    )
+
+    emitVisibility(card, 0.9)
+    emitVisibility(card, 0.2)
+
+    await act(async () => {
+      pending.reject(
+        new Error('Playback was interrupted')
+      )
+    })
+
+    expect(HTMLMediaElement.prototype.pause)
+      .toHaveBeenCalled()
+  })
+
+  it('stops unexpected playback while the reel is inactive', () => {
+    const { video } = renderReel()
+
+    video.dispatchEvent(new Event('play'))
+
+    expect(HTMLMediaElement.prototype.pause)
+      .toHaveBeenCalled()
+  })
+
+  it('does not recreate the observer on ordinary re-renders', () => {
+    const { rerender } = renderReel()
+
+    rerender(
+      <section className="reel-feed">
+        <ReelCard
+          reel={{
+            ...sampleReel,
+            title: 'Updated demo title',
+          }}
+        />
+      </section>
+    )
+
+    expect(IntersectionObserver)
+      .toHaveBeenCalledTimes(1)
+  })
+
+  it('removes the playback safety listener on unmount', () => {
+    const { video, unmount } = renderReel()
+
+    unmount()
+
+    HTMLMediaElement.prototype.pause.mockClear()
+
+    video.dispatchEvent(new Event('play'))
+
+    expect(HTMLMediaElement.prototype.pause)
+      .not.toHaveBeenCalled()
   })
 })
