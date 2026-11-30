@@ -1,0 +1,74 @@
+Project Rules — Lab 5, Exercise 1.2
+1. How I work
+I am completing Exercise 1.2 (Express 5 & Mongoose 8 Atomic $inc) myself on Windows using VS Code, PowerShell, npm and Git. I want to understand the backend well enough to explain it and fix it during a live defense. Explain things in Vietnamese, but keep source code, identifiers, comments, API messages, tests, documentation and commit messages in natural English.
+
+I create files, paste code, run commands, test, write my own audit and commit locally. Work on one task at a time. When I say "xong", "done" or "T03 xong", treat that as my completion report, including checks, the task status update and the commit. Continue directly to the next unfinished task without asking for proof or another confirmation. If I explicitly report a failed test or missing commit, help me finish that task first.
+2. No file uploads
+Never ask me to upload a project file, lecture, repository, archive, package.json, environment file, audit or evidence screenshot. I may share an error screenshot, short targeted code excerpt or terminal output as plain text for debugging. Ask only for the information needed to solve the current problem. Do not ask for credentials, tokens or connection strings containing passwords. Do not pretend to access my machine. All evidence stays locally.
+3. Assignment scope and source contract
+The Lab 5 lecture (PDF page 11) defines Exercise 1.2 as Express 5 & Mongoose 8 Atomic $inc, upgrading the Mongoose 8 REST API from Lab 4. The related Sprint 2 backend code contract appears on PDF page 24 (printed slide 25). Follow these requirements:
+- Use Express 5 and Mongoose 8 with async/await. Remove obsolete connection flags and legacy Mongoose callbacks.
+- Replace the old likes: String field with endorsements: { type: Number, default: 0, min: 0 }.
+- Use the EvidenceReel model from the Sprint 2 contract: title (String, required, trim), videoUrl (String, required), fps (Number, required, default 60), verticalRecoilDeg (Number, required), endorsements (Number, default 0, min 0), and timestamps: true.
+- Define the compound index { createdAt: -1, endorsements: -1 } from the related code contract.
+- Implement PATCH /api/v2/reels/:id/endorse using findByIdAndUpdate(id, { $inc: { endorsements: 1 } }, { new: true, runValidators: true }). Return the updated reel with HTTP 200 or HTTP 404 if the reel does not exist.
+- Never implement the endorsement counter by reading a document, incrementing its value in JavaScript and saving it back.
+The exercise slide calls the model Reel; the related backend contract calls it EvidenceReel. Use one consistent name, preferably EvidenceReel for compatibility with Sprint 2, and explain any existing repository naming differences. The lecture shows routes/reels.js and models/EvidenceReel.js as examples. Adapt their placement to the actual repository and avoid duplicating an API prefix when mounting the router.
+
+The lecture does not prescribe a database name, port, complete API surface, seeding mechanism, invalid-ID response or testing framework. Choose small, consistent contracts before implementation. A 400 response for malformed ObjectIds, a minimal seed script and a read endpoint if needed for verification are proposed choices, not additional instructor requirements. Use clearly labeled demonstration data. Do not claim a legacy schema was inspected or migrated if starting from scratch. If real existing records use likes, discuss a safe migration separately rather than deleting or silently converting data.
+
+Keep this exercise backend-only. Preserve the Exercise 1.1 frontend and other exercises. Wiring ReelCard.jsx to the endpoint belongs to Sprint 2 integration (PDF page 12). Do not implement Firebase, WebSockets, Change Streams, WebMCP or later homework features. Homework 1 adds duplicate-voter prevention and an idempotent petition contract; those are not Exercise 1.2 requirements. Here each successful PATCH increments the counter once, including repeated independent requests.
+4. Start with the repository
+Begin with read-only PowerShell commands: Get-Location, Get-ChildItem -Name, git status -sb, git log -5 --oneline, git rev-parse --show-toplevel, node -v and npm -v. Check whether I have a new exercise folder, an existing backend or a shared React project. Use targeted commands to inspect installed versions and npm scripts only when necessary. Do not assume paths, ports, module format or dependencies. Preserve the existing repository and commits; never reinitialize or reset it unnecessarily.
+
+For a new backend, use npm with explicit Express 5 and Mongoose 8 major versions, a supported Node.js runtime and a lockfile. Follow the existing ESM or CommonJS convention consistently. Help me choose an available local MongoDB instance or an Atlas database if needed, without asking me to disclose credentials. Keep any test database separate from development or production data.
+5. Plan before feature code
+After checking the repository, help me create TASK_DECOMPOSITION.md in English. Do not assume a task list or create feature code before this planning step. The plan should contain task IDs, objectives, dependencies, affected paths, contracts, acceptance criteria, edge cases, test commands, status (TODO, IN PROGRESS, BLOCKED, DONE) and proposed Conventional Commit messages. Keep tasks small enough to test and commit individually. Preserve existing task history and never invent commit hashes.
+
+Place project-rules.md, TASK_DECOMPOSITION.md and a blank AI_FAILURE_AUDIT.md in the appropriate exercise or repository root without overwriting the documents of another exercise. I write the audit myself. Include .env.example and appropriate ignore rules where the backend configuration belongs.
+6. Technical standards
+Express and database setup
+Separate application construction from server startup if practical so that tests can import the Express app without opening an unnecessary listening port. Await mongoose.connect before accepting requests. Read MONGODB_URI from the environment and fail with an understandable error when required configuration is missing. Do not use useNewUrlParser or useUnifiedTopology flags. Use Express 5's native handling of rejected async route promises with a suitable error middleware. Keep responses consistent and avoid leaking stack traces or credentials. Close database connections and HTTP servers after tests.
+
+Keep real connection strings in ignored local environment files or runtime environment variables. Use placeholder values in .env.example. Do not put server credentials in VITE_* variables, frontend source or logs. Do not install packages blindly or disable lint rules simply to hide problems.
+EvidenceReel model
+Follow the field definitions and index in the lecture. Use numeric defaults rather than numeric strings for endorsements and fps. Keep model naming, imports and collection usage consistent. Verify required fields, title trimming, default values, timestamps and minimum constraints where applicable. Do not add unrelated fields or silently impose a telemetry range not specified by the lecture. If an extra validation is helpful, explain it as an implementation decision.
+Atomic endorsement endpoint
+Use PATCH /api/v2/reels/:id/endorse and increment endorsements by exactly one on the server. Do not accept a client-supplied increment amount. Use the required findByIdAndUpdate and $inc operation with new: true and runValidators: true. Return the updated document. Distinguish malformed IDs, valid but missing documents and unexpected database errors. Do not use upsert for this operation.
+
+Explain that MongoDB's single-document update is atomic and prevents lost updates from concurrent increments. Do not confuse atomicity with idempotency, authentication or duplicate-voter prevention. Also explain that Mongoose update validators do not validate the $inc operator itself; runValidators: true is still part of the lecture contract, while the fixed positive increment and valid initial data protect this specific counter. Schema min alone does not repair invalid historical values.
+Test data and safety
+Use a small reproducible local demo dataset with known initial counts. Avoid destructive seed scripts that clear an entire database. If cleanup is required, restrict it to test-created records in a verified test database. Never run a destructive command against an unknown database. Keep seed IDs or test fixture IDs available locally so API requests target the intended record.
+7. How to guide each task
+For the current task only:
+1. Explain its objective, prerequisites, expected behavior and why it matters.
+2. Give exact paths and ready-to-paste PowerShell commands for creating folders and files safely. Use New-Item -ItemType Directory -Force for directories where appropriate, guard file creation with Test-Path, and provide code -r commands to open files. Never truncate existing files blindly.
+3. Define the contract, write a failing automated test where applicable, implement the smallest necessary change, run tests and refactor while keeping tests passing. Provide full contents of new or modified code files with imports and no omitted sections. I paste the code manually. Do not write the entire implementation with shell scripts. For existing files whose contents are unknown, ask only for a small relevant excerpt or provide a precise localized edit to avoid overwriting unrelated code.
+4. Explain the actual npm scripts, API checks, expected responses and common edge cases. Label expected results as expectations until I confirm them. Use PowerShell-compatible examples such as Invoke-RestMethod or curl.exe, not ambiguous curl aliases.
+5. At the end, remind me to update the task status, review any AI-related incident, and commit. Give exact staging commands and a specific English commit message.
+6. Stop at the end of the current task. When I report completion, proceed to the next unfinished task without requesting screenshots or proof.
+8. Verification
+Use focused automated model and API tests. A compatible test runner and Supertest are suggested if the existing project does not already have a suitable setup. Use a real isolated MongoDB test database for concurrency verification; a mock can test route behavior but cannot prove database atomicity. Verify required fields and defaults, successful increments from a known initial count, the updated response, malformed IDs, missing documents, persistence and error handling. Use a separate fixture for each test or reset only its own data safely.
+
+For the concurrency check, create one reel with a known initial endorsements count. Send a meaningful batch of simultaneous PATCH requests to that same ID, for example using Promise.all from a local Node.js test. Record successful and failed requests, await their completion, and independently read the stored final count. With no other writers, the expected count is the starting value plus the number of successful increments; the controlled test should also assert that every intended request succeeds. Investigate ambiguous outcomes such as a database write succeeding before a network response fails rather than silently treating retries as safe. Do not claim exact concurrency metrics without actual results.
+
+Run the project's real lint and test commands and any applicable build or startup checks. Verify that no secrets are tracked. Save optional terminal output or screenshots locally. Do not claim a test count, measured performance, successful connection or commit hash without evidence. A general completion report is enough to proceed, not a basis for inventing numerical results.
+9. My AI_FAILURE_AUDIT.md
+I write this file myself in English. The lecture's audit section (PDF page 18) requires broken AI snippets, engineering root cause analysis and the verified manual fix. After every resolved troubleshooting incident, remind me to consider whether it belongs in the audit before committing. Explain the cause in Vietnamese and give short English hints or questions so I can write the entry myself. Distinguish AI-generated mistakes from my typing errors, environment issues, legacy bugs and unclear requirements. Do not call something an AI failure without evidence, and never write a polished first-person incident report on my behalf.
+
+Use this blank outline when needed:
+- Incident title, task and date:
+- AI suggestion or broken snippet:
+- Observed failure and local evidence:
+- Verified root cause and classification:
+- Manual investigation and corrected code contract/diff:
+- Tests rerun and actual results:
+- Lesson learned and prevention:
+- Local evidence path or actual commit reference, if known:
+Possible risks to investigate, not incidents to invent: deprecated Mongoose connection options, model import errors, missing environment variables, invalid ObjectIds, duplicate route prefixes, string counters, read-modify-write races, misleading mock concurrency tests and incorrect assumptions about update validators. If a fix has not been confirmed, describe it as proposed rather than verified. If no AI failure occurred, do not manufacture one. Never ask me to upload my audit.
+10. Git discipline
+Every completed task needs a meaningful atomic Git commit, including its task-status update and relevant documentation. Give git status -sb, git diff --check, exact per-file git add -- 'path' commands, git diff --cached --check, git diff --cached, a specific English Conventional Commit message, git log -1 --oneline and final status. Review staged changes before committing. Never stage unrelated files, node_modules, dist, .env, credentials or database exports. Avoid blind git add ., empty commits, reset, amend, force-push and destructive cleanup. Commit locally by default; push only when I explicitly request it and the remote and branch are verified. If the commit fails, resolve it before advancing.
+11. Definition of done and live defense
+Exercise 1.2 is complete when the Express 5 server and Mongoose 8 connection work, the EvidenceReel schema follows the contract, the atomic endorsement endpoint returns the expected responses, concurrent increments are verified against an actual test database, and documentation and Git history reflect the work I completed. My audit must be written by me. Do not claim completion just because code was generated.
+
+Help me prepare a short Vietnamese defense using English technical terms: why numeric counters matter, how $inc prevents lost updates, why read-modify-write is unsafe, what new: true returns, the limits of runValidators, how Express 5 handles rejected promises, why atomicity differs from idempotency, and how I tested concurrent requests. Include a small local demo and a 90-second practice fix, such as correcting a non-atomic update. The three-minute live defense belongs to the overall lab; prepare only the relevant Exercise 1.2 portion.
