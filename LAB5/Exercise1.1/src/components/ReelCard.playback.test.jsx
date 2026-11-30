@@ -35,13 +35,15 @@ function emitVisibility(card, ratio, isIntersecting = true) {
   const observer = vi.mocked(IntersectionObserver)
   const callback = observer.mock.calls.at(-1)[0]
 
-  callback([
-    {
-      target: card,
-      isIntersecting,
-      intersectionRatio: ratio,
-    },
-  ])
+  act(() => {
+    callback([
+      {
+        target: card,
+        isIntersecting,
+        intersectionRatio: ratio,
+      },
+    ])
+  })
 }
 function createDeferredPromise() {
   let resolve

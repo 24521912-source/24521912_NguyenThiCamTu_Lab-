@@ -58,7 +58,7 @@ Documentation-only tasks do not require automated tests.
 | T04 | Vertical feed layout | T03 | DONE |
 | T05 | Visibility-based video playback | T04 | DONE |
 | T06 | Rapid scrolling and playback safety | T05 | DONE |
-| T07 | Accessible playback controls | T06 | TODO |
+| T07 | Accessible playback controls | T06 | DONE |
 | T08 | CSS animated ticker | T04 | TODO |
 | T09 | Responsive layout and reduced motion | T07, T08 | TODO |
 | T10 | Final verification and defense | T09 | TODO |
@@ -310,6 +310,14 @@ Verification:
 
 Proposed commit:
 feat(ex1.1): add accessible playback controls
+
+Manual playback behavior:
+- Manual pause is respected while the reel remains active.
+- Leaving the active viewing area resets manual pause.
+- Returning to the active viewing area allows autoplay again.
+- Inactive reels cannot be manually played.
+- Playback controls follow media events instead of optimistic
+  playback state updates.
 
 ## T08 - CSS Animated Ticker
 

@@ -1,8 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function ReelCard({ reel }) {
   const cardRef = useRef(null)
   const videoRef = useRef(null)
+  const controllerRef = useRef(null)
+
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isActive, setIsActive] = useState(false)
 
   useEffect(() => {
     const card = cardRef.current
@@ -15,16 +19,21 @@ function ReelCard({ reel }) {
     const root = card.closest('.reel-feed')
 
     let disposed = false
-    let isActive = false
+    let active = false
+    let manuallyPaused = false
+
+    function canPlay() {
+      return !disposed && active && !manuallyPaused
+    }
 
     function pauseIfInactive() {
-      if (!disposed && !isActive) {
+      if (!disposed && !canPlay()) {
         video.pause()
       }
     }
 
     async function requestPlayback() {
-      if (disposed || !isActive) {
+      if (!canPlay()) {
         return
       }
 
@@ -37,11 +46,39 @@ function ReelCard({ reel }) {
       }
     }
 
-    function handleUnexpectedPlayback() {
-      pauseIfInactive()
+    function handlePlay() {
+      if (!canPlay()) {
+        pauseIfInactive()
+        return
+      }
+
+      setIsPlaying(true)
     }
 
-    video.addEventListener('play', handleUnexpectedPlayback)
+    function handlePause() {
+      if (!disposed) {
+        setIsPlaying(false)
+      }
+    }
+
+    function manualPause() {
+      manuallyPaused = true
+      video.pause()
+    }
+
+    function manualPlay() {
+      manuallyPaused = false
+      void requestPlayback()
+    }
+
+    controllerRef.current = {
+      play: manualPlay,
+      pause: manualPause,
+    }
+
+    video.addEventListener('play', handlePlay)
+    video.addEventListener('pause', handlePause)
+    video.addEventListener('ended', handlePause)
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -54,13 +91,16 @@ function ReelCard({ reel }) {
             return
           }
 
-          isActive =
+          active =
             entry.isIntersecting &&
             entry.intersectionRatio >= 0.75
 
-          if (isActive) {
+          setIsActive(active)
+
+          if (active) {
             void requestPlayback()
           } else {
+            manuallyPaused = false
             video.pause()
           }
         })
@@ -75,18 +115,33 @@ function ReelCard({ reel }) {
 
     return () => {
       disposed = true
-      isActive = false
+      active = false
+
+      controllerRef.current = null
 
       observer.disconnect()
 
-      video.removeEventListener(
-        'play',
-        handleUnexpectedPlayback
-      )
+      video.removeEventListener('play', handlePlay)
+      video.removeEventListener('pause', handlePause)
+      video.removeEventListener('ended', handlePause)
 
       video.pause()
     }
   }, [])
+
+  function handlePlaybackToggle() {
+    const controller = controllerRef.current
+
+    if (!controller || !isActive) {
+      return
+    }
+
+    if (isPlaying) {
+      controller.pause()
+    } else {
+      controller.play()
+    }
+  }
 
   return (
     <article ref={cardRef} className="reel-card">
@@ -99,6 +154,17 @@ function ReelCard({ reel }) {
         playsInline
         preload="metadata"
       />
+
+      <button
+        type="button"
+        className="reel-playback-button"
+        aria-label="Toggle video playback"
+        aria-pressed={isPlaying}
+        disabled={!isActive}
+        onClick={handlePlaybackToggle}
+      >
+        {isPlaying ? 'Pause' : 'Play'}
+      </button>
 
       <div className="reel-overlay">
         {reel.isDemo && (
