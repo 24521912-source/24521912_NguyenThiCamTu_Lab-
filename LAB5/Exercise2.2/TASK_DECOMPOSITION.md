@@ -26,8 +26,8 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 | ID | Task | Status |
 |---|---|---|
 | T01 | Environment inspection and documentation | DONE |
-| T02 | Backend initialization and configuration | TODO |
-| T03 | MongoDB replica set and database connection | TODO |
+| T02 | Backend initialization and configuration | DONE |
+| T03 | MongoDB replica set and database connection | DONE |
 | T04 | Message model and validation | TODO |
 | T05 | Firebase Admin and authentication middleware | TODO |
 | T06 | Protected message creation API | TODO |
@@ -60,11 +60,16 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 ## T03 — MongoDB Replica Set and Database Connection
 
 - Prerequisites: T02 and a supported MongoDB deployment.
-- Files: compose.yaml, src/config/database.js, test/database.test.js.
+- Files: compose.yaml, .env.example, src/config/database.js, test/database.test.js.
 - Contract: Connect through modern Mongoose APIs using environment variables.
+- Contract: `connectDatabase(uri)` runs the `hello` command and rejects deployments without `setName` (replica set) or `msg: 'isdbgrid'` (mongos), then disconnects.
+- Deployment: Single-node replica set `rs0` in Docker, bound to `127.0.0.1:27019` only. The healthcheck initiates the replica set on first start.
+- Note: Host port 27018 was already allocated by another local project container, so this exercise uses 27019.
 - Acceptance: MongoDB replica set is available and writable.
 - Edge cases: Connection failure and unsupported standalone deployment.
-- Verification: npm test and MongoDB hello command.
+- Verification: `docker compose up -d --wait`, `docker exec ex22-mongodb mongosh --port 27019 --quiet --eval "db.hello().setName"`, `npm test`.
+- Real check: Set `MONGODB_TEST_URI` and run `npm test`; the test opens and closes a real change stream on the test database without writing data.
+- Status: DONE
 - Commit: `feat(ex2.2): configure MongoDB replica set and connection`
 
 ## T04 — Message Model and Validation
