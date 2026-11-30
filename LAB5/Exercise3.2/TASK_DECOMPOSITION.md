@@ -78,7 +78,7 @@ References:
 | T02 | Initialize React and testing environment | DONE |
 | T03 | Define structured input validation | DONE |
 | T04 | Implement consent-gated execution | DONE |
-| T05 | Implement messaging transport adapter | TODO |
+| T05 | Implement messaging transport adapter | DONE |
 | T06 | Implement WebMCP registration and cleanup | TODO |
 | T07 | Implement accessible demonstration interface | TODO |
 | T08 | Create agent discovery documentation | TODO |
@@ -296,6 +296,25 @@ Edge cases:
 
 Verification:
 - npm run test
+
+Decision:
+- The Exercise 2.2 API was inspected and not used directly. `POST /api/messages` requires a Firebase ID token, which would require adding Firebase sign-in to this exercise (rebuilding Exercise 2.1), and the 2.2 server does not enable CORS for browser requests. Exercise 2.2 must stay unchanged, so a labelled local demo adapter is used instead.
+
+Contract:
+- `createMockTransport()` returns `{ kind: 'mock', label, send, getSnapshot, subscribe, simulateFailureOnce }`.
+- `send(request, { signal })` waits a short simulated delay, then stores a frozen record `{ id, requestId, roomId, message, sentAt, transport: 'mock' }` in memory for this browser tab only.
+- Repeated `send` calls with the same `requestId` return the stored record and do not create a duplicate.
+- `simulateFailureOnce()` makes the next `send` reject without storing anything, for demonstrating failure handling.
+- Aborting during the delay rejects and stores nothing.
+- `subscribe` and `getSnapshot` (stable reference between changes) support `useSyncExternalStore` in the UI.
+- The adapter performs no persistence, authorization, delivery guarantee or rate limiting, and its label says so.
+
+Results (observed 2026-12-01):
+- `npx vitest run`: 4 test files, 64 tests passed.
+- `npm run lint`: no errors.
+- Real network delivery: not applicable (mock adapter).
+
+Status: DONE
 
 Commit:
 feat(ex3.2): add support message transport adapter
