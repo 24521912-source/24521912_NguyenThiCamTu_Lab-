@@ -1,0 +1,225 @@
+:root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1b1f24;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --accent: #0b5cad;
+    --accent-text: #ffffff;
+    --focus: #f59e0b;
+    --success: #1a7f37;
+    --pending: #9a6700;
+    --error: #cf222e;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --text: #e6edf3;
+        --muted: #9198a1;
+        --border: #30363d;
+        --accent: #4493f8;
+        --accent-text: #0d1117;
+        --success: #3fb950;
+        --pending: #d29922;
+        --error: #f85149;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.app__notice {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.mcp-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--muted);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 0.9rem;
+}
+
+.mcp-status__badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.mcp-status--success {
+    border-left-color: var(--success);
+}
+
+.mcp-status--success .mcp-status__badge {
+    color: var(--success);
+}
+
+.mcp-status--pending {
+    border-left-color: var(--pending);
+}
+
+.mcp-status--pending .mcp-status__badge {
+    color: var(--pending);
+}
+
+.mcp-status--error {
+    border-left-color: var(--error);
+}
+
+.mcp-status--error .mcp-status__badge {
+    color: var(--error);
+}
+
+.search-form {
+    margin: 1.5rem 0;
+}
+
+.search-form label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.search-form__row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.search-form button {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-form input:focus-visible,
+.search-form button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.search-form__hint {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.results__summary {
+    margin: 0 0 1rem;
+}
+
+.results__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.clip-card {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.clip-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.clip-card__header h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.clip-card__source {
+    flex-shrink: 0;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.clip-card__details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0;
+}
+
+.clip-card__details dt {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.clip-card__details dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+@media (max-width: 480px) {
+    .search-form__row {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+}

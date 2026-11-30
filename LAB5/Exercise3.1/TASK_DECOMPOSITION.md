@@ -43,7 +43,7 @@ Each implementation task follows this process:
 | T05 | Define WebMCP tool contract | T04 | DONE |
 | T06 | Implement WebMCP registration hook | T05 | DONE |
 | T07 | Verify registration lifecycle and safety | T06 | DONE |
-| T08 | Build evidence search interface | T04, T07 | TODO |
+| T08 | Build evidence search interface | T04, T07 | DONE |
 | T09 | Verify browser integration | T08 | TODO |
 | T10 | Finalize testing and documentation | T09 | TODO |
 
@@ -275,6 +275,18 @@ Unchanged from the lecture: the tool name `searchEvidenceClips`, the `player` st
 **Verification:** Run UI tests and manually inspect the application in a browser.
 
 **Commit:** `feat(ex3.1): build accessible evidence search interface`
+
+### T08 Notes
+
+- Search runs on form submit (button or Enter). Results are derived during render from the submitted query with `queryClips`; no effect or duplicated state is used.
+- The WebMCP status region (`role="status"`) shows the real hook state: Not available, Registering, Registered or Failed with the error name.
+- Added `@testing-library/user-event` as a dev dependency so the tests can use realistic keyboard input (Tab, typing and Enter).
+- Added an empty inline favicon (`data:,`) to `index.html`, which removes a `favicon.ico` 404 console error.
+- Manual browser check (Playwright Chromium 158, `http://localhost:5179`, 2026-11-30):
+  - `document.modelContext` and `navigator.modelContext` were both absent, and the status showed "Not available".
+  - A keyboard-only search (Tab, typing `nova`, Enter) returned 3 clips, and the focus ring was visible.
+  - At a 375px viewport there was no horizontal overflow, and the button stacked below the input.
+  - The only console error was the favicon 404, which is now fixed.
 
 ## T09 — Verify Browser Integration
 
