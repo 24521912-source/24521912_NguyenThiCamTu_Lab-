@@ -38,7 +38,7 @@ Each implementation task follows this process:
 |---|---|---|---|
 | T01 | Prepare project documentation | None | DONE |
 | T02 | Configure React 19 and testing environment | T01 | DONE |
-| T03 | Create fictional evidence dataset | T02 | TODO |
+| T03 | Create fictional evidence dataset | T02 | DONE |
 | T04 | Implement read-only evidence search | T03 | TODO |
 | T05 | Define WebMCP tool contract | T04 | TODO |
 | T06 | Implement WebMCP registration hook | T05 | TODO |
