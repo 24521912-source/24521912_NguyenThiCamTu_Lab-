@@ -114,7 +114,7 @@ Allowed statuses: TODO, IN PROGRESS, BLOCKED, DONE.
 | T02 | Initialize React and testing infrastructure | DONE |
 | T03 | Configure dependencies and environment variables | DONE |
 | T04 | Implement and test the real-time room hook | DONE |
-| T05 | Implement and test Firebase authentication | TODO |
+| T05 | Implement and test Firebase authentication | DONE |
 | T06 | Build the messaging workspace | TODO |
 | T07 | Perform integration and regression testing | TODO |
 | T08 | Verify live services and WebSocket lifecycle | TODO |
