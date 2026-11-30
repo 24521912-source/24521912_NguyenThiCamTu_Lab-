@@ -145,7 +145,7 @@ Task statuses:
 | T06 | Implement atomic endorsement endpoint | T04, T05 | DONE |
 | T07 | Validate requests and handle errors | T06 | DONE |
 | T08 | Verify concurrent endorsements | T07 | DONE |
-| T09 | Seed data and perform manual API checks | T08 | TODO |
+| T09 | Seed data and perform manual API checks | T08 | DONE |
 | T10 | Final verification and documentation | T09 | TODO |
 
 ## 7. Detailed Tasks
