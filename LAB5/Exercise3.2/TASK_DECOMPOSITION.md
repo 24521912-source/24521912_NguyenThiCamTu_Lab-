@@ -1,0 +1,448 @@
+
+# Task Decomposition — Lab 5, Exercise 3.2
+
+## Objective
+
+Implement a consent-gated WebMCP tool that allows an AI
+agent to request permission to send a support message.
+
+Use React 19, modern CSS, lucide-react, automated tests,
+and an accurate public llms.txt file.
+
+## Environment
+
+- OS: Windows
+- Shell: PowerShell
+- Editor: VS Code
+- Node.js: v24.14.0
+- npm: 11.9.0
+- Git branch: main
+- Exercise directory: Lab5/Exercise3.2
+- Existing project rules: Project_rules.md
+- Exercise 3.2 starts as a fresh React project.
+- Exercise 3.1 and Exercise 2.2 must remain unchanged.
+
+## Implementation Decisions
+
+- Use React 19 and Vite.
+- Use JavaScript and CSS Modules.
+- Use Vitest and React Testing Library.
+- Use lucide-react for interface icons.
+- Use roomId and message as tool arguments.
+- Validate all arguments before requesting consent.
+- Keep consent, execution, and transport independently testable.
+- Prevent overlapping message submissions.
+- Use a labelled local demonstration adapter unless a
+  compatible and authorized backend integration is verified.
+- Never send a message without explicit user approval.
+- Clearly distinguish native WebMCP from development mocks.
+
+## WebMCP Compatibility Notes
+
+The lecture and Sprint 3 examples use different experimental
+WebMCP API contracts.
+
+Current Chrome documentation describes document.modelContext,
+registration cleanup through AbortSignal, and execution
+cancellation through an execution signal.
+
+Native requestUserInteraction support must not be assumed.
+
+Use a testable consent adapter that preserves explicit human
+approval. A development mock may reproduce the lecture's
+client.requestUserInteraction contract.
+
+Native integration must be verified separately in the browser.
+
+References:
+
+- https://developer.chrome.com/docs/ai/webmcp/updates
+- https://webmachinelearning.github.io/webmcp/
+
+## Development Workflow
+
+1. Define the expected behavior.
+2. Write a failing test where applicable.
+3. Implement the minimum necessary code.
+4. Run automated tests.
+5. Perform manual verification when needed.
+6. Refactor without changing the expected behavior.
+7. Update the task status.
+8. Review and commit only relevant changes.
+
+## Task Status
+
+| ID | Task | Status |
+|---|---|---|
+| T01 | Prepare project documentation | DONE |
+| T02 | Initialize React and testing environment | TODO |
+| T03 | Define structured input validation | TODO |
+| T04 | Implement consent-gated execution | TODO |
+| T05 | Implement messaging transport adapter | TODO |
+| T06 | Implement WebMCP registration and cleanup | TODO |
+| T07 | Implement accessible demonstration interface | TODO |
+| T08 | Create agent discovery documentation | TODO |
+| T09 | Verify security and integration behavior | TODO |
+| T10 | Complete final verification and documentation | TODO |
+
+---
+
+## T01 — Prepare Project Documentation
+
+Prerequisites: None.
+
+Affected files:
+- Project_rules.md
+- TASK_DECOMPOSITION.md
+- AI_FAILURE_AUDIT.md
+
+Expected behavior:
+- Inspect the repository and development environment.
+- Preserve the existing project rules.
+- Review the current official WebMCP documentation.
+- Establish the implementation plan before feature development.
+
+Acceptance criteria:
+- Environment details are recorded.
+- Task decomposition is complete.
+- The audit file exists.
+- No unrelated exercise is modified.
+
+Verification:
+- git status -sb
+- git diff --cached --check
+
+Commit:
+docs(ex3.2): prepare project rules and task plan
+
+---
+
+## T02 — Initialize React and Testing Environment
+
+Prerequisites: T01.
+
+Affected paths:
+- package.json
+- package-lock.json
+- vite.config.js
+- eslint.config.js
+- index.html
+- .gitignore
+- src/
+
+Expected behavior:
+- Initialize a standalone React 19 application.
+- Configure Vite, Vitest, React Testing Library, and ESLint.
+- Install lucide-react.
+- Configure CSS Modules.
+- Preserve existing documentation.
+
+Acceptance criteria:
+- The development server starts.
+- A basic smoke test passes.
+- The production build succeeds.
+- No legacy styling packages are introduced.
+
+Verification:
+- npm run dev
+- npm run test
+- npm run lint
+- npm run build
+
+Commit:
+chore(ex3.2): initialize React 19 and testing environment
+
+---
+
+## T03 — Define Structured Input Validation
+
+Prerequisites: T02.
+
+Affected paths:
+- src/tools/supportMessageSchema.js
+- src/tools/supportMessageSchema.test.js
+
+Expected behavior:
+- Define the roomId and message input schema.
+- Validate types, required fields, and length limits.
+- Reject malformed input and unsupported fields.
+
+Acceptance criteria:
+- Valid arguments are accepted.
+- Empty messages and invalid room IDs are rejected.
+- Validation does not trigger consent or transport.
+
+Edge cases:
+- Missing fields
+- Incorrect argument types
+- Whitespace-only messages
+- Excessively long input
+- Unexpected properties
+
+Verification:
+- npm run test
+
+Commit:
+feat(ex3.2): define support message input validation
+
+---
+
+## T04 — Implement Consent-Gated Execution
+
+Prerequisites: T03.
+
+Affected paths:
+- src/tools/sendSupportMessage.js
+- src/tools/sendSupportMessage.test.js
+
+Expected behavior:
+- Validate arguments before requesting consent.
+- Bind confirmation to the validated payload.
+- Wait for explicit approval before executing the transport.
+- Cancel safely on rejection, dismissal, or consent failure.
+
+Acceptance criteria:
+- Pending confirmation never triggers transport.
+- Approval executes the validated request.
+- Rejection never changes message data.
+- Consent errors fail closed.
+- Overlapping requests are rejected.
+- Changed payloads cannot reuse an earlier approval.
+
+Edge cases:
+- Missing consent capability
+- Unexpected confirmation result
+- Aborted execution
+- Repeated execution attempts
+- Prompt injection inside message content
+
+Verification:
+- npm run test
+
+Commit:
+feat(ex3.2): enforce human consent before message execution
+
+---
+
+## T05 — Implement Messaging Transport Adapter
+
+Prerequisites: T04.
+
+Affected paths:
+- src/services/messageService.js
+- src/services/messageService.test.js
+
+Expected behavior:
+- Inspect the existing Exercise 2.2 messaging contract.
+- Reuse a compatible backend only if authorized integration
+  can be verified without modifying Exercise 2.2.
+- Otherwise, provide a clearly labelled local demo adapter.
+- Report execution results accurately.
+
+Acceptance criteria:
+- Approved messages can reach the selected transport.
+- Failed operations return understandable feedback.
+- No automatic retry occurs after an ambiguous write failure.
+- The adapter does not claim unsupported persistence,
+  authorization, delivery guarantees, or rate limits.
+
+Edge cases:
+- Transport rejection
+- Network failure simulation
+- Duplicate submission attempts
+
+Verification:
+- npm run test
+
+Commit:
+feat(ex3.2): add support message transport adapter
+
+---
+
+## T06 — Implement WebMCP Registration and Cleanup
+
+Prerequisites: T04, T05.
+
+Affected paths:
+- src/hooks/useWebMCP.js
+- src/hooks/useWebMCP.test.jsx
+- src/webmcp/
+
+Expected behavior:
+- Detect the actual browser WebMCP capabilities.
+- Register sendSupportMessage as a mutating tool.
+- Use the supported registration and cleanup contract.
+- Provide an explicitly labelled development mock.
+- Preserve the consent gate in every execution mode.
+
+Acceptance criteria:
+- Registration succeeds in supported environments.
+- Unsupported environments remain usable.
+- Unmounting cleans up the registration.
+- Pending confirmation is cancelled when appropriate.
+- Strict Mode does not leave duplicate registrations.
+- Execution uses current application callbacks.
+- Mock results are not described as native verification.
+
+Edge cases:
+- Unsupported browser
+- Registration failure
+- Unmount during pending confirmation
+- Asynchronous registration
+- Strict Mode remounting
+
+Verification:
+- npm run test
+- Manual browser capability inspection
+
+Commit:
+feat(ex3.2): register WebMCP tool with lifecycle cleanup
+
+---
+
+## T07 — Implement Accessible Demonstration Interface
+
+Prerequisites: T04, T05, T06.
+
+Affected paths:
+- src/App.jsx
+- src/App.module.css
+- src/components/
+- Related component tests
+
+Expected behavior:
+- Accept room ID and message input.
+- Preview the exact operation before confirmation.
+- Provide accessible approval and cancellation controls.
+- Display pending, sent, cancelled, and failed states.
+- Identify native and mock execution modes.
+
+Acceptance criteria:
+- Users can approve or reject a message.
+- Keyboard navigation works.
+- Escape or dialog dismissal cancels the request.
+- Focus is managed correctly.
+- Untrusted message content is rendered as text.
+- The interface is responsive.
+- lucide-react icons are used appropriately.
+
+Verification:
+- npm run test
+- npm run lint
+- Manual keyboard and responsive layout checks
+
+Commit:
+feat(ex3.2): build accessible consent demonstration UI
+
+---
+
+## T08 — Create Agent Discovery Documentation
+
+Prerequisites: T06, T07.
+
+Affected paths:
+- public/llms.txt
+- Related documentation tests
+
+Expected behavior:
+- Describe the actual application and available tools.
+- Document the supported argument schema.
+- Explain consent, authorization, and security policies.
+- Describe the actual transport and rate-limit limitations.
+
+Acceptance criteria:
+- llms.txt is available at /llms.txt.
+- All documented capabilities exist.
+- No invented API endpoints or rate limits are included.
+- No sensitive information is exposed.
+- Mock limitations are clearly documented.
+
+Verification:
+- npm run build
+- Check /llms.txt in development and production preview.
+
+Commit:
+docs(ex3.2): publish agent discovery and security policies
+
+---
+
+## T09 — Verify Security and Integration Behavior
+
+Prerequisites: T03, T04, T05, T06, T07, T08.
+
+Affected paths:
+- Relevant automated test files
+- Implementation files requiring verified fixes
+
+Expected behavior:
+- Verify the complete consent and execution workflow.
+- Test untrusted input and execution failures.
+
+Acceptance criteria:
+- No message transport occurs before approval.
+- Rejected and dismissed requests never send messages.
+- Prompt injection cannot bypass the consent gate.
+- Unsupported native APIs do not cause unsafe execution.
+- Transport failures are handled safely.
+- Repeated requests do not cause overlapping writes.
+- Untrusted HTML is displayed safely as text.
+- Registration cleanup works correctly.
+
+Verification:
+- npm run test
+- npm run lint
+- npm run build
+
+Commit:
+test(ex3.2): verify consent and WebMCP security behavior
+
+---
+
+## T10 — Complete Final Verification and Documentation
+
+Prerequisites: T09.
+
+Affected files:
+- README.md
+- TASK_DECOMPOSITION.md
+- AI_FAILURE_AUDIT.md, if updated by the student
+
+Expected behavior:
+- Perform the final browser demonstration.
+- Record actual test and build results.
+- Document implementation limitations.
+- Prepare the relevant live defense explanation.
+
+Acceptance criteria:
+- Approval and rejection demonstrations work.
+- Actual native support or lack of support is documented.
+- Mock and real transport behavior are distinguished.
+- All implemented features are documented accurately.
+- All tasks are marked DONE.
+- Relevant changes are committed.
+- Unrelated exercises remain unchanged.
+
+Verification:
+- npm run test
+- npm run lint
+- npm run build
+- git status -sb
+- git log -10 --oneline
+
+Commit:
+docs(ex3.2): complete verification and defense notes
+
+---
+
+## Definition of Done
+
+Exercise 3.2 is complete when the consent-gated tool,
+structured input validation, registration lifecycle,
+safe fallback, accessible interface, llms.txt, and
+automated tests satisfy their acceptance criteria.
+
+Native browser integration and mock verification must
+be reported separately.
+
+The student maintains the AI failure audit based only
+on actual observed incidents.
