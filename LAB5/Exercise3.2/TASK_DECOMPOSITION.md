@@ -75,7 +75,7 @@ References:
 | ID | Task | Status |
 |---|---|---|
 | T01 | Prepare project documentation | DONE |
-| T02 | Initialize React and testing environment | TODO |
+| T02 | Initialize React and testing environment | DONE |
 | T03 | Define structured input validation | TODO |
 | T04 | Implement consent-gated execution | TODO |
 | T05 | Implement messaging transport adapter | TODO |
@@ -148,6 +148,20 @@ Verification:
 - npm run test
 - npm run lint
 - npm run build
+
+Implementation notes:
+- Tooling versions match Exercise 3.1 (React 19.3, Vite 7, Vitest 4, ESLint 9) so both WebMCP exercises use the same stack.
+- Styling: CSS Modules (`*.module.css`), supported by Vite without extra packages, plus one global `src/index.css` for design tokens, focus outline and reduced motion. Tailwind is not installed; CSS Modules give scoped class names without a build plugin, which replaces the legacy styled-components approach.
+- Icons: `lucide-react` 1.84 (peer dependency supports React 19). `styled-components` and `phosphor-react` are not installed.
+- `src/main.jsx` renders inside `StrictMode` so lifecycle cleanup is exercised in development.
+
+Results (observed 2026-12-01):
+- `npx vitest run`: 1 test file, 1 test passed.
+- `npm run lint`: no errors.
+- `npm run build`: succeeded.
+- `npm audit` during install: 0 vulnerabilities.
+
+Status: DONE
 
 Commit:
 chore(ex3.2): initialize React 19 and testing environment
