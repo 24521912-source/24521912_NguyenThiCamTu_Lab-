@@ -1,0 +1,17 @@
+.app {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.app h1 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+}
+
+.app p {
+  margin: 0;
+  color: #b3b3b3;
+}
