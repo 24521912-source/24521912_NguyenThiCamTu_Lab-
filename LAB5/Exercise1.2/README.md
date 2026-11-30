@@ -74,3 +74,37 @@ modifying development data.
 The seeded video URLs are placeholders for API testing.
 They must be replaced with accessible video resources
 before frontend video playback is demonstrated.
+## Implementation Summary
+
+This exercise implements a REST API for endorsing
+EvidenceReel documents using Express 5 and Mongoose 8.
+
+The endorsement counter is updated using MongoDB's
+atomic `$inc` operator, avoiding the lost update
+problem associated with read-modify-write operations.
+
+The application includes input validation, centralized
+error handling, automated tests, database integration
+tests, concurrent request verification, and repeatable
+seed data.
+
+## Acceptance Criteria
+
+- EvidenceReel schema and compound index implemented.
+- Atomic endorsement endpoint implemented.
+- Invalid identifiers return HTTP 400.
+- Missing documents return HTTP 404.
+- Unexpected errors return HTTP 500.
+- Concurrent requests preserve successful increments.
+- Automated tests use an isolated test database.
+- Seed operations preserve existing endorsement counts.
+
+## Scope and Limitations
+
+This exercise focuses on backend implementation.
+
+Frontend integration, authentication, authorization,
+duplicate endorsement prevention, and real-time
+notifications are outside the current scope.
+
+Seeded video URLs are placeholders for API testing.

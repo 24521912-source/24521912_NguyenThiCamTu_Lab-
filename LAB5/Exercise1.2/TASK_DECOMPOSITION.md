@@ -146,7 +146,7 @@ Task statuses:
 | T07 | Validate requests and handle errors | T06 | DONE |
 | T08 | Verify concurrent endorsements | T07 | DONE |
 | T09 | Seed data and perform manual API checks | T08 | DONE |
-| T10 | Final verification and documentation | T09 | TODO |
+| T10 | Final verification and documentation | T09 | DONE |
 
 ## 7. Detailed Tasks
 
