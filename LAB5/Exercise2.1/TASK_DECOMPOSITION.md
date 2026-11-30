@@ -118,7 +118,7 @@ Allowed statuses: TODO, IN PROGRESS, BLOCKED, DONE.
 | T06 | Build the messaging workspace | DONE |
 | T07 | Perform integration and regression testing | DONE |
 | T08 | Verify live services and WebSocket lifecycle | DONE |
-| T09 | Complete final review and defense preparation | TODO |
+| T09 | Complete final review and defense preparation | DONE |
 
 ## 5. Task Details
 
