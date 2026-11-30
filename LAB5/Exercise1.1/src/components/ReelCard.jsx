@@ -41,7 +41,6 @@ function ReelCard({ reel }) {
 
       try {
         await video.play()
-
         pauseIfInactive()
       } catch {
         // Playback may be blocked or interrupted.
@@ -159,31 +158,35 @@ function ReelCard({ reel }) {
 
       <ReelTicker text={reel.ticker} />
 
-      <button
-        type="button"
-        className="reel-playback-button"
-        aria-label="Toggle video playback"
-        aria-pressed={isPlaying}
-        disabled={!isActive}
-        onClick={handlePlaybackToggle}
-      >
-        {isPlaying ? 'Pause' : 'Play'}
-      </button>
-
       <div className="reel-overlay">
-        {reel.isDemo && (
-          <span className="reel-badge">
-            Demo content
-          </span>
-        )}
+        <div className="reel-actions">
+          <button
+            type="button"
+            className="reel-playback-button"
+            aria-label="Toggle video playback"
+            aria-pressed={isPlaying}
+            disabled={!isActive}
+            onClick={handlePlaybackToggle}
+          >
+            {isPlaying ? 'Pause' : 'Play'}
+          </button>
+        </div>
 
-        <h2 className="reel-title">
-          {reel.title}
-        </h2>
+        <div className="reel-info">
+          {reel.isDemo && (
+            <span className="reel-badge">
+              Demo content
+            </span>
+          )}
 
-        <p className="reel-description">
-          {reel.description}
-        </p>
+          <h2 className="reel-title">
+            {reel.title}
+          </h2>
+
+          <p className="reel-description">
+            {reel.description}
+          </p>
+        </div>
       </div>
     </article>
   )
