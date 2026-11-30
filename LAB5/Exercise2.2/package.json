@@ -1,0 +1,23 @@
+{
+  "name": "exercise2.2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1",
+    "mongoose": "^8.24.11",
+    "pusher": "^5.3.4"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}

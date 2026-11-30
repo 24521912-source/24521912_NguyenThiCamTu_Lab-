@@ -1,0 +1,16 @@
+node_modules/
+coverage/
+*.log
+
+.env
+.env.*
+!.env.example
+
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+*credentials*.json
+secrets/
+
+*.pem
+*.key
