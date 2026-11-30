@@ -41,7 +41,7 @@ Each implementation task follows this process:
 | T03 | Create fictional evidence dataset | T02 | DONE |
 | T04 | Implement read-only evidence search | T03 | DONE |
 | T05 | Define WebMCP tool contract | T04 | DONE |
-| T06 | Implement WebMCP registration hook | T05 | TODO |
+| T06 | Implement WebMCP registration hook | T05 | DONE |
 | T07 | Verify registration lifecycle and safety | T06 | TODO |
 | T08 | Build evidence search interface | T04, T07 | TODO |
 | T09 | Verify browser integration | T08 | TODO |
