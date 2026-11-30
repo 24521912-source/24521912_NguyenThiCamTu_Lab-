@@ -36,8 +36,8 @@ Each implementation task follows this process:
 
 | ID | Task | Dependencies | Status |
 |---|---|---|---|
-| T01 | Prepare project documentation | None | IN PROGRESS |
-| T02 | Configure React 19 and testing environment | T01 | TODO |
+| T01 | Prepare project documentation | None | DONE |
+| T02 | Configure React 19 and testing environment | T01 | DONE |
 | T03 | Create fictional evidence dataset | T02 | TODO |
 | T04 | Implement read-only evidence search | T03 | TODO |
 | T05 | Define WebMCP tool contract | T04 | TODO |
