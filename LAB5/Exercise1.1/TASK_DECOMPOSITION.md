@@ -55,7 +55,7 @@ Documentation-only tasks do not require automated tests.
 | T01 | Project planning and documentation | None | DONE |
 | T02 | React 19 and Vite setup | T01 | DONE |
 | T03 | Local demo dataset | T02 | DONE |
-| T04 | Vertical feed layout | T03 | TODO |
+| T04 | Vertical feed layout | T03 | DONE |
 | T05 | Visibility-based video playback | T04 | TODO |
 | T06 | Rapid scrolling and playback safety | T05 | TODO |
 | T07 | Accessible playback controls | T06 | TODO |

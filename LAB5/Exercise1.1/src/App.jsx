@@ -1,10 +1,10 @@
-import './App.css'
+import ReelFeed from './components/ReelFeed'
+import { reels } from './data/reels'
 
 function App() {
   return (
-    <main className="app">
-      <h1>Vertical Reels</h1>
-      <p>A simple vertical video experience.</p>
+    <main>
+      <ReelFeed reels={reels} />
     </main>
   )
 }

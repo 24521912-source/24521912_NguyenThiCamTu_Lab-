@@ -1,30 +1,32 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import App from './App'
+import { reels } from './data/reels'
 
 describe('App', () => {
-  it('renders the application heading', () => {
+  it('uses a semantic main element', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Vertical Reels',
+      screen.getByRole('main')
+    ).toBeInTheDocument()
+  })
+
+  it('renders the vertical video feed', () => {
+    render(<App />)
+
+    expect(
+      screen.getByRole('region', {
+        name: 'Vertical video feed',
       })
     ).toBeInTheDocument()
   })
 
-  it('displays an introductory message', () => {
+  it('displays all demo reels', () => {
     render(<App />)
 
     expect(
-      screen.getByText('A simple vertical video experience.')
-    ).toBeInTheDocument()
-  })
-
-  it('uses a semantic main element', () => {
-    render(<App />)
-
-    expect(screen.getByRole('main')).toBeInTheDocument()
+      screen.getAllByRole('article')
+    ).toHaveLength(reels.length)
   })
 })
