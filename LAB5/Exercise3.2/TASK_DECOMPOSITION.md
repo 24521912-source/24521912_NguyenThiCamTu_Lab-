@@ -77,7 +77,7 @@ References:
 | T01 | Prepare project documentation | DONE |
 | T02 | Initialize React and testing environment | DONE |
 | T03 | Define structured input validation | DONE |
-| T04 | Implement consent-gated execution | TODO |
+| T04 | Implement consent-gated execution | DONE |
 | T05 | Implement messaging transport adapter | TODO |
 | T06 | Implement WebMCP registration and cleanup | TODO |
 | T07 | Implement accessible demonstration interface | TODO |
@@ -246,6 +246,21 @@ Edge cases:
 
 Verification:
 - npm run test
+
+Contract:
+- `createSendSupportMessage({ requestConsent, transport })` returns `execute(input, { signal })`.
+- Fixed order in code: validate -> reject overlap (`busy`) -> create a frozen request `{ requestId, roomId, message }` -> `requestConsent(request, { signal })` -> approval check -> `transport(request, { signal })`.
+- Approval is accepted only as `{ approved: true, requestId }` matching the request that was shown. Rejection, dismissal (`undefined`), `null`, bare `true`, a string, a mismatched `requestId`, a thrown error or a missing `requestConsent` all return `cancelled` without calling the transport.
+- The transport receives the same frozen object that was shown for approval, so an approved payload cannot be changed. Each execution gets a new `requestId`, so an earlier approval cannot be reused.
+- An aborted signal before consent or after approval cancels without sending.
+- Transport errors return `failed` with a message saying delivery is unknown; there is no automatic retry. Exactly-once delivery is not claimed.
+- Results are returned (`invalid`, `busy`, `cancelled`, `failed`, `sent`), not thrown, so both the UI and a WebMCP agent receive readable feedback.
+
+Results (observed 2026-12-01):
+- `npx vitest run`: 3 test files, 55 tests passed.
+- `npm run lint`: no errors.
+
+Status: DONE
 
 Commit:
 feat(ex3.2): enforce human consent before message execution
