@@ -79,11 +79,11 @@ References:
 | T03 | Define structured input validation | DONE |
 | T04 | Implement consent-gated execution | DONE |
 | T05 | Implement messaging transport adapter | DONE |
-| T06 | Implement WebMCP registration and cleanup | TODO |
-| T07 | Implement accessible demonstration interface | TODO |
-| T08 | Create agent discovery documentation | TODO |
-| T09 | Verify security and integration behavior | TODO |
-| T10 | Complete final verification and documentation | TODO |
+| T06 | Implement WebMCP registration and cleanup | DONE |
+| T07 | Implement accessible demonstration interface | DONE |
+| T08 | Create agent discovery documentation | DONE |
+| T09 | Verify security and integration behavior | DONE |
+| T10 | Complete final verification and documentation | DONE |
 
 ---
 
@@ -508,3 +508,53 @@ be reported separately.
 
 The student maintains the AI failure audit based only
 on actual observed incidents.
+
+---
+
+## Implementation Notes (T06-T10)
+
+### T06 — WebMCP registration and cleanup
+
+- Files: `src/webmcp/supportMessageTool.js`, `src/hooks/useSupportMessageTool.js`, `src/hooks/useSupportMessageTool.test.jsx`, `src/test/mockModelContext.js` (test-only mock copied from Exercise 3.1).
+- API: `document.modelContext.registerTool(tool, { signal })`; cleanup aborts the registration signal. This is the surface verified natively in Exercise 3.1 (WebMCP draft, 29 November 2026).
+- Tool: `name: 'sendSupportMessage'`, `inputSchema` from T03, `annotations: { readOnlyHint: false, consequentialHint: true }`.
+- The current draft has no `requestUserInteraction`. Consent is collected by the page's own dialog. If a client object provides `requestUserInteraction` (lecture contract), the dialog runs inside it (`withUserInteraction`). The consent gate in `createSendSupportMessage` applies in every mode.
+- The executor gained an optional per-call `requestConsent`, so the form and the agent share one executor and one overlap guard.
+- One registration per effect run with its own `AbortController`; Strict Mode leaves exactly one registration. The latest callbacks are read through a ref, so there are no stale closures and no re-registration on each render.
+- Unmounting aborts the registration signal, which also cancels a pending approval (the execution signal combines the registration signal and the agent's signal through `AbortSignal.any`).
+- Unsupported browsers: status `unsupported`, nothing registered, form still works. Registration errors expose only the error name.
+- Agent results contain only `status`, `messageId`, `transport` or `error`.
+
+### T07 — Accessible demonstration interface
+
+- Files: `src/App.jsx`, `src/App.module.css`, `src/components/ConsentDialog.jsx`, `src/components/ConsentDialog.module.css`, `src/hooks/useConsentRequest.js`, `src/App.test.jsx`.
+- The dialog (`role="alertdialog"`, `aria-modal`, labelled and described) shows the exact room ID and message as plain React text, says it is the page's own dialog rather than a native prompt, and shows a different heading for agent requests.
+- Focus moves to Cancel when the dialog opens, Tab stays inside the dialog, Escape cancels, and focus returns to the submit button afterwards.
+- The submit button uses `aria-disabled` while a request is pending (it stays focusable for focus return) and ignores clicks; the executor's `busy` guard is the real protection.
+- Status area: pending, sent (labelled as local mock), cancelled, failed (delivery unknown) and invalid. Errors use `role="alert"`.
+- Message history uses `useSyncExternalStore` on the mock transport, with no synchronising effect.
+- A demo checkbox simulates one network failure.
+- Icons from `lucide-react`; CSS Modules; responsive layout for narrow screens; visible focus outline.
+
+### T08 — Agent discovery documentation
+
+- File: `public/llms.txt`. It describes the page, the tool, the input schema, results, the consent policy, the mock transport, that no HTTP API is exposed, that no enforced rate limit exists, and that consent is not authorization and llms.txt is not a security control.
+- `npm run build` copies it to `dist/llms.txt` (byte-identical, checked with `cmp`).
+
+### T09 — Security and integration verification
+
+- `src/llmsTxt.test.js` checks that llms.txt matches the real tool name, schema and limits, states the consent, mock and rate-limit facts, and contains no URLs or secret-looking assignments.
+- Security behaviour covered across the suite: transport not called while consent is pending; called once for an approved valid request; never called for rejection, dismissal, non-strict approval values, mismatched `requestId`, consent errors or missing consent; overlapping requests return `busy`; changed payloads need new approval; abort before or after approval cancels; transport failures are reported without retry; injection-like text cannot bypass the gate (executor, App and agent tests); HTML-like messages render as text; registration cleanup, Strict Mode and remounting.
+
+### Verification Results (observed 2026-12-01)
+
+- `npx vitest run`: 6 test files, 87 tests passed.
+- `npm run lint`: no errors.
+- `npm run build`: succeeded; `dist/llms.txt` is present.
+
+### Pending Manual Checks
+
+- Native WebMCP invocation in Chrome with `chrome://flags/#enable-webmcp-testing` (approve and reject through `document.modelContext.executeTool`): PENDING.
+- `/llms.txt` opened in the browser through `npm run dev` and `npm run preview`: PENDING (build output verified).
+- Manual keyboard, focus and responsive layout check in a real browser: PENDING (covered by jsdom tests only).
+- Real network delivery: not applicable; the transport is a labelled local mock.
