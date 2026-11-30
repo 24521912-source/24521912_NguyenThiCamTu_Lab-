@@ -40,7 +40,7 @@ Each implementation task follows this process:
 | T02 | Configure React 19 and testing environment | T01 | DONE |
 | T03 | Create fictional evidence dataset | T02 | DONE |
 | T04 | Implement read-only evidence search | T03 | DONE |
-| T05 | Define WebMCP tool contract | T04 | TODO |
+| T05 | Define WebMCP tool contract | T04 | DONE |
 | T06 | Implement WebMCP registration hook | T05 | TODO |
 | T07 | Verify registration lifecycle and safety | T06 | TODO |
 | T08 | Build evidence search interface | T04, T07 | TODO |
@@ -165,6 +165,39 @@ Each implementation task follows this process:
 **Verification:** Run schema, execution, invalid input and read-only behavior tests.
 
 **Commit:** `feat(ex3.1): define read-only WebMCP tool contract`
+
+### T05 Notes — Verified WebMCP API (checked 2026-11-30)
+
+**Sources reviewed:**
+
+- W3C Web Machine Learning Community Group, *WebMCP*, Draft Community Group Report, 29 November 2026: https://webmachinelearning.github.io/webmcp/
+- Chrome for Developers, *Agentic JavaScript Tools*: https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools
+
+**Verified API surface:**
+
+- Entry point: `document.modelContext` (secure context only: HTTPS or localhost).
+- Registration: `registerTool(tool, { signal })` returns a Promise.
+- Cleanup: abort the `AbortSignal` passed at registration. There is no `unregisterTool()`.
+- Tool dictionary: required `name`, `description` and `execute`; optional `title`, `inputSchema`, `outputSchema` and `annotations`.
+- Annotations: `readOnlyHint`, `untrustedContentHint`, `consequentialHint` and `debugging`, all defaulting to `false`.
+- Execute callback: `execute(input, { signal })` may return any JSON-serializable value.
+- Errors: a thrown error reaches the agent only as a generic failure, so recoverable errors are returned as `{ error }`.
+- Duplicate tool name: registration rejects with `InvalidStateError` (spec summary; not read verbatim).
+- Feature detection: `'modelContext' in document` plus a check that `registerTool` is a function.
+
+**Differences from the lecture example (PDF page 15):**
+
+| Lecture example | Verified API | Decision |
+|---|---|---|
+| `navigator.modelContext` | `document.modelContext`; Chrome notes `navigator.modelContext` was deprecated in Chromium 150 | Use `document.modelContext` |
+| `parameters` | `inputSchema` (JSON Schema object) | Use `inputSchema` |
+| Top-level `readOnlyHint: true` | `annotations: { readOnlyHint: true }` | Use `annotations` |
+| `unregisterTool(name)` on unmount | Abort the registration `AbortSignal` | Use `AbortController` in the hook (T06) |
+| Result shape not verified | Any JSON-serializable value | Return `{ player, count, clips, notice }` or `{ error }` |
+
+Unchanged from the lecture: the tool name `searchEvidenceClips`, the `player` string input, delegation to `queryClips(player)`, read-only intent, feature detection and cleanup on unmount.
+
+`readOnlyHint` is only a hint to the agent. Read-only behavior is enforced by the implementation: the dataset is deeply frozen, `queryClips` returns copies, and `execute` does no writes.
 
 ## T06 — Implement WebMCP Registration Hook
 
