@@ -1,6 +1,8 @@
 
 import express from 'express';
 
+import reelsRouter from './routes/reels.js';
+
 const app = express();
 
 app.use(express.json());
@@ -10,6 +12,8 @@ app.get('/health', (req, res) => {
         status: 'ok'
     });
 });
+
+app.use('/api/v2/reels', reelsRouter);
 
 app.use((req, res) => {
     res.status(404).json({
