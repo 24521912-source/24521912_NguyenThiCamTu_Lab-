@@ -29,13 +29,13 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 | T02 | Backend initialization and configuration | DONE |
 | T03 | MongoDB replica set and database connection | DONE |
 | T04 | Message model and validation | DONE |
-| T05 | Firebase Admin and authentication middleware | TODO |
-| T06 | Protected message creation API | TODO |
-| T07 | Pusher broadcasting service | TODO |
-| T08 | Insert-only MongoDB Change Stream | TODO |
-| T09 | Application startup and graceful shutdown | TODO |
-| T10 | Real integration and room isolation tests | TODO |
-| T11 | Final verification and documentation | TODO |
+| T05 | Firebase Admin and authentication middleware | DONE |
+| T06 | Protected message creation API | DONE |
+| T07 | Pusher broadcasting service | DONE |
+| T08 | Insert-only MongoDB Change Stream | DONE |
+| T09 | Application startup and graceful shutdown | DONE |
+| T10 | Real integration and room isolation tests | IN PROGRESS |
+| T11 | Final verification and documentation | DONE |
 
 ## T01 — Environment Inspection and Documentation
 
@@ -169,3 +169,23 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 - Each completed task has an atomic Git commit.
 - AI failure audit entries reflect actual incidents only.
 - Unverified integration checks are reported as pending.
+
+## Implementation Notes (T05-T11)
+
+- T05: `src/config/firebase.js` initializes Firebase Admin once with `FIREBASE_PROJECT_ID`; `src/middleware/auth.js` parses `Authorization: Bearer <token>`, calls `verifyIdToken`, maps Firebase credential errors to 401 and forwards other failures (for example network errors) to the 500 handler. Only `uid` and `name` are attached to `req.user`; the fallback name is `Anonymous user`. Revocation checking is not enabled.
+- T06: `POST /api/messages` accepts only `roomId` and `text` from the body. `senderUid`, `senderName` and `role` (`member`) come from the server. Mongoose `ValidationError` returns 400 with field details; malformed JSON returns 400; bodies over 16 KB return 413; other errors return a generic 500. The route never calls Pusher.
+- T07: `src/services/broadcast.js` validates the document and triggers `chat-message` on `room-${roomId}` with `{ _id, text, senderName, createdAt }`; `_id` is a string and `createdAt` an ISO string. `senderUid` and `role` are not broadcast.
+- T08: `src/changeStream.js` opens one `Message.watch([{ $match: { operationType: 'insert' } }])` per process. `start()` is idempotent and resolves when the first resume token arrives (cursor open). Missing `fullDocument` is skipped; Pusher rejections are logged and do not stop the watcher. The driver resumes after resumable errors; a non-resumable error calls `onFatalError`, and the server shuts down (fail-fast) instead of running without realtime delivery. No custom retry loop, no exactly-once guarantee.
+- T09: `src/server.js` loads `.env` through `node --env-file-if-exists=.env` (`npm start`), validates config, connects to the replica set, waits for the watcher, then listens. `src/lifecycle.js` provides an idempotent shutdown: HTTP server, then change stream, then database. SIGINT and SIGTERM trigger it.
+
+## Verification Results (observed 2026-11-30)
+
+- `npm test`: 55 tests, 50 passed, 0 failed, 5 skipped (the skipped tests need `MONGODB_TEST_URI`).
+- Real MongoDB check with `MONGODB_TEST_URI=mongodb://127.0.0.1:27019/ex22_chat_test?replicaSet=rs0`: 10 passed, 0 failed. This covers a real change stream on the Docker replica set: one HTTP insert produces exactly one `chat-message` event on the correct channel with the same string `_id`, rooms `demo-a` and `demo-b` are isolated, 401 and 400 requests insert and broadcast nothing, and updates do not broadcast.
+- In that integration test, Firebase verification and Pusher are replaced by local fakes.
+- `npm start` with an empty `.env` exits with `Startup failed: MONGODB_URI is required.` before listening.
+
+## Pending Integration Checks (T10)
+
+- Real Firebase ID token verification with the Exercise 2.1 Firebase project: PENDING (needs local `FIREBASE_PROJECT_ID` and a fresh ID token from the demo client).
+- Real Pusher delivery visible in the Pusher dashboard or a subscriber: PENDING (needs local Pusher credentials in `.env`).
