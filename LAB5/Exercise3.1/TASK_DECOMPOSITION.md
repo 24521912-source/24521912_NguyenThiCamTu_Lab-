@@ -42,7 +42,7 @@ Each implementation task follows this process:
 | T04 | Implement read-only evidence search | T03 | DONE |
 | T05 | Define WebMCP tool contract | T04 | DONE |
 | T06 | Implement WebMCP registration hook | T05 | DONE |
-| T07 | Verify registration lifecycle and safety | T06 | TODO |
+| T07 | Verify registration lifecycle and safety | T06 | DONE |
 | T08 | Build evidence search interface | T04, T07 | TODO |
 | T09 | Verify browser integration | T08 | TODO |
 | T10 | Finalize testing and documentation | T09 | TODO |
@@ -242,6 +242,16 @@ Unchanged from the lecture: the tool name `searchEvidenceClips`, the `player` st
 **Verification:** Run lifecycle, duplicate prevention and failure handling tests.
 
 **Commit:** `test(ex3.1): verify WebMCP lifecycle and registration safety`
+
+### T07 Notes
+
+- Lifecycle tests were placed in a separate file, `src/hooks/useEvidenceMcp.lifecycle.test.jsx`. The hook needed no changes.
+- All lifecycle tests use the test-only mock in `src/test/mockModelContext.js`. They do not prove native browser support.
+- The tests were checked by temporarily injecting bugs into the hook and reverting them afterwards:
+  - Removing `controller.abort()` from the cleanup was caught by 6 tests.
+  - Removing the `isCurrent` guard on the success path was caught by the late stale success test.
+  - Removing the `isCurrent` guard on the error path was caught by the late stale failure test.
+- The first version of the test file did not catch a missing `isCurrent` guard: React ignores state updates after unmount, so the post-unmount test could not fail. Two Strict Mode tests with controlled promises were added, in which a stale registration settles after the current one.
 
 ## T08 — Build Evidence Search Interface
 
