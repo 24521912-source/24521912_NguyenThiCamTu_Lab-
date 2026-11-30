@@ -76,7 +76,7 @@ References:
 |---|---|---|
 | T01 | Prepare project documentation | DONE |
 | T02 | Initialize React and testing environment | DONE |
-| T03 | Define structured input validation | TODO |
+| T03 | Define structured input validation | DONE |
 | T04 | Implement consent-gated execution | TODO |
 | T05 | Implement messaging transport adapter | TODO |
 | T06 | Implement WebMCP registration and cleanup | TODO |
@@ -195,6 +195,20 @@ Edge cases:
 
 Verification:
 - npm run test
+
+Contract (implementation choices, not lecturer-mandated):
+- `roomId`: string, trimmed, matches `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` (1-64 characters). Same rule as the Exercise 2.2 Message model.
+- `message`: string, trimmed, 1-2000 characters. Same limit as the Exercise 2.2 `text` field.
+- Only `roomId` and `message` are accepted; any other field (for example `senderUid`, `senderName`, `role`, `authorTag`, `messageContent`) is rejected, so callers cannot assign identity or privilege.
+- `validateSupportMessageInput` is pure and returns `{ ok: true, value }` with a frozen, trimmed payload or `{ ok: false, error }`. It never requests consent or calls the network.
+- `supportMessageInputSchema` declares the same rules as JSON Schema for WebMCP agents; runtime validation remains the enforcement point.
+- Instruction-like message text is treated as ordinary data.
+
+Results (observed 2026-12-01):
+- `npx vitest run`: 2 test files, 34 tests passed.
+- `npm run lint`: no errors.
+
+Status: DONE
 
 Commit:
 feat(ex3.2): define support message input validation
