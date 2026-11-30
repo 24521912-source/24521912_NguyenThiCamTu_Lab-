@@ -185,8 +185,10 @@ Build a real-time messaging backend using Express 5, Mongoose 8, MongoDB Change 
 - In that integration test, Firebase verification and Pusher are replaced by local fakes.
 - `npm start` with an empty `.env` exits with `Startup failed: MONGODB_URI is required.` before listening.
 
-## Pending Integration Checks (T10)
+## Real Integration Checks (T10)
 
+- Real Pusher delivery (observed 2026-11-30): using the same Pusher app as Exercise 2.1 (cluster `ap1`), a WebSocket subscriber listened on `room-demo-a` and `room-demo-b`. Two authenticated `POST /api/messages` requests (HTTP 201) against the `ex22_chat_test` database produced exactly two `chat-message` events, one per channel, each with keys `_id,text,senderName,createdAt` and a string `_id` equal to the API response. No duplicate event arrived within 2 seconds. A request without a token returned 401 and produced no event. The test messages were deleted afterwards.
+- Real server startup (observed 2026-11-30): `node --env-file=.env src/server.js` logged `MongoDB replica set connected.`, `Message change stream is ready.` and `Server listening on http://localhost:3002`; `GET /health` returned 200, and `POST /api/messages` returned 401 without a token and with a garbage token.
 - Real Firebase rejection check (observed 2026-11-30): with the Exercise 2.1 `FIREBASE_PROJECT_ID`, the real Firebase Admin `verifyIdToken` returned 401 for a missing header, a garbage token and a forged unsigned JWT carrying this project's issuer and audience.
-- Real Firebase acceptance of a valid ID token from a signed-in demo user: PENDING (needs a fresh ID token from the Exercise 2.1 client).
-- Real Pusher delivery visible in the Pusher dashboard or a subscriber: PENDING (needs local Pusher credentials in `.env`).
+- Real Firebase acceptance of a valid ID token from a signed-in demo user: PENDING (needs a fresh ID token from the Exercise 2.1 client). The Pusher check above used a local fake authentication middleware.
+- Graceful shutdown with Ctrl+C in an interactive terminal: PENDING manual check (signals sent from Git Bash do not reach the Node process on Windows). Shutdown order and idempotence are covered by `test/lifecycle.test.js`.
