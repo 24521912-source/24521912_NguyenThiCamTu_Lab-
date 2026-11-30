@@ -116,7 +116,7 @@ Allowed statuses: TODO, IN PROGRESS, BLOCKED, DONE.
 | T04 | Implement and test the real-time room hook | DONE |
 | T05 | Implement and test Firebase authentication | DONE |
 | T06 | Build the messaging workspace | DONE |
-| T07 | Perform integration and regression testing | TODO |
+| T07 | Perform integration and regression testing | DONE |
 | T08 | Verify live services and WebSocket lifecycle | TODO |
 | T09 | Complete final review and defense preparation | TODO |
 
