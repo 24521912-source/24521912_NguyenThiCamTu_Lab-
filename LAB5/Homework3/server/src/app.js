@@ -1,4 +1,5 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 
 import {
   createVerifyFirebaseToken,
@@ -33,10 +34,7 @@ export function createApp({
   });
 
   app.disable('x-powered-by');
-
-  app.use(express.json({
-    limit: '16kb',
-  }));
+  app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/health', (req, res) => {
     res.status(200).json({
@@ -53,9 +51,7 @@ export function createApp({
     },
     requireAuth,
     (req, res) => {
-      res.status(200).json({
-        user: req.user,
-      });
+      res.status(200).json({ user: req.user });
     },
   );
 
@@ -74,6 +70,14 @@ export function createApp({
       authorizeChannel,
     }),
   );
+
+  if (process.env.SERVE_CLIENT === 'true') {
+    const clientPath = fileURLToPath(
+      new URL('../../client/dist/', import.meta.url),
+    );
+
+    app.use(express.static(clientPath));
+  }
 
   app.use((req, res) => {
     res.status(404).json({
@@ -97,14 +101,11 @@ export function createApp({
     if (error.type === 'entity.too.large') {
       return res.status(413).json({
         error: 'PAYLOAD_TOO_LARGE',
-        message:
-          'The request body exceeds the allowed size.',
+        message: 'The request body exceeds the allowed size.',
       });
     }
 
-    console.error(
-      'An unexpected request error occurred.',
-    );
+    console.error('An unexpected request error occurred.');
 
     return res.status(500).json({
       error: 'INTERNAL_SERVER_ERROR',
