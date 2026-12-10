@@ -51,7 +51,7 @@ Use the actual configured scripts when verifying each task.
 | T07 | Ban timeline comparison tool | done |
 | T08 | Appeal staging and consent workflow | done |
 | T09 | WebMCP registration and lifecycle | done |
-| T10 | Chat copilot and agent discovery | Pending |
+| T10 | Chat copilot and agent discovery | done |
 | T11 | Integration, security and accessibility testing | Pending |
 | T12 | Final documentation and demo | Pending |
 
@@ -570,6 +570,25 @@ Implementation:
 - Create an accurate llms.txt agent directory.
 - Configure robots.txt discovery restrictions.
 - Document actual endpoints, schemas, rate limits, and consent policy.
+Implementation decisions:
+
+- Build a command-based local Chat Copilot.
+- Use deterministic routing instead of an external LLM.
+- Support explicit telemetry, timeline, and appeal commands.
+- Reject unsupported commands and unexpected arguments.
+- Reuse the existing WebMCP tool descriptors.
+- Keep the local adapter separate from the native browser registry.
+- Require explicit human approval for appeal staging.
+- Share the existing appeal workflow across all interfaces.
+- Prevent concurrent chat submissions.
+- Support execution cancellation and component cleanup.
+- Render untrusted messages and structured results as plain text.
+- Keep a bounded in-memory conversation history.
+- Publish llms.txt with actual tool and API contracts.
+- Publish robots.txt with a restrictive crawler policy.
+- Document rate limiting, consent, and evidence limitations.
+- Treat discovery files as documentation, not authorization.
+- Verify discovery files in both development and build outputs.
 
 Acceptance criteria:
 - Human users can review evidence and prepare drafts.

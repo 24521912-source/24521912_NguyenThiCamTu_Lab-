@@ -13,6 +13,9 @@ import EvidenceDetails, {
 import AppealPanel
   from './components/AppealPanel.jsx';
 
+import ChatCopilot
+  from './components/ChatCopilot.jsx';
+
 import {
   fetchEvidencePage,
 } from './services/evidenceApi.js';
@@ -229,6 +232,10 @@ export default function App() {
         page={page}
         onPageChange={setPage}
         appealWorkflow={appealWorkflow}
+      />
+
+      <ChatCopilot
+        workflow={appealWorkflow}
       />
 
       <footer className="app-footer">
