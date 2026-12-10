@@ -199,3 +199,24 @@ the frontend deck display order.
 
 Duplicate actions return a conflict response. The client
 must reload confirmed history when a write result is uncertain.
+## Swipe deck interface
+
+The responsive interface includes profile cards,
+score statistics, swipe controls and action history.
+
+Users can like, pass, super like and undo using
+accessible buttons.
+
+The interface currently uses fictional local profiles.
+Keyboard gestures, pointer gestures and API integration
+will be implemented in later tasks.
+
+## Frontend UI tests
+
+Component tests use Vitest, jsdom and React Testing Library.
+
+    npm --prefix client run test:ui
+
+Run all frontend tests:
+
+    npm --prefix client test

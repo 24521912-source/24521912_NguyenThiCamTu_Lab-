@@ -28,7 +28,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T03 | MongoDB models and profile seeding | Done |
 | T04 | Swipe and undo persistence API | done |
 | T05 | Immutable swipe history and derived score | done |
-| T06 | Responsive card deck interface | Pending |
+| T06 | Responsive card deck interface | done |
 | T07 | Keyboard swipe interactions | Pending |
 | T08 | Pointer and touch swipe interactions | Pending |
 | T09 | API client and persisted history loading | Pending |
