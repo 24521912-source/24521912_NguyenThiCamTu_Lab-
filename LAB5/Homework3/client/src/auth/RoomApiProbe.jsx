@@ -1,58 +1,83 @@
 import { useState } from 'react';
 
 import {
+  ChatProvider,
+  useChatState,
+  useChatDispatch,
+  useActiveRoom,
+} from '../context/ChatContext.jsx';
+
+import {
+  CHAT_ACTIONS as A,
+} from '../reducers/chatReducer.js';
+
+import {
+  ROOMS,
+} from '../constants/rooms.js';
+
+import {
   fetchRoomMessages,
   sendRoomMessage,
 } from '../services/api.js';
 
-const ROOMS = [
-  {
-    id: 'community-appeal-hub',
-    name: 'Community Appeal Hub',
-  },
-  {
-    id: 'hen-ho-nhung-khong-yeu',
-    name: 'Hen Ho Nhung Khong Yeu',
-  },
-];
-
-export default function RoomApiProbe({ user }) {
-  const [roomId, setRoomId] = useState(
-    ROOMS[0].id,
-  );
+function RoomApiContent({ user }) {
+  const { activeRoomId } = useChatState();
+  const room = useActiveRoom();
+  const dispatch = useChatDispatch();
 
   const [text, setText] = useState('');
-  const [messages, setMessages] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
   function changeRoom(event) {
-    setRoomId(event.target.value);
-    setMessages(null);
+    dispatch({
+      type: A.SELECT_ROOM,
+      roomId: event.target.value,
+    });
+
+    setText('');
     setNotice('');
     setError('');
-    setText('');
   }
 
   async function loadHistory() {
+    const roomId = activeRoomId;
+    const requestId = crypto.randomUUID();
+
     setBusy(true);
     setNotice('');
     setError('');
 
+    dispatch({
+      type: A.HISTORY_STARTED,
+      roomId,
+      requestId,
+    });
+
     try {
-      const history = await fetchRoomMessages(
+      const messages = await fetchRoomMessages(
         user,
         roomId,
       );
 
-      setMessages(history);
+      dispatch({
+        type: A.HISTORY_SUCCEEDED,
+        roomId,
+        requestId,
+        messages,
+      });
 
       setNotice(
-        `Loaded ${history.length} message(s).`,
+        `Loaded ${messages.length} message(s).`,
       );
     } catch (requestError) {
-      setError(requestError.message);
+      dispatch({
+        type: A.HISTORY_FAILED,
+        roomId,
+        requestId,
+        error: requestError.message,
+      });
     } finally {
       setBusy(false);
     }
@@ -61,11 +86,7 @@ export default function RoomApiProbe({ user }) {
   async function submitMessage(event) {
     event.preventDefault();
 
-    if (
-      busy ||
-      !text.trim() ||
-      text.trim().length > 2000
-    ) {
+    if (busy || !text.trim()) {
       return;
     }
 
@@ -76,16 +97,17 @@ export default function RoomApiProbe({ user }) {
     try {
       const message = await sendRoomMessage(
         user,
-        roomId,
+        activeRoomId,
         text,
       );
 
-      setText('');
-      setMessages(null);
+      dispatch({
+        type: A.MESSAGE_RECEIVED,
+        message,
+      });
 
-      setNotice(
-        `Message saved successfully. ID: ${message._id}`,
-      );
+      setText('');
+      setNotice('Message saved successfully.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -102,26 +124,19 @@ export default function RoomApiProbe({ user }) {
         Protected Room API Test
       </h3>
 
-      <p className="auth-description">
-        Test authenticated message creation and room history.
-      </p>
-
       <label htmlFor="probe-room">
         Chat room
       </label>
 
       <select
         id="probe-room"
-        value={roomId}
+        value={activeRoomId}
         onChange={changeRoom}
         disabled={busy}
       >
-        {ROOMS.map((room) => (
-          <option
-            key={room.id}
-            value={room.id}
-          >
-            {room.name}
+        {ROOMS.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.name}
           </option>
         ))}
       </select>
@@ -166,61 +181,60 @@ export default function RoomApiProbe({ user }) {
       </button>
 
       {busy && (
-        <p role="status">
-          Processing request...
-        </p>
+        <p role="status">Processing request...</p>
       )}
 
       {notice && (
-        <p
-          className="auth-success"
-          role="status"
-        >
+        <p className="auth-success" role="status">
           {notice}
         </p>
       )}
 
-      {error && (
-        <p
-          className="auth-error"
-          role="alert"
-        >
-          {error}
+      {(error || room.error) && (
+        <p className="auth-error" role="alert">
+          {error || room.error}
         </p>
       )}
 
-      {messages !== null && (
-        <div className="probe-history">
-          <h4>Room history</h4>
+      <div className="probe-history">
+        <h4>Room history</h4>
 
-          {messages.length === 0 ? (
-            <p className="auth-description">
-              No messages in this room.
-            </p>
-          ) : (
-            <ul className="probe-message-list">
-              {messages.map((message) => (
-                <li
-                  key={message._id}
-                  className="probe-message"
-                >
-                  <strong>
-                    {message.senderName}
-                  </strong>
-
-                  <p>{message.text}</p>
-
-                  <small>
-                    {new Date(
-                      message.createdAt,
-                    ).toLocaleString()}
-                  </small>
-                </li>
-              ))}
-            </ul>
+        {room.status === 'idle' &&
+          room.messages.length === 0 && (
+            <p>Load history to view previous messages.</p>
           )}
-        </div>
-      )}
+
+        {room.status === 'ready' &&
+          room.messages.length === 0 && (
+            <p>No messages in this room.</p>
+          )}
+
+        <ul className="probe-message-list">
+          {room.messages.map((message) => (
+            <li
+              key={message._id}
+              className="probe-message"
+            >
+              <strong>{message.senderName}</strong>
+              <p>{message.text}</p>
+
+              <small>
+                {new Date(
+                  message.createdAt,
+                ).toLocaleString()}
+              </small>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
+  );
+}
+
+export default function RoomApiProbe({ user }) {
+  return (
+    <ChatProvider key={user.uid}>
+      <RoomApiContent user={user} />
+    </ChatProvider>
   );
 }
