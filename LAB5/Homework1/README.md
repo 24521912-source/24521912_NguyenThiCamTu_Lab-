@@ -182,23 +182,11 @@ the core swipe logic independently of the user interface.
 
 ## Current limitations
 
-The backend supports profile retrieval, swipe creation,
-history retrieval and persistent undo.
+The frontend retrieves profiles and persisted history.
 
-The frontend is not connected to the swipe API yet.
-
-Session identifiers are used for grouping history,
-not for authentication or authorization.
-
-The session queue is local to a single Express process.
-A multi-instance production deployment would require
-additional concurrency control.
-
-The API validates profile existence but does not enforce
-the frontend deck display order.
-
-Duplicate actions return a conflict response. The client
-must reload confirmed history when a write result is uncertain.
+Swipe and undo synchronization is not enabled yet.
+Mutation controls remain disabled until synchronization
+is implemented.
 ## Swipe deck interface
 
 The responsive interface includes profile cards,
@@ -254,3 +242,21 @@ controls and buttons.
 
 Touch scrolling is disabled only inside the swipe card.
 Scrolling remains available outside the gesture area.
+## Frontend API integration
+
+The frontend retrieves profiles and swipe history
+from the Express API.
+
+The API base URL is configured through
+VITE_API_BASE_URL in client/.env.
+
+A stable session ID is stored in localStorage.
+
+Swipe history is loaded from MongoDB when the page
+is opened or refreshed. The score and remaining
+profiles are derived from the retrieved history.
+
+The application handles loading states, HTTP errors,
+network failures and cancelled requests.
+
+Users can retry failed session requests.

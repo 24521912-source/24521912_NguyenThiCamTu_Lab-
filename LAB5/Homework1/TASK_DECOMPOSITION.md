@@ -31,7 +31,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T06 | Responsive card deck interface | done |
 | T07 | Keyboard swipe interactions | done |
 | T08 | Pointer and touch swipe interactions | done |
-| T09 | API client and persisted history loading | Pending |
+| T09 | API client and persisted history loading | done |
 | T10 | Serialized swipe and undo synchronization | Pending |
 | T11 | Integration and regression testing | Pending |
 | T12 | Documentation and final verification | Pending |

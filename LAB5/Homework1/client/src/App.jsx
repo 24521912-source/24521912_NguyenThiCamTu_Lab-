@@ -1,42 +1,58 @@
-import SwipeDeck from './features/swipe/SwipeDeck.jsx'
+import {
+  SwipeDeckView,
+} from './features/swipe/SwipeDeck.jsx'
 
-const demoProfiles = [
-  {
-    profileId: 'profile-001',
-    name: 'Alex Morgan',
-    age: 23,
-    occupation: 'Software Developer',
-    bio: 'Enjoys building apps and exploring new coffee shops.',
-    interests: ['Technology', 'Coffee', 'Music'],
-  },
-  {
-    profileId: 'profile-002',
-    name: 'Jamie Parker',
-    age: 22,
-    occupation: 'Graphic Designer',
-    bio: 'Creative, curious, and always looking for inspiration.',
-    interests: ['Art', 'Design', 'Photography'],
-  },
-  {
-    profileId: 'profile-003',
-    name: 'Taylor Reed',
-    age: 24,
-    occupation: 'Marketing Specialist',
-    bio: 'Loves discovering new places and meeting new people.',
-    interests: ['Travel', 'Reading', 'Food'],
-  },
-]
+import {
+  useSwipeSession,
+} from './hooks/useSwipeSession.js'
 
 export default function App() {
+  const session = useSwipeSession()
+
   return (
     <main className="app">
       <header className="app-header">
         <p className="eyebrow">Interactive Swipe Deck</p>
+
         <h1>Hen Ho Nhung Khong Yeu</h1>
+
         <p>Discover profiles and make your choices.</p>
       </header>
 
-      <SwipeDeck profiles={demoProfiles} />
+      {session.status === 'loading' && (
+        <div className="empty-deck" role="status">
+          <h2>Loading profiles...</h2>
+          <p>Please wait while your history is loaded.</p>
+        </div>
+      )}
+
+      {session.status === 'error' && (
+        <div className="empty-deck">
+          <h2>Unable to load the swipe deck</h2>
+
+          <p role="alert">
+            {session.error}
+          </p>
+
+          <div className="controls">
+            <button
+              type="button"
+              className="undo-button"
+              onClick={session.reload}
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {session.status === 'ready' && (
+        <SwipeDeckView
+          profiles={session.profiles}
+          state={session}
+          readOnly
+        />
+      )}
 
       <footer className="app-footer">
         Like +10 · Pass -5 · Super Like -5

@@ -8,7 +8,11 @@ import ProfileCard from '../../components/ProfileCard.jsx'
 import SwipeControls from '../../components/SwipeControls.jsx'
 import ScoreDisplay from '../../components/ScoreDisplay.jsx'
 
-export default function SwipeDeck({ profiles }) {
+export function SwipeDeckView({
+  profiles,
+  state,
+  readOnly = false,
+}) {
   const {
     history,
     score,
@@ -18,17 +22,19 @@ export default function SwipeDeck({ profiles }) {
     isExhausted,
     swipe,
     undoLastSwipe,
-  } = useSwipeState(profiles)
+  } = state
 
   return (
     <section
       className="swipe-deck"
       aria-label="Swipe deck"
     >
-      <SwipeListeners
-        swipe={swipe}
-        undoLastSwipe={undoLastSwipe}
-      />
+      {!readOnly && (
+        <SwipeListeners
+          swipe={swipe}
+          undoLastSwipe={undoLastSwipe}
+        />
+      )}
 
       <ScoreDisplay
         score={score}
@@ -38,12 +44,16 @@ export default function SwipeDeck({ profiles }) {
 
       <div className="deck-area">
         {currentProfile ? (
-          <PointerSwipeArea
-            key={currentProfile.profileId}
-            swipe={swipe}
-          >
+          readOnly ? (
             <ProfileCard profile={currentProfile} />
-          </PointerSwipeArea>
+          ) : (
+            <PointerSwipeArea
+              key={currentProfile.profileId}
+              swipe={swipe}
+            >
+              <ProfileCard profile={currentProfile} />
+            </PointerSwipeArea>
+          )
         ) : (
           <div className="empty-deck" role="status">
             <h2>No more profiles</h2>
@@ -57,17 +67,26 @@ export default function SwipeDeck({ profiles }) {
       <SwipeControls
         onSwipe={swipe}
         onUndo={undoLastSwipe}
-        canUndo={canUndo}
-        disabled={isExhausted}
+        canUndo={!readOnly && canUndo}
+        disabled={readOnly || isExhausted}
       />
 
-      <p className="keyboard-hint">
-        Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
-      </p>
+      {readOnly ? (
+        <p className="keyboard-hint" role="status">
+          History loaded. Swipe synchronization
+          is not enabled yet.
+        </p>
+      ) : (
+        <>
+          <p className="keyboard-hint">
+            Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
+          </p>
 
-      <p className="pointer-hint">
-        Drag the card left, right or up to swipe.
-      </p>
+          <p className="pointer-hint">
+            Drag the card left, right or up to swipe.
+          </p>
+        </>
+      )}
 
       <section className="history-panel">
         <h2>Swipe history</h2>
@@ -78,7 +97,8 @@ export default function SwipeDeck({ profiles }) {
           <ol className="history-list">
             {[...history].reverse().map((entry) => {
               const profile = profiles.find(
-                (item) => item.profileId === entry.profileId
+                (item) =>
+                  item.profileId === entry.profileId
               )
 
               return (
@@ -103,5 +123,16 @@ export default function SwipeDeck({ profiles }) {
         )}
       </section>
     </section>
+  )
+}
+
+export default function SwipeDeck({ profiles }) {
+  const state = useSwipeState(profiles)
+
+  return (
+    <SwipeDeckView
+      profiles={profiles}
+      state={state}
+    />
   )
 }
