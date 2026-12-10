@@ -49,7 +49,7 @@ Use the actual configured scripts when verifying each task.
 | T05 | Evidence review interface | done |
 | T06 | Telemetry query tool | done |
 | T07 | Ban timeline comparison tool | done |
-| T08 | Appeal staging and consent workflow | Pending |
+| T08 | Appeal staging and consent workflow | done |
 | T09 | WebMCP registration and lifecycle | Pending |
 | T10 | Chat copilot and agent discovery | Pending |
 | T11 | Integration, security and accessibility testing | Pending |
@@ -428,7 +428,7 @@ feat(homework2): implement read-only ban timeline comparison
 
 ## T08 - Appeal Staging and Consent Workflow
 
-Status: Pending
+Status: done
 
 Goal:
 Implement draftCommunityAppeal with explicit human approval.

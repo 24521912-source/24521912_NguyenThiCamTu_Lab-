@@ -1,0 +1,120 @@
+.appeal-panel {
+  margin-top: 24px;
+}
+
+.appeal-panel h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.appeal-panel fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.appeal-panel legend {
+  padding: 0 8px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.appeal-checkbox {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.appeal-checkbox input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: #60a5fa;
+}
+
+.appeal-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--background);
+}
+
+.appeal-input::placeholder {
+  color: var(--muted);
+}
+
+.appeal-panel #event-id-help {
+  margin: 0;
+  font-size: 13px;
+}
+
+.appeal-submit {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #60a5fa;
+  border-radius: 6px;
+  color: #ffffff;
+  background: #1d4ed8;
+  font-weight: 700;
+}
+
+.appeal-submit:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.appeal-message {
+  padding: 12px;
+  border: 1px solid #4ade80;
+  border-radius: 6px;
+  color: #bbf7d0;
+  background: #14532d;
+}
+
+.draft-list {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.draft-card {
+  min-width: 0;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+
+.draft-card h4 {
+  margin-bottom: 6px;
+}
+
+.draft-text {
+  max-width: 100%;
+  margin-bottom: 0;
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .appeal-panel {
+    margin-top: 16px;
+  }
+
+  .appeal-panel fieldset,
+  .draft-card {
+    padding: 12px;
+  }
+}

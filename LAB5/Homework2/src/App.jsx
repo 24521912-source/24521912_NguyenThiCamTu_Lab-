@@ -10,6 +10,9 @@ import EvidenceDetails, {
   ResourceError,
 } from './components/EvidenceDetails.jsx';
 
+import AppealPanel
+  from './components/AppealPanel.jsx';
+
 import {
   fetchEvidencePage,
 } from './services/evidenceApi.js';
@@ -18,11 +21,16 @@ import {
   useResource,
 } from './hooks/useResource.js';
 
+import {
+  createAppealWorkflow,
+} from './state/appealWorkflow.js';
+
 const PAGE_SIZE = 10;
 
 function EvidenceWorkspace({
   page,
   onPageChange,
+  appealWorkflow,
 }) {
   const [selectedId, setSelectedId] =
     useState(null);
@@ -100,10 +108,18 @@ function EvidenceWorkspace({
       />
 
       {selectedEvidence ? (
-        <EvidenceDetails
-          key={selectedEvidence.id}
-          evidence={selectedEvidence}
-        />
+        <div style={{ minWidth: 0 }}>
+          <EvidenceDetails
+            key={`details-${selectedEvidence.id}`}
+            evidence={selectedEvidence}
+          />
+
+          <AppealPanel
+            key={`appeal-${selectedEvidence.id}`}
+            reelId={selectedEvidence.id}
+            workflow={appealWorkflow}
+          />
+        </div>
       ) : (
         <section
           className="panel workspace-state"
@@ -126,6 +142,10 @@ function EvidenceWorkspace({
 export default function App() {
   const [page, setPage] = useState(1);
 
+  const [appealWorkflow] = useState(
+    () => createAppealWorkflow(),
+  );
+
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -133,7 +153,9 @@ export default function App() {
           Lab 5 · Homework 2
         </p>
 
-        <h1>Evidence & Chat Copilot</h1>
+        <h1>
+          Evidence &amp; Chat Copilot
+        </h1>
 
         <p className="description">
           Review evidence, inspect telemetry,
@@ -149,6 +171,7 @@ export default function App() {
         key={page}
         page={page}
         onPageChange={setPage}
+        appealWorkflow={appealWorkflow}
       />
 
       <footer className="app-footer">
