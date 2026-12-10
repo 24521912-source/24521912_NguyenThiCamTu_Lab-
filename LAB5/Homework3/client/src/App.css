@@ -61,14 +61,16 @@ h1 {
   color: #cbd5e1;
 }
 
-.status-panel {
+.status-panel,
+.auth-panel {
   padding: 20px;
   background: #0f172a;
   border: 1px solid #475569;
   border-radius: 12px;
 }
 
-.status-panel h2 {
+.status-panel h2,
+.auth-panel h2 {
   margin: 0 0 12px;
   font-size: 1rem;
 }
@@ -94,6 +96,83 @@ h1 {
 .service-name {
   margin: 12px 0 0;
   color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.auth-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.auth-panel h2 {
+  margin-bottom: 0;
+}
+
+.auth-description {
+  margin: 0;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.auth-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #1d4ed8;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.auth-button:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.auth-button--secondary {
+  color: #f8fafc;
+  background: #334155;
+  border-color: #64748b;
+}
+
+.auth-button--secondary:hover:not(:disabled) {
+  background: #475569;
+}
+
+.auth-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-success {
+  margin: 0;
+  color: #86efac;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.auth-error {
+  margin: 0;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+.user-details,
+.identity-verification {
+  display: grid;
+  gap: 12px;
+}
+
+.user-name {
+  margin: 0;
+  color: #e2e8f0;
   overflow-wrap: anywhere;
 }
 

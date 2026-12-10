@@ -31,4 +31,20 @@ describe('App foundation', () => {
 
     expect(html).toContain('role="status"');
   });
+
+  it('shows authentication loading on initial render', () => {
+    const html = renderToStaticMarkup(<App />);
+
+    expect(html).toContain(
+      'Loading authentication...',
+    );
+  });
+
+  it('does not render an authenticated session initially', () => {
+    const html = renderToStaticMarkup(<App />);
+
+    expect(html).not.toContain(
+      'Signed in successfully',
+    );
+  });
 });

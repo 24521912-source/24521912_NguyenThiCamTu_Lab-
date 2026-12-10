@@ -5,6 +5,10 @@ import {
   closeDatabase,
 } from './config/database.js';
 
+import {
+  initializeFirebaseAdmin,
+} from './config/firebaseAdmin.js';
+
 import { Message } from './models/Message.js';
 
 const host = process.env.HOST || '127.0.0.1';
@@ -16,8 +20,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 async function startServer() {
-  await connectDatabase();
+  initializeFirebaseAdmin();
 
+  console.log('Firebase Admin initialized.');
+
+  await connectDatabase();
   await Message.init();
 
   const app = createApp();
@@ -80,7 +87,7 @@ try {
   await startServer();
 } catch {
   console.error(
-    'Application startup failed. Check the database configuration and availability.',
+    'Application startup failed. Check Firebase and database configuration.',
   );
 
   try {

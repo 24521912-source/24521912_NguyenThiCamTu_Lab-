@@ -1,7 +1,15 @@
 import express from 'express';
 
-export function createApp() {
+import {
+  createVerifyFirebaseToken,
+} from '../middleware/verifyFirebaseToken.js';
+
+export function createApp({ verifyIdToken } = {}) {
   const app = express();
+
+  const requireAuth = createVerifyFirebaseToken({
+    verifyIdToken,
+  });
 
   app.disable('x-powered-by');
 
@@ -13,6 +21,20 @@ export function createApp() {
       service: 'homework3-chat-api',
     });
   });
+
+  app.get(
+    '/api/auth/me',
+    (req, res, next) => {
+      res.set('Cache-Control', 'no-store');
+      next();
+    },
+    requireAuth,
+    (req, res) => {
+      res.status(200).json({
+        user: req.user,
+      });
+    },
+  );
 
   app.use((req, res) => {
     res.status(404).json({

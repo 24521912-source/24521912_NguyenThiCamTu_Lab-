@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import AuthPanel from './auth/AuthPanel.jsx';
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || '/api'
 ).replace(/\/+$/, '');
@@ -95,8 +97,10 @@ export default function App() {
           )}
         </div>
 
+        <AuthPanel />
+
         <p className="footer-note">
-          Full-stack application foundation
+          Secure chat application foundation
         </p>
       </section>
     </main>
