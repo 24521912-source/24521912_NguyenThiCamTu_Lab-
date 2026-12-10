@@ -4,7 +4,18 @@ import {
   createVerifyFirebaseToken,
 } from '../middleware/verifyFirebaseToken.js';
 
-export function createApp({ verifyIdToken } = {}) {
+import {
+  createRoomRouter,
+} from './routes/roomRoutes.js';
+
+import {
+  messageRepository as defaultMessageRepository,
+} from './repositories/messageRepository.js';
+
+export function createApp({
+  verifyIdToken,
+  messageRepository = defaultMessageRepository,
+} = {}) {
   const app = express();
 
   const requireAuth = createVerifyFirebaseToken({
@@ -13,7 +24,9 @@ export function createApp({ verifyIdToken } = {}) {
 
   app.disable('x-powered-by');
 
-  app.use(express.json({ limit: '16kb' }));
+  app.use(express.json({
+    limit: '16kb',
+  }));
 
   app.get('/api/health', (req, res) => {
     res.status(200).json({
@@ -34,6 +47,14 @@ export function createApp({ verifyIdToken } = {}) {
         user: req.user,
       });
     },
+  );
+
+  app.use(
+    '/api/rooms',
+    createRoomRouter({
+      requireAuth,
+      messageRepository,
+    }),
   );
 
   app.use((req, res) => {
@@ -58,11 +79,14 @@ export function createApp({ verifyIdToken } = {}) {
     if (error.type === 'entity.too.large') {
       return res.status(413).json({
         error: 'PAYLOAD_TOO_LARGE',
-        message: 'The request body exceeds the allowed size.',
+        message:
+          'The request body exceeds the allowed size.',
       });
     }
 
-    console.error('An unexpected request error occurred.');
+    console.error(
+      'An unexpected request error occurred.',
+    );
 
     return res.status(500).json({
       error: 'INTERNAL_SERVER_ERROR',

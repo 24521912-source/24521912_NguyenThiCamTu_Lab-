@@ -18,7 +18,8 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -174,6 +175,80 @@ h1 {
   margin: 0;
   color: #e2e8f0;
   overflow-wrap: anywhere;
+}
+
+.room-probe {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #475569;
+}
+
+.room-probe h3,
+.room-probe h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.room-probe label {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.room-probe select,
+.room-probe textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  color: #f8fafc;
+  background: #1e293b;
+}
+
+.room-probe textarea {
+  resize: vertical;
+}
+
+.room-probe textarea::placeholder {
+  color: #94a3b8;
+}
+
+.probe-form,
+.probe-history {
+  display: grid;
+  gap: 12px;
+}
+
+.probe-message-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.probe-message {
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.probe-message strong {
+  color: #93c5fd;
+}
+
+.probe-message p {
+  margin: 8px 0;
+  color: #f8fafc;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.probe-message small {
+  color: #cbd5e1;
 }
 
 .footer-note {

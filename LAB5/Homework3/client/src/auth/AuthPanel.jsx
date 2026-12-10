@@ -6,6 +6,8 @@ import {
   fetchVerifiedIdentity,
 } from '../services/api.js';
 
+import RoomApiProbe from './RoomApiProbe.jsx';
+
 function IdentityVerification({ user }) {
   const [verification, setVerification] = useState({
     status: 'idle',
@@ -21,7 +23,8 @@ function IdentityVerification({ user }) {
     });
 
     try {
-      const verifiedUser = await fetchVerifiedIdentity(user);
+      const verifiedUser =
+        await fetchVerifiedIdentity(user);
 
       setVerification({
         status: 'verified',
@@ -43,7 +46,9 @@ function IdentityVerification({ user }) {
         type="button"
         className="auth-button auth-button--secondary"
         onClick={verifyIdentity}
-        disabled={verification.status === 'checking'}
+        disabled={
+          verification.status === 'checking'
+        }
       >
         {verification.status === 'checking'
           ? 'Verifying...'
@@ -51,13 +56,19 @@ function IdentityVerification({ user }) {
       </button>
 
       {verification.status === 'verified' && (
-        <p className="auth-success" role="status">
+        <p
+          className="auth-success"
+          role="status"
+        >
           Backend identity verified: {verification.name}
         </p>
       )}
 
       {verification.status === 'failed' && (
-        <p className="auth-error" role="alert">
+        <p
+          className="auth-error"
+          role="alert"
+        >
           {verification.error}
         </p>
       )}
@@ -80,16 +91,24 @@ export default function AuthPanel() {
       className="auth-panel"
       aria-labelledby="auth-title"
     >
-      <h2 id="auth-title">Authentication</h2>
+      <h2 id="auth-title">
+        Authentication
+      </h2>
 
       {loading ? (
-        <p className="auth-description" role="status">
+        <p
+          className="auth-description"
+          role="status"
+        >
           Loading authentication...
         </p>
       ) : user ? (
         <>
           <div className="user-details">
-            <p className="auth-success" role="status">
+            <p
+              className="auth-success"
+              role="status"
+            >
               Signed in successfully
             </p>
 
@@ -100,6 +119,11 @@ export default function AuthPanel() {
 
           <IdentityVerification
             key={user.uid}
+            user={user}
+          />
+
+          <RoomApiProbe
+            key={`room-probe-${user.uid}`}
             user={user}
           />
 
@@ -132,7 +156,10 @@ export default function AuthPanel() {
       )}
 
       {error && (
-        <p className="auth-error" role="alert">
+        <p
+          className="auth-error"
+          role="alert"
+        >
           {error}
         </p>
       )}

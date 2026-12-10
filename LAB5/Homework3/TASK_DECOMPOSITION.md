@@ -53,7 +53,7 @@ Test commands listed below are planned commands. They must be aligned with the a
 | T02 | Full-Stack Scaffolding and Environment Setup | done |
 | T03 | MongoDB Replica Set and Message Data Model | done |
 | T04 | Firebase Google OAuth and Token Verification | done |
-| T05 | Protected Chat API and Room Authorization | Pending |
+| T05 | Protected Chat API and Room Authorization | done |
 | T06 | MongoDB Change Streams and Pusher Broadcasting | Pending |
 | T07 | Pure Reducer and Split Context Architecture | Pending |
 | T08 | Multi-Room Chat and Responsive Workspace | Pending |
