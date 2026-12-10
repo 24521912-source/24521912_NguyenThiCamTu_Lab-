@@ -34,3 +34,37 @@
 
 - Related commit or local evidence:
   [Add the T02 commit hash or relevant terminal output.]
+
+  ### Incident - Rollup dependency override conflict
+
+- Task and date:
+  T06 - December 10, 2026.
+
+- AI suggestion or broken snippet:
+  The AI suggested installing Vitest, jsdom and React
+  Testing Library without checking the existing Rollup
+  dependency configuration from T02.
+
+- Observed problem:
+  npm failed to install the testing dependencies and
+  returned an EOVERRIDE error.
+
+- Root cause:
+  The Rollup version specifier in devDependencies
+  did not match the one in overrides.
+
+- Manual fix or exact changed code:
+  Set both devDependencies.rollup and overrides.rollup
+  to npm:@rollup/wasm-node@4.70.2.
+
+- Verification:
+  [Record the actual installation, build and lint results.]
+
+- Lesson learned:
+  Existing dependency configurations should be checked
+  before installing new packages. Direct dependencies
+  and their overrides must use matching version specifiers.
+
+- Related commit or local evidence:
+  npm error code EOVERRIDE.
+  [Add the commit hash after completing T06.]

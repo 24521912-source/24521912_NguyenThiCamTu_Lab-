@@ -236,3 +236,21 @@ inside editable elements are ignored.
 
 Keyboard listeners are removed when the component
 unmounts.
+## Pointer and touch controls
+
+Users can drag the profile card using a mouse or
+touch input.
+
+- Left movement greater than 50 pixels triggers PASS.
+- Right movement greater than 50 pixels triggers LIKE.
+- Upward movement greater than 50 pixels triggers SUPER_LIKE.
+- Downward and short gestures are ignored.
+- Diagonal gestures use the dominant movement axis.
+- Equal-axis diagonal gestures are ignored.
+- Cancelled gestures and secondary pointers are ignored.
+
+Pointer gestures use the same swipe logic as keyboard
+controls and buttons.
+
+Touch scrolling is disabled only inside the swipe card.
+Scrolling remains available outside the gesture area.

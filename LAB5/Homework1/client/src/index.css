@@ -294,3 +294,26 @@ button:not(:disabled):hover {
   background: #fce7f3;
   border-radius: 10px;
 }
+.pointer-swipe-area {
+  display: flex;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.pointer-swipe-area:active {
+  cursor: grabbing;
+}
+
+.pointer-swipe-area .profile-card {
+  width: 100%;
+}
+
+.pointer-hint {
+  margin: 0;
+  color: #57534e;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+}

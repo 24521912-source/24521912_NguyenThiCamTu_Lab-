@@ -1,5 +1,9 @@
 import { useSwipeState } from './SwipeState.jsx'
-import SwipeListeners from './SwipeListeners.jsx'
+
+import SwipeListeners, {
+  PointerSwipeArea,
+} from './SwipeListeners.jsx'
+
 import ProfileCard from '../../components/ProfileCard.jsx'
 import SwipeControls from '../../components/SwipeControls.jsx'
 import ScoreDisplay from '../../components/ScoreDisplay.jsx'
@@ -17,11 +21,15 @@ export default function SwipeDeck({ profiles }) {
   } = useSwipeState(profiles)
 
   return (
-    <section className="swipe-deck" aria-label="Swipe deck">
-        <SwipeListeners
-  swipe={swipe}
-  undoLastSwipe={undoLastSwipe}
-/>
+    <section
+      className="swipe-deck"
+      aria-label="Swipe deck"
+    >
+      <SwipeListeners
+        swipe={swipe}
+        undoLastSwipe={undoLastSwipe}
+      />
+
       <ScoreDisplay
         score={score}
         remainingCount={remainingCount}
@@ -30,14 +38,18 @@ export default function SwipeDeck({ profiles }) {
 
       <div className="deck-area">
         {currentProfile ? (
-          <ProfileCard
+          <PointerSwipeArea
             key={currentProfile.profileId}
-            profile={currentProfile}
-          />
+            swipe={swipe}
+          >
+            <ProfileCard profile={currentProfile} />
+          </PointerSwipeArea>
         ) : (
           <div className="empty-deck" role="status">
             <h2>No more profiles</h2>
-            <p>Undo your last swipe to restore a profile.</p>
+            <p>
+              Undo your last swipe to restore a profile.
+            </p>
           </div>
         )}
       </div>
@@ -48,9 +60,14 @@ export default function SwipeDeck({ profiles }) {
         canUndo={canUndo}
         disabled={isExhausted}
       />
+
       <p className="keyboard-hint">
-  Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
-</p>
+        Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
+      </p>
+
+      <p className="pointer-hint">
+        Drag the card left, right or up to swipe.
+      </p>
 
       <section className="history-panel">
         <h2>Swipe history</h2>
