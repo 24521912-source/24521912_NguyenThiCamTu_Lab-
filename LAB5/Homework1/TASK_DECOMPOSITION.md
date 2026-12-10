@@ -24,7 +24,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | ID | Task | Status |
 | --- | --- | --- |
 | T01 | Project planning and repository baseline | Done |
-| T02 | Full-stack application setup | Pending |
+| T02 | Full-stack application setup | DONE |
 | T03 | MongoDB models and profile seeding | Pending |
 | T04 | Swipe and undo persistence API | Pending |
 | T05 | Immutable swipe history and derived score | Pending |
