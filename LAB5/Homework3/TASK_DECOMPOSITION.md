@@ -55,8 +55,8 @@ Test commands listed below are planned commands. They must be aligned with the a
 | T04 | Firebase Google OAuth and Token Verification | done |
 | T05 | Protected Chat API and Room Authorization | done |
 | T06 | MongoDB Change Streams and Pusher Broadcasting | done |
-| T07 | Pure Reducer and Split Context Architecture | Pending |
-| T08 | Multi-Room Chat and Responsive Workspace | Pending |
+| T07 | Pure Reducer and Split Context Architecture | done |
+| T08 | Multi-Room Chat and Responsive Workspace | done |
 | T09 | Leak-Free Real-Time Hook and History Reconciliation | Pending |
 | T10 | Security, Real-Time and Accessibility Verification | Pending |
 | T11 | Production Deployment and Live Verification | Pending |
