@@ -43,7 +43,7 @@ Use the actual configured scripts when verifying each task.
 | Task | Description | Status |
 | --- | --- | --- |
 | T01 | Project initialization and task planning | DONE |
-| T02 | Application scaffold and environment setup | Pending |
+| T02 | Application scaffold and environment setup | done |
 | T03 | Evidence data model and validation | Pending |
 | T04 | Evidence REST API | Pending |
 | T05 | Evidence review interface | Pending |
