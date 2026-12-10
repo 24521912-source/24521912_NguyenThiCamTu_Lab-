@@ -53,7 +53,7 @@ Use the actual configured scripts when verifying each task.
 | T09 | WebMCP registration and lifecycle | done |
 | T10 | Chat copilot and agent discovery | done |
 | T11 | Integration, security and accessibility testing | done |
-| T12 | Final documentation and demo | Pending |
+| T12 | Final documentation and demo | done |
 
 ## T01 - Project Initialization and Task Planning
 
