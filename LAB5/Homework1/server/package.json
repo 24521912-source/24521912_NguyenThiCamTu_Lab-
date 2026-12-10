@@ -7,7 +7,8 @@
     "test": "node --test",
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "seed": "node --env-file-if-exists=.env src/scripts/seedProfiles.js"
+    "seed": "node --env-file-if-exists=.env src/scripts/seedProfiles.js",
+    "test:swipes": "node --test tests/swipes.test.js"
   },
   "keywords": [],
   "author": "",

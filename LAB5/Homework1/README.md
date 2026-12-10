@@ -95,10 +95,73 @@ is running.
     npm --prefix client run build
     npm --prefix server test
 
+## Swipe API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | /api/swipe | Create a swipe action |
+| GET | /api/swipes/:sessionId | Retrieve session history |
+| DELETE | /api/swipes/:sessionId/latest/:actionId | Undo the latest swipe |
+
+A swipe request requires an action ID, session ID,
+profile ID and action type.
+
+Supported actions:
+
+- LIKE
+- PASS
+- SUPER_LIKE
+
+The server assigns the sequence number automatically.
+Duplicate actions and duplicate profile swipes within
+the same session are rejected.
+
+Undo follows the Last-In, First-Out principle.
+Only the latest action can be removed.
+
+## Session consistency
+
+Requests belonging to the same session are serialized
+within a single Express process.
+
+MongoDB unique indexes provide additional protection
+against duplicate actions and sequence numbers.
+
+Swipe history is persisted in MongoDB and can be
+retrieved after restarting the application.
+
+## Swipe integration tests
+
+Configure TEST_MONGODB_URI to point to an available
+MongoDB instance.
+
+The tests use a separate database named
+swipe_deck_homework12_test.
+
+Run the following commands from the project root:
+
+    npm --prefix server run test:swipes
+    npm --prefix server test
+
+The integration suite is skipped when the test
+database URI is not configured.
+
 ## Current limitations
 
-The database connection, data models and profile retrieval
-endpoint are implemented.
+The backend supports profile retrieval, swipe creation,
+history retrieval and persistent undo.
 
-Swipe creation, persistent undo, frontend interactions and
-derived scoring have not been implemented yet.
+The frontend is not connected to the swipe API yet.
+
+Session identifiers are used for grouping history,
+not for authentication or authorization.
+
+The session queue is local to a single Express process.
+A multi-instance production deployment would require
+additional concurrency control.
+
+The API validates profile existence but does not enforce
+the frontend deck display order.
+
+Duplicate actions return a conflict response. The client
+must reload confirmed history when a write result is uncertain.

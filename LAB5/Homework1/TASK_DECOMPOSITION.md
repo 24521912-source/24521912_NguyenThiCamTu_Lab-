@@ -26,7 +26,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T01 | Project planning and repository baseline | Done |
 | T02 | Full-stack application setup | DONE |
 | T03 | MongoDB models and profile seeding | Done |
-| T04 | Swipe and undo persistence API | Pending |
+| T04 | Swipe and undo persistence API | done |
 | T05 | Immutable swipe history and derived score | Pending |
 | T06 | Responsive card deck interface | Pending |
 | T07 | Keyboard swipe interactions | Pending |
@@ -153,7 +153,8 @@ Files:
 - server/src/models/Swipe.js
 - server/src/app.js
 - server/tests/swipes.test.js
-
+- server/package.json
+- README.md
 Dependencies:
 - T03.
 
