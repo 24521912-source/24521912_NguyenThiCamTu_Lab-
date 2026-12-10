@@ -49,6 +49,7 @@ async function initializeServices() {
       }
 
       await mongoose.connect(process.env.MONGODB_URI, {
+        dbName: 'homework3_chat',
         serverSelectionTimeoutMS: 5000,
       });
     })().catch((error) => {
