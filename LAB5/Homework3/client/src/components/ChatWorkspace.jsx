@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   ChatProvider,
@@ -10,6 +14,10 @@ import {
 import {
   CHAT_ACTIONS as A,
 } from '../reducers/chatReducer.js';
+
+import {
+  useRoomRealtime,
+} from '../hooks/useRoomRealtime.js';
 
 import { ROOMS } from '../constants/rooms.js';
 
@@ -34,6 +42,17 @@ function WorkspaceContent({ user }) {
   const roomInfo = ROOMS.find(
     (item) => item.id === activeRoomId,
   );
+
+  const syncHistory = useCallback(() => {
+    setReload((value) => value + 1);
+  }, []);
+
+  const realtimeStatus = useRoomRealtime({
+    user,
+    roomId: activeRoomId,
+    dispatch,
+    onSync: syncHistory,
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,6 +115,8 @@ function WorkspaceContent({ user }) {
     });
   }
 
+  const live = realtimeStatus === 'live';
+
   return (
     <section
       className="chat-workspace"
@@ -107,6 +128,19 @@ function WorkspaceContent({ user }) {
         <header className="chat-header">
           <h2>{roomInfo.name}</h2>
           <p>{roomInfo.description}</p>
+
+          <p
+            role="status"
+            style={{
+              color: live ? '#86efac' : '#fde68a',
+              marginTop: '8px',
+              fontSize: '0.85rem',
+            }}
+          >
+            {live
+              ? '● Live connection'
+              : `● Realtime: ${realtimeStatus}`}
+          </p>
         </header>
 
         <MessageList
@@ -114,9 +148,7 @@ function WorkspaceContent({ user }) {
           status={room.status}
           error={room.error}
           currentUserId={user.uid}
-          onRetry={() =>
-            setReload((value) => value + 1)
-          }
+          onRetry={syncHistory}
         />
 
         <MessageComposer

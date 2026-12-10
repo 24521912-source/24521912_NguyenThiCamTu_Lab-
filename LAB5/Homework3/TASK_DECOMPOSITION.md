@@ -57,7 +57,7 @@ Test commands listed below are planned commands. They must be aligned with the a
 | T06 | MongoDB Change Streams and Pusher Broadcasting | done |
 | T07 | Pure Reducer and Split Context Architecture | done |
 | T08 | Multi-Room Chat and Responsive Workspace | done |
-| T09 | Leak-Free Real-Time Hook and History Reconciliation | Pending |
+| T09 | Leak-Free Real-Time Hook and History Reconciliation | done |
 | T10 | Security, Real-Time and Accessibility Verification | Pending |
 | T11 | Production Deployment and Live Verification | Pending |
 | T12 | Final Documentation and Submission Review | Pending |
