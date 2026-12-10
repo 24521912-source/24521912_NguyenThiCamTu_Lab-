@@ -46,7 +46,7 @@ Use the actual configured scripts when verifying each task.
 | T02 | Application scaffold and environment setup | done |
 | T03 | Evidence data model and validation | done |
 | T04 | Evidence REST API | done |
-| T05 | Evidence review interface | Pending |
+| T05 | Evidence review interface | done |
 | T06 | Telemetry query tool | Pending |
 | T07 | Ban timeline comparison tool | Pending |
 | T08 | Appeal staging and consent workflow | Pending |
