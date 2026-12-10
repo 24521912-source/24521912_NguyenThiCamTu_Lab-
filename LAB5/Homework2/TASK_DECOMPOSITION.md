@@ -47,8 +47,8 @@ Use the actual configured scripts when verifying each task.
 | T03 | Evidence data model and validation | done |
 | T04 | Evidence REST API | done |
 | T05 | Evidence review interface | done |
-| T06 | Telemetry query tool | Pending |
-| T07 | Ban timeline comparison tool | Pending |
+| T06 | Telemetry query tool | done |
+| T07 | Ban timeline comparison tool | done |
 | T08 | Appeal staging and consent workflow | Pending |
 | T09 | WebMCP registration and lifecycle | Pending |
 | T10 | Chat copilot and agent discovery | Pending |
@@ -364,7 +364,7 @@ feat(homework2): implement read-only telemetry query tool
 
 ## T07 - Ban Timeline Comparison Tool
 
-Status: Pending
+Status: done
 
 Goal:
 Implement the compareBanTimeline tool contract.
@@ -384,6 +384,25 @@ Implementation:
 - Calculate time differences using explicit timezones.
 - Return source timestamps, derived results, and limitations.
 - Apply the read-only rate-limit policy.
+Implementation decisions:
+
+- Define the compareBanTimeline read-only tool.
+- Reuse the shared strict reel input schema.
+- Retrieve timeline records through the existing API client.
+- Validate source timestamps and timeline records.
+- Match events using exact event identifiers.
+- Use Map-based lookup for efficient event matching.
+- Calculate signed timestamp differences in milliseconds.
+- Preserve original timestamps and timezone offsets.
+- Distinguish complete, partial, unmatched,
+  and unavailable comparison results.
+- Return null when a comparison cannot be calculated.
+- Preserve evidence provenance and limitations.
+- Reuse the shared backend rate-limit policy.
+- Avoid modifying evidence or appeal state.
+- Test pure comparison logic independently.
+- Test tool integration through the real Express application.
+- Defer native WebMCP registration until T09.
 
 Acceptance criteria:
 - Comparable timestamps produce consistent results.
