@@ -181,12 +181,21 @@ The tests use the built-in Node.js test runner to verify
 the core swipe logic independently of the user interface.
 
 ## Current limitations
+## Current limitations
 
-The frontend retrieves profiles and persisted history.
+The application is designed for local development
+with a single Express process.
 
-Swipe and undo synchronization is not enabled yet.
-Mutation controls remain disabled until synchronization
-is implemented.
+Session identifiers group history but do not provide
+authentication or authorization.
+
+Cross-tab synchronization is not automatic.
+
+Multi-instance deployment would require additional
+concurrency control.
+
+The server validates profile existence but does not
+enforce the frontend deck display order.
 ## Swipe deck interface
 
 The responsive interface includes profile cards,
@@ -260,3 +269,24 @@ The application handles loading states, HTTP errors,
 network failures and cancelled requests.
 
 Users can retry failed session requests.
+
+## Persistent swipe and undo
+
+Swipe actions are saved through POST /api/swipe.
+
+Undo removes the latest action through the DELETE endpoint.
+
+The frontend updates confirmed history only after
+receiving a successful and expected server response.
+
+Only one mutation can be pending at a time.
+Buttons, keyboard controls and pointer gestures
+are temporarily disabled during synchronization.
+
+Failed requests preserve the last confirmed history.
+
+When a mutation result is uncertain, users must reload
+their history before continuing.
+
+Refreshing the page restores the persisted history,
+remaining profiles and derived score.

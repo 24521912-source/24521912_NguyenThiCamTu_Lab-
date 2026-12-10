@@ -18,6 +18,8 @@ import {
 import {
   getProfiles,
   getSwipeHistory,
+  createSwipe,
+  undoSwipe,
 } from '../api/swipeApi.js'
 
 import {
@@ -30,6 +32,8 @@ import App from '../App.jsx'
 vi.mock('../api/swipeApi.js', () => ({
   getProfiles: vi.fn(),
   getSwipeHistory: vi.fn(),
+  createSwipe: vi.fn(),
+  undoSwipe: vi.fn(),
 }))
 
 const profiles = [
@@ -65,6 +69,11 @@ beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
 
+  localStorage.setItem(
+    SESSION_STORAGE_KEY,
+    'session-test'
+  )
+
   getProfiles.mockResolvedValue(profiles)
   getSwipeHistory.mockResolvedValue(history)
 })
@@ -74,19 +83,20 @@ afterEach(() => {
   localStorage.clear()
 })
 
-test('loads history and derives the correct deck state', async () => {
-  localStorage.setItem(
-    SESSION_STORAGE_KEY,
-    'session-test'
-  )
-
-  const { result } = renderHook(
+async function readyHook() {
+  const hook = renderHook(
     () => useSwipeSession()
   )
 
   await waitFor(() => {
-    expect(result.current.status).toBe('ready')
+    expect(hook.result.current.status).toBe('ready')
   })
+
+  return hook
+}
+
+test('loads history and derives the correct deck state', async () => {
+  const { result } = await readyHook()
 
   expect(result.current.score).toBe(10)
   expect(result.current.remainingCount).toBe(1)
@@ -100,15 +110,10 @@ test('loads history and derives the correct deck state', async () => {
 })
 
 test('preserves the session ID across remounts', async () => {
+  localStorage.clear()
   getSwipeHistory.mockResolvedValue([])
 
-  const first = renderHook(
-    () => useSwipeSession()
-  )
-
-  await waitFor(() => {
-    expect(first.result.current.status).toBe('ready')
-  })
+  const first = await readyHook()
 
   const sessionId = first.result.current.sessionId
 
@@ -120,15 +125,10 @@ test('preserves the session ID across remounts', async () => {
 
   first.unmount()
 
-  const second = renderHook(
-    () => useSwipeSession()
-  )
+  const second = await readyHook()
 
-  await waitFor(() => {
-    expect(second.result.current.status).toBe('ready')
-  })
-
-  expect(second.result.current.sessionId).toBe(sessionId)
+  expect(second.result.current.sessionId)
+    .toBe(sessionId)
 })
 
 test('handles failed API requests', async () => {
@@ -194,12 +194,7 @@ test('aborts pending reads on unmount', async () => {
   expect(signal.aborted).toBe(true)
 })
 
-test('renders persisted history in the application', async () => {
-  localStorage.setItem(
-    SESSION_STORAGE_KEY,
-    'session-test'
-  )
-
+test('renders persisted history with active controls', async () => {
   render(<App />)
 
   expect(
@@ -212,9 +207,171 @@ test('renders persisted history in the application', async () => {
 
   expect(
     screen.getByRole('button', { name: 'Like' }).disabled
-  ).toBe(true)
+  ).toBe(false)
 
   expect(
     screen.getByRole('button', { name: 'Undo' }).disabled
-  ).toBe(true)
+  ).toBe(false)
+})
+
+test('updates history only after a swipe is confirmed', async () => {
+  let resolveRequest
+
+  createSwipe.mockImplementation(
+    (payload) =>
+      new Promise((resolve) => {
+        resolveRequest = () => resolve({
+          ...payload,
+          sequence: 2,
+        })
+      })
+  )
+
+  const { result } = await readyHook()
+
+  let pending
+
+  act(() => {
+    pending = result.current.swipe('right')
+  })
+
+  expect(result.current.isMutating).toBe(true)
+  expect(result.current.score).toBe(10)
+  expect(result.current.history.length).toBe(1)
+
+  await act(async () => {
+    resolveRequest()
+    await pending
+  })
+
+  expect(result.current.score).toBe(20)
+  expect(result.current.history.length).toBe(2)
+  expect(result.current.isExhausted).toBe(true)
+  expect(result.current.isMutating).toBe(false)
+})
+
+test('restores a profile after persistent undo', async () => {
+  undoSwipe.mockResolvedValue(history[0])
+
+  const { result } = await readyHook()
+
+  await act(async () => {
+    await result.current.undoLastSwipe()
+  })
+
+  expect(undoSwipe).toHaveBeenCalledWith(
+    'session-test',
+    'action-001'
+  )
+
+  expect(result.current.history.length).toBe(0)
+  expect(result.current.score).toBe(0)
+  expect(result.current.currentProfile.profileId)
+    .toBe('profile-001')
+})
+
+test('prevents overlapping swipe and undo requests', async () => {
+  let resolveRequest
+
+  createSwipe.mockImplementation(
+    (payload) =>
+      new Promise((resolve) => {
+        resolveRequest = () => resolve({
+          ...payload,
+          sequence: 2,
+        })
+      })
+  )
+
+  const { result } = await readyHook()
+
+  let pending
+
+  act(() => {
+    pending = result.current.swipe('right')
+    result.current.swipe('left')
+    result.current.undoLastSwipe()
+  })
+
+  expect(createSwipe).toHaveBeenCalledTimes(1)
+  expect(undoSwipe).not.toHaveBeenCalled()
+
+  await act(async () => {
+    resolveRequest()
+    await pending
+  })
+
+  expect(result.current.history.length).toBe(2)
+  expect(result.current.score).toBe(20)
+})
+
+test('preserves confirmed history when a swipe fails', async () => {
+  createSwipe.mockRejectedValue(
+    new Error('Network failure')
+  )
+
+  const { result } = await readyHook()
+
+  await act(async () => {
+    await result.current.swipe('right')
+  })
+
+  expect(result.current.history).toEqual(history)
+  expect(result.current.score).toBe(10)
+  expect(result.current.needsReload).toBe(true)
+  expect(result.current.mutationError)
+    .toBe('Network failure')
+
+  await act(async () => {
+    await result.current.swipe('right')
+  })
+
+  expect(createSwipe).toHaveBeenCalledTimes(1)
+
+  act(() => {
+    result.current.reload()
+  })
+
+  await waitFor(() => {
+    expect(result.current.status).toBe('ready')
+  })
+
+  expect(result.current.needsReload).toBe(false)
+  expect(result.current.mutationError).toBe(null)
+})
+
+test('preserves history when persistent undo fails', async () => {
+  undoSwipe.mockRejectedValue(
+    new Error('Database unavailable')
+  )
+
+  const { result } = await readyHook()
+
+  await act(async () => {
+    await result.current.undoLastSwipe()
+  })
+
+  expect(result.current.history).toEqual(history)
+  expect(result.current.score).toBe(10)
+  expect(result.current.canUndo).toBe(true)
+  expect(result.current.needsReload).toBe(true)
+})
+
+test('requires reconciliation after an unexpected response', async () => {
+  createSwipe.mockResolvedValue({
+    actionId: 'unexpected-action',
+  })
+
+  const { result } = await readyHook()
+
+  await act(async () => {
+    await result.current.swipe('right')
+  })
+
+  expect(result.current.history).toEqual(history)
+  expect(result.current.score).toBe(10)
+  expect(result.current.needsReload).toBe(true)
+
+  expect(result.current.mutationError)
+    .toBe('Unexpected mutation response.')
 })

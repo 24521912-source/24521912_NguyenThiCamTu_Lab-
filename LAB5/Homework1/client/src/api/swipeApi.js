@@ -6,7 +6,6 @@ const API_BASE_URL = (
 export class ApiError extends Error {
   constructor(message, status) {
     super(message)
-
     this.name = 'ApiError'
     this.status = status
   }
@@ -55,4 +54,21 @@ export async function getSwipeHistory(sessionId, signal) {
   }
 
   return history
+}
+
+export function createSwipe(payload) {
+  return request('/api/swipe', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function undoSwipe(sessionId, actionId) {
+  return request(
+    `/api/swipes/${encodeURIComponent(sessionId)}/latest/${encodeURIComponent(actionId)}`,
+    { method: 'DELETE' }
+  )
 }

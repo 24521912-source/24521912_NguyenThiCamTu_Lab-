@@ -8,11 +8,7 @@ import ProfileCard from '../../components/ProfileCard.jsx'
 import SwipeControls from '../../components/SwipeControls.jsx'
 import ScoreDisplay from '../../components/ScoreDisplay.jsx'
 
-export function SwipeDeckView({
-  profiles,
-  state,
-  readOnly = false,
-}) {
+export function SwipeDeckView({ profiles, state }) {
   const {
     history,
     score,
@@ -22,14 +18,21 @@ export function SwipeDeckView({
     isExhausted,
     swipe,
     undoLastSwipe,
+    isMutating,
+    needsReload,
   } = state
+
+  const interactionLocked = Boolean(
+    isMutating || needsReload
+  )
 
   return (
     <section
       className="swipe-deck"
       aria-label="Swipe deck"
+      aria-busy={Boolean(isMutating)}
     >
-      {!readOnly && (
+      {!interactionLocked && (
         <SwipeListeners
           swipe={swipe}
           undoLastSwipe={undoLastSwipe}
@@ -44,7 +47,7 @@ export function SwipeDeckView({
 
       <div className="deck-area">
         {currentProfile ? (
-          readOnly ? (
+          interactionLocked ? (
             <ProfileCard profile={currentProfile} />
           ) : (
             <PointerSwipeArea
@@ -57,9 +60,7 @@ export function SwipeDeckView({
         ) : (
           <div className="empty-deck" role="status">
             <h2>No more profiles</h2>
-            <p>
-              Undo your last swipe to restore a profile.
-            </p>
+            <p>Undo your last swipe to restore a profile.</p>
           </div>
         )}
       </div>
@@ -67,26 +68,23 @@ export function SwipeDeckView({
       <SwipeControls
         onSwipe={swipe}
         onUndo={undoLastSwipe}
-        canUndo={!readOnly && canUndo}
-        disabled={readOnly || isExhausted}
+        canUndo={!interactionLocked && canUndo}
+        disabled={interactionLocked || isExhausted}
       />
 
-      {readOnly ? (
+      {isMutating && (
         <p className="keyboard-hint" role="status">
-          History loaded. Swipe synchronization
-          is not enabled yet.
+          Saving your action...
         </p>
-      ) : (
-        <>
-          <p className="keyboard-hint">
-            Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
-          </p>
-
-          <p className="pointer-hint">
-            Drag the card left, right or up to swipe.
-          </p>
-        </>
       )}
+
+      <p className="keyboard-hint">
+        Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
+      </p>
+
+      <p className="pointer-hint">
+        Drag the card left, right or up to swipe.
+      </p>
 
       <section className="history-panel">
         <h2>Swipe history</h2>
@@ -97,8 +95,7 @@ export function SwipeDeckView({
           <ol className="history-list">
             {[...history].reverse().map((entry) => {
               const profile = profiles.find(
-                (item) =>
-                  item.profileId === entry.profileId
+                (item) => item.profileId === entry.profileId
               )
 
               return (

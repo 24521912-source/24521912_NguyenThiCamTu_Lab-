@@ -30,9 +30,7 @@ export default function App() {
         <div className="empty-deck">
           <h2>Unable to load the swipe deck</h2>
 
-          <p role="alert">
-            {session.error}
-          </p>
+          <p role="alert">{session.error}</p>
 
           <div className="controls">
             <button
@@ -47,11 +45,36 @@ export default function App() {
       )}
 
       {session.status === 'ready' && (
-        <SwipeDeckView
-          profiles={session.profiles}
-          state={session}
-          readOnly
-        />
+        <>
+          {session.mutationError && (
+            <section className="history-panel">
+              <h2>Unable to confirm your action</h2>
+
+              <p role="alert">
+                {session.mutationError}
+              </p>
+
+              <p>
+                Reload your history before continuing.
+              </p>
+
+              <div className="controls">
+                <button
+                  type="button"
+                  className="undo-button"
+                  onClick={session.reload}
+                >
+                  Reload history
+                </button>
+              </div>
+            </section>
+          )}
+
+          <SwipeDeckView
+            profiles={session.profiles}
+            state={session}
+          />
+        </>
       )}
 
       <footer className="app-footer">

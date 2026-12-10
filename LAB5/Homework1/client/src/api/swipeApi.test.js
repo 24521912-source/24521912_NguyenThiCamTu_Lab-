@@ -8,6 +8,8 @@ import {
 import {
   getProfiles,
   getSwipeHistory,
+  createSwipe,
+  undoSwipe,
 } from './swipeApi.js'
 
 afterEach(() => {
@@ -20,6 +22,13 @@ function mockResponse(body, status = 200) {
     status,
     json: async () => body,
   }
+}
+
+const action = {
+  actionId: 'action-001',
+  sessionId: 'session-001',
+  profileId: 'profile-001',
+  action: 'LIKE',
 }
 
 test('fetches profiles from the API', async () => {
@@ -42,9 +51,7 @@ test('fetches profiles from the API', async () => {
 })
 
 test('fetches history for the correct session', async () => {
-  const history = [
-    { actionId: 'action-001', action: 'LIKE' },
-  ]
+  const history = [{ ...action, sequence: 1 }]
 
   const fetchMock = vi.fn().mockResolvedValue(
     mockResponse(history)
@@ -128,4 +135,67 @@ test('rejects an invalid history response', async () => {
   ).rejects.toThrow(
     'Invalid swipe history response.'
   )
+})
+
+test('creates a persisted swipe using POST', async () => {
+  const confirmed = { ...action, sequence: 1 }
+
+  const fetchMock = vi.fn().mockResolvedValue(
+    mockResponse(confirmed, 201)
+  )
+
+  vi.stubGlobal('fetch', fetchMock)
+
+  expect(await createSwipe(action)).toEqual(confirmed)
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/swipe$/),
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(action),
+    }
+  )
+})
+
+test('undoes the expected action using DELETE', async () => {
+  const confirmed = { ...action, sequence: 1 }
+
+  const fetchMock = vi.fn().mockResolvedValue(
+    mockResponse(confirmed)
+  )
+
+  vi.stubGlobal('fetch', fetchMock)
+
+  expect(
+    await undoSwipe('session-001', 'action-001')
+  ).toEqual(confirmed)
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringMatching(
+      /\/api\/swipes\/session-001\/latest\/action-001$/
+    ),
+    { method: 'DELETE' }
+  )
+})
+
+test('rejects duplicate swipe conflicts', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      mockResponse(
+        { error: 'Action already exists.' },
+        409
+      )
+    )
+  )
+
+  await expect(
+    createSwipe(action)
+  ).rejects.toMatchObject({
+    status: 409,
+    message: 'Action already exists.',
+  })
 })
