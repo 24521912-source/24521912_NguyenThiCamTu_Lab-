@@ -45,7 +45,7 @@ Use the actual configured scripts when verifying each task.
 | T01 | Project initialization and task planning | DONE |
 | T02 | Application scaffold and environment setup | done |
 | T03 | Evidence data model and validation | done |
-| T04 | Evidence REST API | Pending |
+| T04 | Evidence REST API | done |
 | T05 | Evidence review interface | Pending |
 | T06 | Telemetry query tool | Pending |
 | T07 | Ban timeline comparison tool | Pending |
@@ -228,6 +228,25 @@ Implementation:
 - Apply input validation and consistent error responses.
 - Enforce the documented read-only rate-limit policy.
 - Define the rate-limit identity and scope.
+Implementation decisions:
+
+- Implement GET /api/v2/reels with page and limit parameters.
+- Return evidence summaries instead of complete records
+  from the listing endpoint.
+- Use a default page size of 10 and a maximum of 50.
+- Implement GET /api/v2/reels/:id/telemetry.
+- Implement GET /api/v2/reels/:id/timeline.
+- Preserve source timestamps and missing measurements.
+- Return structured JSON errors.
+- Share a fixed-window rate limit of 100 requests per
+  60 seconds between telemetry and timeline endpoints.
+- Identify clients using the IP address observed by Express.
+- Count invalid requests against the read quota.
+- Keep rate-limit counters in memory.
+- Do not trust client-provided forwarded IP headers.
+- Prevent caching of evidence responses.
+- Expose no evidence mutation endpoints.
+- Defer derived timeline comparison until T07.
 
 Acceptance criteria:
 - Evidence can be retrieved through the API.
