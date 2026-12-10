@@ -27,7 +27,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T02 | Full-stack application setup | DONE |
 | T03 | MongoDB models and profile seeding | Done |
 | T04 | Swipe and undo persistence API | done |
-| T05 | Immutable swipe history and derived score | Pending |
+| T05 | Immutable swipe history and derived score | done |
 | T06 | Responsive card deck interface | Pending |
 | T07 | Keyboard swipe interactions | Pending |
 | T08 | Pointer and touch swipe interactions | Pending |
@@ -200,7 +200,9 @@ Acceptance criteria:
 - Undo removes the latest action first.
 - Undo restores the corresponding profile.
 - Empty history and exhausted decks are handled safely.
-
+- Duplicate action IDs are rejected.
+- Stale interactions cannot swipe an unintended profile.
+- Restored profiles can be swiped again after undo.
 Verification:
 - npm --prefix client test
 - npm --prefix client run lint
@@ -407,7 +409,8 @@ Verification:
 - npm --prefix client run lint
 - npm --prefix client run build
 - Complete the manual browser verification checklist.
-
+- npm --prefix client run build
+- npm --prefix server test
 Commit:
 test(homework1.2): verify full-stack swipe deck behavior
 

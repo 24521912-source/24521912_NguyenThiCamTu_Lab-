@@ -146,6 +146,40 @@ Run the following commands from the project root:
 The integration suite is skipped when the test
 database URI is not configured.
 
+## Frontend state management
+
+Swipe history is managed using an immutable array.
+
+The supported direction mappings are:
+
+| Direction | Action | Score |
+| --- | --- | --- |
+| Left | PASS | -5 |
+| Right | LIKE | +10 |
+| Up | SUPER_LIKE | -5 |
+
+The original scoring rule is preserved: LIKE adds
+10 points and every other action subtracts 5 points.
+
+The score and remaining profiles are derived from
+swipe history rather than stored as separate states.
+
+Undo removes the latest action using slice(0, -1).
+This automatically restores the corresponding profile
+and reverses its score contribution.
+
+The core logic rejects invalid directions, duplicate
+action IDs and stale interactions.
+
+## Frontend unit tests
+
+Run the following command from the project root:
+
+    npm --prefix client test
+
+The tests use the built-in Node.js test runner to verify
+the core swipe logic independently of the user interface.
+
 ## Current limitations
 
 The backend supports profile retrieval, swipe creation,
