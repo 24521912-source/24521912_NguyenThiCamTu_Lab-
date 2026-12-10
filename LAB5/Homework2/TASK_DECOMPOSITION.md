@@ -44,7 +44,7 @@ Use the actual configured scripts when verifying each task.
 | --- | --- | --- |
 | T01 | Project initialization and task planning | DONE |
 | T02 | Application scaffold and environment setup | done |
-| T03 | Evidence data model and validation | Pending |
+| T03 | Evidence data model and validation | done |
 | T04 | Evidence REST API | Pending |
 | T05 | Evidence review interface | Pending |
 | T06 | Telemetry query tool | Pending |
@@ -171,6 +171,18 @@ Implementation:
 - Inspect reusable evidence sources.
 - Create clearly labeled synthetic fixtures where necessary.
 - Validate missing and malformed data.
+Implementation decisions:
+- Use clearly labeled synthetic evidence fixtures.
+- Store missing measurements as null.
+- Use ISO timestamps with explicit timezone information.
+- Match timeline events through stable event identifiers.
+- Calculate FPS stability from frame intervals using a
+  documented 2 ms tolerance.
+- Keep evidence access read-only through a repository.
+- Return independent copies of stored evidence records.
+- Treat external provenance as a source classification,
+  not automatic proof of authenticity.
+- Defer database integration until justified by project requirements.
 
 Acceptance criteria:
 - Evidence records have stable identifiers.
