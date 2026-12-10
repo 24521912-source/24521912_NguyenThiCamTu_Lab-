@@ -283,3 +283,14 @@ button:not(:disabled):hover {
     transform: none;
   }
 }
+
+.keyboard-hint {
+  margin: 0;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #57534e;
+  background: #fce7f3;
+  border-radius: 10px;
+}

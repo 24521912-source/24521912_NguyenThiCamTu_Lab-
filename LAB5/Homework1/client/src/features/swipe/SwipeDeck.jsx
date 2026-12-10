@@ -1,5 +1,5 @@
 import { useSwipeState } from './SwipeState.jsx'
-
+import SwipeListeners from './SwipeListeners.jsx'
 import ProfileCard from '../../components/ProfileCard.jsx'
 import SwipeControls from '../../components/SwipeControls.jsx'
 import ScoreDisplay from '../../components/ScoreDisplay.jsx'
@@ -18,6 +18,10 @@ export default function SwipeDeck({ profiles }) {
 
   return (
     <section className="swipe-deck" aria-label="Swipe deck">
+        <SwipeListeners
+  swipe={swipe}
+  undoLastSwipe={undoLastSwipe}
+/>
       <ScoreDisplay
         score={score}
         remainingCount={remainingCount}
@@ -44,6 +48,9 @@ export default function SwipeDeck({ profiles }) {
         canUndo={canUndo}
         disabled={isExhausted}
       />
+      <p className="keyboard-hint">
+  Keyboard: ← Pass · ↑ Super Like · → Like · Backspace Undo
+</p>
 
       <section className="history-panel">
         <h2>Swipe history</h2>

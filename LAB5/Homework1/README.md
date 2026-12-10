@@ -220,3 +220,19 @@ Component tests use Vitest, jsdom and React Testing Library.
 Run all frontend tests:
 
     npm --prefix client test
+    ## Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| ArrowLeft | Pass |
+| ArrowRight | Like |
+| ArrowUp | Super Like |
+| Backspace | Undo |
+
+Keyboard controls use the same swipe logic as buttons.
+
+Repeated key events, modifier shortcuts and events
+inside editable elements are ignored.
+
+Keyboard listeners are removed when the component
+unmounts.
