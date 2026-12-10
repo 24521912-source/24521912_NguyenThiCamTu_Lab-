@@ -9,12 +9,22 @@ import {
 } from './routes/roomRoutes.js';
 
 import {
+  createPusherRouter,
+} from './routes/pusherRoutes.js';
+
+import {
   messageRepository as defaultMessageRepository,
 } from './repositories/messageRepository.js';
+
+import {
+  getPusher,
+} from './config/pusher.js';
 
 export function createApp({
   verifyIdToken,
   messageRepository = defaultMessageRepository,
+  authorizeChannel = (socketId, channel) =>
+    getPusher().authorizeChannel(socketId, channel),
 } = {}) {
   const app = express();
 
@@ -54,6 +64,14 @@ export function createApp({
     createRoomRouter({
       requireAuth,
       messageRepository,
+    }),
+  );
+
+  app.use(
+    '/api/pusher',
+    createPusherRouter({
+      requireAuth,
+      authorizeChannel,
     }),
   );
 
