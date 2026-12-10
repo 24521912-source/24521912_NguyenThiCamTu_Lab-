@@ -33,7 +33,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T08 | Pointer and touch swipe interactions | done |
 | T09 | API client and persisted history loading | done |
 | T10 | Serialized swipe and undo synchronization | done |
-| T11 | Integration and regression testing | Pending |
+| T11 | Integration and regression testing | done |
 | T12 | Documentation and final verification | Pending |
 
 ## T01 - Project planning and repository baseline
