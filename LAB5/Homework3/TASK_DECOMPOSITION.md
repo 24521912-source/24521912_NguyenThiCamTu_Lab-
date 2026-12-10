@@ -51,7 +51,7 @@ Test commands listed below are planned commands. They must be aligned with the a
 |---|---|---|
 | T01 | Project Planning and Task Decomposition | done |
 | T02 | Full-Stack Scaffolding and Environment Setup | done |
-| T03 | MongoDB Replica Set and Message Data Model | Pending |
+| T03 | MongoDB Replica Set and Message Data Model | done |
 | T04 | Firebase Google OAuth and Token Verification | Pending |
 | T05 | Protected Chat API and Room Authorization | Pending |
 | T06 | MongoDB Change Streams and Pusher Broadcasting | Pending |

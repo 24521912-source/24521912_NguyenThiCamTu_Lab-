@@ -1,5 +1,12 @@
 import { createApp } from './app.js';
 
+import {
+  connectDatabase,
+  closeDatabase,
+} from './config/database.js';
+
+import { Message } from './models/Message.js';
+
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3005);
 
@@ -8,30 +15,79 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   process.exit(1);
 }
 
-const app = createApp();
+async function startServer() {
+  await connectDatabase();
 
-const server = app.listen(port, host, () => {
-  console.log(`Chat API is running at http://${host}:${port}`);
-});
+  await Message.init();
 
-server.on('error', (error) => {
-  console.error(`Server startup failed: ${error.code || 'UNKNOWN_ERROR'}`);
-  process.exit(1);
-});
+  const app = createApp();
 
-function shutdown(signal) {
-  console.log(`Received ${signal}. Shutting down the server.`);
+  const server = app.listen(port, host, () => {
+    console.log(
+      `Chat API is running at http://${host}:${port}`,
+    );
+  });
 
-  server.close((error) => {
-    if (error) {
-      console.error('Server shutdown failed.');
-      process.exitCode = 1;
+  let shuttingDown = false;
+
+  server.on('error', async (error) => {
+    console.error(
+      `Server startup failed: ${error.code || 'UNKNOWN_ERROR'}`,
+    );
+
+    try {
+      await closeDatabase();
+    } catch {
+      console.error('Database cleanup failed.');
+    }
+
+    process.exitCode = 1;
+  });
+
+  function shutdown(signal) {
+    if (shuttingDown) {
       return;
     }
 
-    console.log('Server closed successfully.');
-  });
+    shuttingDown = true;
+
+    console.log(
+      `Received ${signal}. Shutting down the server.`,
+    );
+
+    server.close(async (error) => {
+      if (error) {
+        console.error('Server shutdown failed.');
+        process.exitCode = 1;
+      }
+
+      try {
+        await closeDatabase();
+
+        console.log('Server closed successfully.');
+      } catch {
+        console.error('Database cleanup failed.');
+        process.exitCode = 1;
+      }
+    });
+  }
+
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-process.once('SIGINT', () => shutdown('SIGINT'));
-process.once('SIGTERM', () => shutdown('SIGTERM'));
+try {
+  await startServer();
+} catch {
+  console.error(
+    'Application startup failed. Check the database configuration and availability.',
+  );
+
+  try {
+    await closeDatabase();
+  } catch {
+    console.error('Database cleanup failed.');
+  }
+
+  process.exitCode = 1;
+}
