@@ -59,7 +59,7 @@ Test commands listed below are planned commands. They must be aligned with the a
 | T08 | Multi-Room Chat and Responsive Workspace | done |
 | T09 | Leak-Free Real-Time Hook and History Reconciliation | done |
 | T10 | Security, Real-Time and Accessibility Verification | done |
-| T11 | Production Deployment and Live Verification | Pending |
+| T11 | Production Deployment and Live Verification | done |
 | T12 | Final Documentation and Submission Review | Pending |
 
 ---

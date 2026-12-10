@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://homework3-api.vercel.app/api/:path*"
+    }
+  ]
+}
