@@ -1,0 +1,105 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f8fafc;
+  background: #0f172a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 4px;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.setup-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 32px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  color: #93c5fd;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.description {
+  margin: 12px 0 24px;
+  color: #cbd5e1;
+}
+
+.status-panel {
+  padding: 20px;
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 12px;
+}
+
+.status-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.status {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status--checking {
+  color: #fde68a;
+}
+
+.status--connected {
+  color: #86efac;
+}
+
+.status--disconnected {
+  color: #fca5a5;
+}
+
+.service-name {
+  margin: 12px 0 0;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.footer-note {
+  margin: 24px 0 0;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
