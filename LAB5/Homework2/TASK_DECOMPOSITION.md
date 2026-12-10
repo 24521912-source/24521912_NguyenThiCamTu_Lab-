@@ -50,7 +50,7 @@ Use the actual configured scripts when verifying each task.
 | T06 | Telemetry query tool | done |
 | T07 | Ban timeline comparison tool | done |
 | T08 | Appeal staging and consent workflow | done |
-| T09 | WebMCP registration and lifecycle | Pending |
+| T09 | WebMCP registration and lifecycle | done |
 | T10 | Chat copilot and agent discovery | Pending |
 | T11 | Integration, security and accessibility testing | Pending |
 | T12 | Final documentation and demo | Pending |
@@ -479,7 +479,7 @@ feat(homework2): implement consent-gated appeal staging
 
 ## T09 - WebMCP Registration and Lifecycle
 
-Status: Pending
+Status: done
 
 Goal:
 Expose the three required browser-native WebMCP tools.
@@ -502,6 +502,25 @@ Implementation:
 - Clean up registrations on unmount.
 - Prevent duplicate registration and stale closures.
 - Keep local test adapters separate from native functionality.
+Implementation decisions:
+
+- Register exactly three imperative WebMCP tools.
+- Prefer document.modelContext when available.
+- Support compatible legacy navigator model contexts.
+- Convert logical tool metadata into browser descriptors.
+- Declare read-only and untrusted-content annotations.
+- Return structured execution results and errors.
+- Use AbortController for registration lifecycle cleanup.
+- Combine lifecycle and execution cancellation signals.
+- Serialize asynchronous registration and cleanup operations.
+- Roll back partial registration failures.
+- Preserve unrelated tools in the browser registry.
+- Register tools through a React lifecycle hook.
+- Avoid unnecessary registrations when evidence selection changes.
+- Share the existing appeal workflow with the WebMCP registry.
+- Fail closed when the runtime lacks a consent client.
+- Keep manual evidence review available without WebMCP.
+- Distinguish mock runtime tests from native browser verification.
 
 Acceptance criteria:
 - Exactly three application tools are registered.
