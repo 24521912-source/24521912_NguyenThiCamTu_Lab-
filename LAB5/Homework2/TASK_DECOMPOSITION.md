@@ -52,7 +52,7 @@ Use the actual configured scripts when verifying each task.
 | T08 | Appeal staging and consent workflow | done |
 | T09 | WebMCP registration and lifecycle | done |
 | T10 | Chat copilot and agent discovery | done |
-| T11 | Integration, security and accessibility testing | Pending |
+| T11 | Integration, security and accessibility testing | done |
 | T12 | Final documentation and demo | Pending |
 
 ## T01 - Project Initialization and Task Planning
@@ -615,7 +615,7 @@ feat(homework2): complete chat copilot and agent discovery
 
 ## T11 - Integration, Security and Accessibility Testing
 
-Status: Pending
+Status: done
 
 Goal:
 Verify the complete application against functional and safety requirements.
@@ -637,6 +637,22 @@ Implementation:
 - Test keyboard navigation and responsive layouts.
 - Measure accessibility where tooling is available.
 - Fix confirmed defects without weakening tests.
+Implementation decisions:
+
+- Add cross-system integration and security tests.
+- Verify shared draft state across execution paths.
+- Test concurrent mutations and consent bypass attempts.
+- Verify cancellation during an approval interaction.
+- Test rate-limit exhaustion before appeal approval.
+- Reject inconsistent evidence responses.
+- Verify the absence of backend mutation endpoints.
+- Test the complete application component integration.
+- Verify production build and preview API connectivity.
+- Check responsive layouts at 375, 768, and 1280 pixels.
+- Perform manual keyboard and accessibility checks.
+- Measure Lighthouse accessibility scores.
+- Distinguish automated tests from native browser verification.
+- Record actual results and unresolved limitations.
 
 Acceptance criteria:
 - Configured automated tests pass.
