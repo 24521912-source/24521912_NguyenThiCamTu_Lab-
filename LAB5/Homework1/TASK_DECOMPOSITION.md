@@ -34,7 +34,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | T09 | API client and persisted history loading | done |
 | T10 | Serialized swipe and undo synchronization | done |
 | T11 | Integration and regression testing | done |
-| T12 | Documentation and final verification | Pending |
+| T12 | Documentation and final verification | done |
 
 ## T01 - Project planning and repository baseline
 

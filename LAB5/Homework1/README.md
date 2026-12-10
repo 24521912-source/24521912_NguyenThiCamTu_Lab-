@@ -3,290 +3,338 @@
 
 Lab 4 Homework 1.2 - Hen Ho Nhung Khong Yeu edition.
 
+## Overview
+
+This project is an interactive card-swipe application
+that supports buttons, keyboard controls and pointer
+gestures.
+
+Users can interact with fictional profiles, undo their
+latest actions and view a score calculated from their
+swipe history.
+
+Swipe history is stored in MongoDB and restored when
+the application is refreshed.
+
+## Features
+
+- Responsive profile card interface.
+- Button, keyboard and pointer swipe controls.
+- Immutable swipe history.
+- Last-In, First-Out undo.
+- Asymmetric derived scoring.
+- Persistent swipe history using MongoDB.
+- Session restoration after page reload.
+- Duplicate action prevention.
+- Serialized mutation requests.
+- Loading, error and empty deck states.
+- Accessible controls and visible keyboard focus.
+
 ## Technology stack
 
-- React and Vite
+### Frontend
+
+- React
 - JavaScript
+- Vite
+- CSS
+- Vitest
+- React Testing Library
+- jsdom
+
+### Backend
+
 - Node.js
-- Express
-- MongoDB
+- Express 5
 - Mongoose 8
-## Development environment
+- MongoDB 8
+- Node.js Test Runner
+
+## Prerequisites
 
 - Node.js 24
 - npm
-- Windows PowerShell
+- Git
+- A running MongoDB instance
 
-## Frontend setup
+The development environment uses Windows, PowerShell
+and Docker Desktop.
+
+## Project structure
+
+    Homework1/
+    ├── client/
+    │   ├── src/
+    │   │   ├── api/
+    │   │   ├── components/
+    │   │   ├── features/swipe/
+    │   │   ├── hooks/
+    │   │   ├── App.jsx
+    │   │   └── index.css
+    │   ├── .env.example
+    │   └── package.json
+    ├── server/
+    │   ├── src/
+    │   │   ├── config/
+    │   │   ├── controllers/
+    │   │   ├── models/
+    │   │   ├── routes/
+    │   │   ├── scripts/
+    │   │   ├── services/
+    │   │   ├── app.js
+    │   │   └── index.js
+    │   ├── tests/
+    │   ├── .env.example
+    │   └── package.json
+    ├── Project_rules.md
+    ├── TASK_DECOMPOSITION.md
+    ├── AI_FAILURE_AUDIT.md
+    ├── TESTING.md
+    └── README.md
+
+## Installation
 
 Run the following commands from the project root:
 
-    npm --prefix client install
-    npm --prefix client run dev
+    npm --prefix client ci
+    npm --prefix server ci
 
-Frontend URL:
+## Environment configuration
 
-    http://localhost:5173
+Create local environment files from the provided
+examples if they do not already exist.
 
-## Backend setup
-
-Run the following commands from the project root:
-
-    npm --prefix server install
+    Copy-Item client/.env.example client/.env
     Copy-Item server/.env.example server/.env
-    npm --prefix server run dev
 
-Backend URL:
+Frontend environment:
 
-    http://127.0.0.1:3001
+    VITE_API_BASE_URL=http://127.0.0.1:3001
 
-Only copy the example environment file when a local
-environment file does not already exist.
+Backend environment:
 
-Keep the frontend and backend running in separate terminals.
+    PORT=3001
+    CLIENT_ORIGIN=http://localhost:5173
+    MONGODB_URI=mongodb://127.0.0.1:27018/swipe_deck_homework12
+
+The local development environment uses MongoDB through
+Docker Desktop with host port 27018.
+
+Adjust MONGODB_URI to match the available MongoDB
+instance.
+
+Local environment files must not be committed.
 
 ## Database setup
 
-A running MongoDB instance is required.
+Start MongoDB before running the backend.
 
-Configure MONGODB_URI in server/.env using the example
-environment file as a reference.
-
-The default database name is swipe_deck_homework12.
-
-Seed the fictional profiles from the project root:
+Seed the fictional profiles:
 
     npm --prefix server run seed
 
-The seed script can be executed multiple times without
-creating duplicate profiles.
+The seed script is safe to run multiple times without
+creating duplicate seed profiles.
 
-## Profiles endpoint
+## Running the application
 
-    GET /api/profiles
+Open two separate terminals at the project root.
 
-Returns profiles ordered by their display order.
+Terminal 1 - Backend:
 
-The application uses stable profile identifiers to keep
-profile references consistent across database seeding
-and application reloads.
+    npm --prefix server run dev
+
+Terminal 2 - Frontend:
+
+    npm --prefix client run dev
+
+Frontend:
+
+    http://localhost:5173
+
+Backend:
+
+    http://127.0.0.1:3001
+
+Health endpoint:
+
+    http://127.0.0.1:3001/api/health
+
+## Swipe controls
+
+| Action | Keyboard | Pointer | Score |
+| --- | --- | --- | ---: |
+| Pass | ArrowLeft | Drag left | -5 |
+| Like | ArrowRight | Drag right | +10 |
+| Super Like | ArrowUp | Drag up | -5 |
+| Undo | Backspace | Undo button | Reversed contribution |
+
+The original lecture scoring rule is preserved.
+LIKE adds 10 points, while every other swipe action
+subtracts 5 points.
+
+All swipe actions can also be performed using buttons.
+
+## Pointer gesture policy
+
+A swipe requires movement greater than 50 pixels.
+
+Diagonal gestures use the dominant movement axis.
+Equal-axis diagonal gestures are ignored.
+
+Downward gestures, short movements, cancelled gestures
+and secondary pointers do not create swipe actions.
+
+Touch scrolling is disabled only inside the profile
+card to support upward gestures.
+
+## State management
+
+Swipe history is the source of truth for the score
+and remaining profiles.
+
+New actions are appended using immutable array updates.
+
+The score is calculated directly from history using
+reduce(). It is not maintained as a separate state.
+
+Undo removes the latest action using slice(0, -1).
+
+The corresponding profile becomes available again
+and its score contribution is automatically reversed.
 
 ## Data models
 
-- Profile: Stores fictional user profiles.
-- Swipe: Stores individual swipe actions.
+### Profile
 
-Each swipe contains an action ID, session ID, profile ID,
-action type and sequence number.
+Stores fictional profile information.
 
-The score is not stored in the database because it will
-be derived from swipe history.
+Main fields:
 
-## Health endpoint
+- profileId
+- name
+- age
+- occupation
+- bio
+- interests
+- displayOrder
 
-    GET /api/health
+### Swipe
 
-The endpoint returns HTTP 200 when the Express application
-is running.
+Stores individual swipe actions.
 
-## Verification commands
+Main fields:
 
-    npm --prefix client run lint
-    npm --prefix client run build
-    npm --prefix server test
+- actionId
+- sessionId
+- profileId
+- action
+- sequence
 
-## Swipe API
+Unique indexes prevent duplicate action IDs,
+duplicate profile swipes within a session and
+duplicate sequence numbers within a session.
+
+## API endpoints
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| GET | /api/health | Check server availability |
+| GET | /api/profiles | Retrieve available profiles |
 | POST | /api/swipe | Create a swipe action |
 | GET | /api/swipes/:sessionId | Retrieve session history |
-| DELETE | /api/swipes/:sessionId/latest/:actionId | Undo the latest swipe |
+| DELETE | /api/swipes/:sessionId/latest/:actionId | Undo the latest action |
 
-A swipe request requires an action ID, session ID,
-profile ID and action type.
+### Example swipe request
 
-Supported actions:
+    {
+      "actionId": "action-001",
+      "sessionId": "session-001",
+      "profileId": "profile-001",
+      "action": "LIKE"
+    }
 
-- LIKE
-- PASS
-- SUPER_LIKE
+The server validates the request and assigns the
+sequence number automatically.
 
-The server assigns the sequence number automatically.
-Duplicate actions and duplicate profile swipes within
-the same session are rejected.
+A successful creation returns HTTP 201.
 
-Undo follows the Last-In, First-Out principle.
-Only the latest action can be removed.
+Invalid requests return appropriate HTTP error
+responses.
 
-## Session consistency
+## Persistence and synchronization
 
-Requests belonging to the same session are serialized
-within a single Express process.
+The browser stores a stable session ID in localStorage.
 
-MongoDB unique indexes provide additional protection
-against duplicate actions and sequence numbers.
+Profiles and swipe history are retrieved from the
+backend when the application starts.
 
-Swipe history is persisted in MongoDB and can be
-retrieved after restarting the application.
+The frontend updates its confirmed history only
+after receiving a successful and expected API response.
 
-## Swipe integration tests
+Only one mutation can be pending at a time.
 
-Configure TEST_MONGODB_URI to point to an available
-MongoDB instance.
+The backend serializes operations belonging to the
+same session within a single Express process.
 
-The tests use a separate database named
-swipe_deck_homework12_test.
+Failed or uncertain mutation requests preserve the
+last confirmed frontend history.
 
-Run the following commands from the project root:
+Users must reload their history before continuing
+after an uncertain mutation result.
 
-    npm --prefix server run test:swipes
-    npm --prefix server test
+## Testing
 
-The integration suite is skipped when the test
-database URI is not configured.
+Configure the MongoDB test connection in PowerShell:
 
-## Frontend state management
-
-Swipe history is managed using an immutable array.
-
-The supported direction mappings are:
-
-| Direction | Action | Score |
-| --- | --- | --- |
-| Left | PASS | -5 |
-| Right | LIKE | +10 |
-| Up | SUPER_LIKE | -5 |
-
-The original scoring rule is preserved: LIKE adds
-10 points and every other action subtracts 5 points.
-
-The score and remaining profiles are derived from
-swipe history rather than stored as separate states.
-
-Undo removes the latest action using slice(0, -1).
-This automatically restores the corresponding profile
-and reverses its score contribution.
-
-The core logic rejects invalid directions, duplicate
-action IDs and stale interactions.
-
-## Frontend unit tests
-
-Run the following command from the project root:
-
-    npm --prefix client test
-
-The tests use the built-in Node.js test runner to verify
-the core swipe logic independently of the user interface.
-
-## Current limitations
-## Current limitations
-
-The application is designed for local development
-with a single Express process.
-
-Session identifiers group history but do not provide
-authentication or authorization.
-
-Cross-tab synchronization is not automatic.
-
-Multi-instance deployment would require additional
-concurrency control.
-
-The server validates profile existence but does not
-enforce the frontend deck display order.
-## Swipe deck interface
-
-The responsive interface includes profile cards,
-score statistics, swipe controls and action history.
-
-Users can like, pass, super like and undo using
-accessible buttons.
-
-The interface currently uses fictional local profiles.
-Keyboard gestures, pointer gestures and API integration
-will be implemented in later tasks.
-
-## Frontend UI tests
-
-Component tests use Vitest, jsdom and React Testing Library.
-
-    npm --prefix client run test:ui
+    $env:TEST_MONGODB_URI = "mongodb://127.0.0.1:27018/swipe_deck_homework12_test"
 
 Run all frontend tests:
 
     npm --prefix client test
-    ## Keyboard controls
 
-| Key | Action |
-| --- | --- |
-| ArrowLeft | Pass |
-| ArrowRight | Like |
-| ArrowUp | Super Like |
-| Backspace | Undo |
+Run all backend tests:
 
-Keyboard controls use the same swipe logic as buttons.
+    npm --prefix server test
 
-Repeated key events, modifier shortcuts and events
-inside editable elements are ignored.
+Run backend integration tests:
 
-Keyboard listeners are removed when the component
-unmounts.
-## Pointer and touch controls
+    npm --prefix server run test:integration
 
-Users can drag the profile card using a mouse or
-touch input.
+Run static analysis and production build:
 
-- Left movement greater than 50 pixels triggers PASS.
-- Right movement greater than 50 pixels triggers LIKE.
-- Upward movement greater than 50 pixels triggers SUPER_LIKE.
-- Downward and short gestures are ignored.
-- Diagonal gestures use the dominant movement axis.
-- Equal-axis diagonal gestures are ignored.
-- Cancelled gestures and secondary pointers are ignored.
+    npm --prefix client run lint
+    npm --prefix client run build
 
-Pointer gestures use the same swipe logic as keyboard
-controls and buttons.
+Backend integration tests use a separate test
+database and unique test records.
 
-Touch scrolling is disabled only inside the swipe card.
-Scrolling remains available outside the gesture area.
-## Frontend API integration
+Frontend integration tests simulate API responses.
 
-The frontend retrieves profiles and swipe history
-from the Express API.
+Actual verification results are recorded in TESTING.md.
 
-The API base URL is configured through
-VITE_API_BASE_URL in client/.env.
+## Windows compatibility
 
-A stable session ID is stored in localStorage.
+The frontend uses the Rollup WebAssembly package
+because Windows Application Control blocked the
+native Rollup binary in the development environment.
 
-Swipe history is loaded from MongoDB when the page
-is opened or refreshed. The score and remaining
-profiles are derived from the retrieved history.
+The dependency and override version specifiers
+must remain consistent.
 
-The application handles loading states, HTTP errors,
-network failures and cancelled requests.
+## Known limitations
 
-Users can retry failed session requests.
+- Session identifiers are not authentication credentials.
+- Cross-tab synchronization is not automatic.
+- The session queue is local to a single Express process.
+- Multi-instance deployment requires additional concurrency control.
+- The backend validates profile existence but does not enforce deck display order.
+- Browser-level verification is performed manually.
+- The application is intended for coursework and local development.
 
-## Persistent swipe and undo
+## Development documentation
 
-Swipe actions are saved through POST /api/swipe.
-
-Undo removes the latest action through the DELETE endpoint.
-
-The frontend updates confirmed history only after
-receiving a successful and expected server response.
-
-Only one mutation can be pending at a time.
-Buttons, keyboard controls and pointer gestures
-are temporarily disabled during synchronization.
-
-Failed requests preserve the last confirmed history.
-
-When a mutation result is uncertain, users must reload
-their history before continuing.
-
-Refreshing the page restores the persisted history,
-remaining profiles and derived score.
+- Project_rules.md: Project scope and working rules.
+- TASK_DECOMPOSITION.md: Implementation tasks and acceptance criteria.
+- AI_FAILURE_AUDIT.md: Student-authored records of actual AI-related issues.
+- TESTING.md: Automated and manual verification results.
