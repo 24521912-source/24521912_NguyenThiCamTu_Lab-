@@ -1,4 +1,5 @@
-
+import mongoose from 'mongoose'
+import Profile from './models/Profile.js'
 import express from 'express'
 import cors from 'cors'
 
@@ -22,6 +23,27 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     service: 'swipe-deck-api',
   })
+})
+
+app.get('/api/profiles', async (_req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      error: 'Database is unavailable.',
+    })
+  }
+
+  try {
+    const profiles = await Profile.find()
+      .sort({ displayOrder: 1, profileId: 1 })
+      .select('-_id -createdAt -updatedAt')
+      .lean()
+
+    return res.status(200).json(profiles)
+  } catch {
+    return res.status(500).json({
+      error: 'Failed to retrieve profiles.',
+    })
+  }
 })
 
 export default app

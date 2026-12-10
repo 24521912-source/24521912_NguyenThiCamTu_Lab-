@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
-    "start": "node --env-file-if-exists=.env src/index.js"
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "seed": "node --env-file-if-exists=.env src/scripts/seedProfiles.js"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +15,8 @@
   "type": "module",
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "mongoose": "^8.24.13"
   },
   "private": true
 }

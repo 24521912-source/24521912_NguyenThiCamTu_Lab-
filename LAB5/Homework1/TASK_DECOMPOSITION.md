@@ -25,7 +25,7 @@ The file paths and test scripts below describe the planned structure. They may b
 | --- | --- | --- |
 | T01 | Project planning and repository baseline | Done |
 | T02 | Full-stack application setup | DONE |
-| T03 | MongoDB models and profile seeding | Pending |
+| T03 | MongoDB models and profile seeding | Done |
 | T04 | Swipe and undo persistence API | Pending |
 | T05 | Immutable swipe history and derived score | Pending |
 | T06 | Responsive card deck interface | Pending |
@@ -133,7 +133,11 @@ Verification:
 - npm --prefix server run dev
 - Request GET /api/profiles.
 - Check database connection and profile records.
-
+- npm --prefix server test
+- npm --prefix client run lint
+- npm --prefix client run build
+- Run the seed script twice and check for duplicate profiles.
+- Verify the missing MONGODB_URI guard.
 Commit:
 feat(homework1.2): configure MongoDB models and seed profiles
 
