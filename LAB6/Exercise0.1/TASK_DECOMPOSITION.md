@@ -144,7 +144,7 @@ feat(lab6-ex01): initialize strict React 19 foundation
 
 ## T03 — Firebase Configuration and Zod Validation
 
-Status: Pending
+Status: Completed
 
 ### Objective
 
@@ -169,6 +169,7 @@ contracts, runtime validation, and modular Firebase operations.
 - src/auth/auth.service.ts
 - tests/auth.schemas.test.ts
 - tests/auth.service.test.ts
+- tests/firebase.test.ts
 
 ### Acceptance Criteria
 
