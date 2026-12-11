@@ -43,7 +43,7 @@ Dependency versions will be verified before installation.
 
 ## T01 — Project Governance and Task Planning
 
-Status: Completed
+Status: In Progress
 
 ### Objective
 
@@ -60,12 +60,14 @@ structure before implementing application features.
 
 - Project_rules.md
 - TASK_DECOMPOSITION.md
+- AGENTS.md
 - AI_FAILURE_AUDIT.md
 
 ### Acceptance Criteria
 
 - Existing project rules are preserved.
 - The task plan covers all exercise requirements.
+- Exercise-specific agent instructions are available.
 - The AI failure audit is initialized without fabricated entries.
 - Other exercises and existing Git history remain unchanged.
 
@@ -74,7 +76,7 @@ structure before implementing application features.
 - Get-ChildItem -Name
 - git status --short -- .
 - git diff --check -- .
-- Review the three documentation files.
+- Review the four documentation files.
 
 ### Commit
 
@@ -84,7 +86,7 @@ docs(lab6-ex01): establish project governance and task plan
 
 ## T02 — React 19 and TypeScript Foundation
 
-Status: Pending
+Status: DONE
 
 ### Objective
 
@@ -420,4 +422,4 @@ A mocked Firebase test does not establish live Firebase
 connectivity.
 
 The task plan may be adjusted when implementation reveals
-a necessary change. Any adjustment must be documented.
+a necessary change. Any adjustment must be documented.làm
