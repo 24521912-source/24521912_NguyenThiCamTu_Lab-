@@ -200,7 +200,7 @@ feat(lab6-ex01): add modular Firebase auth and Zod validation
 
 ## T04 — Authentication Lifecycle and Subscription Hygiene
 
-Status: Pending
+Status: Completed
 
 ### Objective
 
