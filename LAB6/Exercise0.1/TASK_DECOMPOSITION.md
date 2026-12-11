@@ -245,7 +245,7 @@ feat(lab6-ex01): implement stable authentication lifecycle
 
 ## T05 — Accessible Authentication UI
 
-Status: Pending
+Status: Completed
 
 ### Objective
 
@@ -261,10 +261,12 @@ authentication status, and sign-out functionality.
 - src/App.tsx
 - src/index.css
 - src/components/AuthDialog.tsx
+- src/components/AuthForm.tsx
 - src/components/LoginForm.tsx
 - src/components/RegisterForm.tsx
 - src/components/AuthStatus.tsx
 - tests/App.test.tsx
+- tests/setup.ts
 - tests/AuthDialog.test.tsx
 - tests/LoginForm.test.tsx
 - tests/RegisterForm.test.tsx

@@ -97,3 +97,68 @@ Commit reference:
 
 - Commit hash:
 - Commit message:
+
+
+## Incident 02 — Unsupported Native Dialog Methods in JSDOM
+
+- Date: 2026-12-11
+- Task: T05 — Accessible Authentication UI
+- Affected file: tests/setup.ts
+
+### 1. Original Prompt
+
+[Paste the relevant original prompt here.]
+
+### 2. Faulty AI Output
+
+The AI used vi.spyOn() to mock the showModal()
+and close() methods of HTMLDialogElement.
+
+Observed error:
+
+Error: The property "showModal" is not defined
+on the object.
+
+Initial verification results:
+
+- Test files: 8 failed
+- Unit tests: 63 failed
+- TypeScript: Passed
+- ESLint: Passed
+- Production build: Passed with warnings
+
+### 3. Architectural Root Cause
+
+The AI incorrectly assumed that the JSDOM environment
+already implemented native dialog methods.
+
+The vi.spyOn() function requires an existing property.
+Since showModal() was unavailable, the shared test
+setup failed before individual tests could execute.
+
+This caused all test suites to fail.
+
+### 4. Manual Fix and Verification
+
+The proposed correction replaces vi.spyOn() with
+Object.defineProperty() to define the missing dialog
+methods in the test environment.
+
+The production authentication implementation
+remains unchanged.
+
+Verification commands:
+
+    npm run typecheck
+    npm run lint
+    npm run test
+    npm run build
+
+Actual verification results:
+
+- TypeScript:
+- ESLint:
+- Unit tests:
+- Production build:
+
+Commit reference:
