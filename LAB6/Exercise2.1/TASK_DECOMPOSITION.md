@@ -79,7 +79,7 @@
 
 ### T05 — MCP server over stdio and protocol tests
 
-- Status: TODO
+- Status: DONE
 - Goal: Register both tools with `server.registerTool(name, { description, inputSchema,
   outputSchema }, handler)` and serve them over `StdioServerTransport`.
 - Prerequisites: T03, T04.
