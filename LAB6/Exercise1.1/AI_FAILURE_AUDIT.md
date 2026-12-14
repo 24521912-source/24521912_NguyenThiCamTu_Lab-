@@ -34,3 +34,40 @@ committed. The APIs used here (modular `firebase/auth`; `Schema`, `model`, `crea
 server 50 tests, including MongoDB integration tests) and Playwright (7 tests) pass.
 
 - Remediation commits: 654834e (Firebase upgrade), 5d8269d (Mongoose upgrade)
+
+## 2026-12-14 — Post-T10 — Generic Zod helper crashed the TypeScript compiler
+
+### 1. Prompt issued
+
+The user asked the AI coding agent to make the upload work locally without a Cloudflare
+account. The agent decided to make the storage endpoint configurable
+(`STORAGE_ENDPOINT`), so that `R2_ACCOUNT_ID` could stay blank in `server/.env`.
+
+### 2. Faulty AI output
+
+```ts
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+```
+
+With this helper used inside the environment schema, `npm run typecheck` (`tsc --noEmit`)
+aborted with `FATAL ERROR: ... JavaScript heap out of memory` (exit code 134) instead of
+reporting a result.
+
+### 3. Architectural root cause
+
+The helper was generic over the whole `z.ZodType` hierarchy. Zod 4's preprocess and optional
+types are deeply conditional. Inferring the output type of a refined and transformed object
+built from such generic wrappers sent the compiler into an unbounded type instantiation. The
+agent assumed that a small generic wrapper is free at the type level. That assumption does not
+hold for Zod 4 schema types.
+
+### 4. Verified manual correction
+
+The agent replaced the generic helper with a plain value function and concrete schemas:
+`z.preprocess(blankAsUndefined, nonEmpty.optional())` and
+`z.preprocess(blankAsUndefined, httpUrl.optional())`. Verification: `npm run typecheck` and
+`npm run lint` pass, and server Vitest passes 52 tests, including new tests for the endpoint
+override and for the "R2_ACCOUNT_ID or STORAGE_ENDPOINT" requirement.
+
+- Remediation commit: 8e0a44c
