@@ -43,7 +43,7 @@ The application must work without external service credentials.
 | T04 | Implement Vitest unit and regression tests | Completed |
 | T05 | Implement Playwright E2E tests | Completed |
 | T06 | Configure GitHub Actions CI gates | Completed |
-| T07 | Demonstrate regression failure and recovery | Pending |
+| T07 | Demonstrate regression failure and recovery | Completed |
 | T08 | Final verification and documentation | Pending |
 
 ## T01 — Initialize Project Documentation
@@ -321,6 +321,21 @@ Demonstrate that verification gates detect a real defect.
 - npm run typecheck
 - npm run lint
 - npm run test:e2e
+
+### Results (2026-12-14, local)
+
+- Temporary defect, not committed: `countRemaining` in `src/tasks.ts`
+  returned `tasks.length` instead of counting unfinished tasks.
+- `npx vitest run`: exit code 1, 2 failed / 12 passed.
+  `counts only unfinished tasks` failed with
+  `AssertionError: expected 2 to be 1`, and
+  `completes and removes tasks` failed on the status text.
+- `npx playwright test`: 1 failed / 1 passed. The main flow expected
+  `1 task remaining` and received `2 tasks remaining`.
+- Restored with `git checkout -- src/tasks.ts`.
+- After recovery: Vitest 14/14 passed, Playwright 2/2 passed,
+  typecheck and lint exited with code 0.
+- This planted defect is a demonstration, not an AI failure.
 
 ### Commit
 
