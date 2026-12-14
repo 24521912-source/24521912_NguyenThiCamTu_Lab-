@@ -1,6 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { Connect, Plugin } from 'vite';
+
+import { MAX_MEDIA_BYTES, PostUploadSchema } from '../src/features/upload/upload.schema';
 
 /**
  * LOCAL MOCK API — development and test fixture only, not a real backend.
@@ -72,6 +75,73 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+const MAX_BODY_BYTES = MAX_MEDIA_BYTES + 64 * 1024;
+
+async function readBody(req: IncomingMessage): Promise<Buffer | null> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+    size += buffer.length;
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** Parses the multipart body with the Web Request API and applies the shared upload contract. */
+async function handleCreatePost(req: IncomingMessage, res: ServerResponse, store: MockStore, origin: string) {
+  const contentType = req.headers['content-type'] ?? '';
+  if (!contentType.startsWith('multipart/form-data')) {
+    sendJson(res, 415, { message: 'Expected multipart/form-data.' });
+    return;
+  }
+
+  const body = await readBody(req);
+  if (!body) {
+    sendJson(res, 413, { message: 'Upload is too large.' });
+    return;
+  }
+
+  let formData: FormData;
+  try {
+    formData = await new Request('http://mock.local/api/posts', {
+      method: 'POST',
+      headers: { 'content-type': contentType },
+      body: new Uint8Array(body),
+    }).formData();
+  } catch {
+    sendJson(res, 400, { message: 'Malformed multipart body.' });
+    return;
+  }
+
+  const parsed = PostUploadSchema.safeParse({
+    caption: formData.get('caption'),
+    media: formData.get('media'),
+  });
+  if (!parsed.success) {
+    sendJson(res, 400, { message: parsed.error.issues[0]?.message ?? 'Invalid upload.' });
+    return;
+  }
+
+  const id = randomUUID();
+  store.media.set(id, {
+    contentType: parsed.data.media.type,
+    body: Buffer.from(await parsed.data.media.arrayBuffer()),
+  });
+
+  const post: StoredPost = {
+    _id: id,
+    authorUid: 'mock-demo-user',
+    username: 'demo_user',
+    caption: parsed.data.caption,
+    mediaPath: `/api/media/${id}`,
+    createdAt: new Date().toISOString(),
+  };
+  store.posts.unshift(post);
+  sendJson(res, 201, toPublicPost(post, origin));
+}
+
 export function createMockPostsHandler(store: MockStore = createMockStore()): Connect.NextHandleFunction {
   return (req: IncomingMessage, res: ServerResponse, next: Connect.NextFunction) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -79,6 +149,13 @@ export function createMockPostsHandler(store: MockStore = createMockStore()): Co
 
     if (url.pathname === '/api/posts' && req.method === 'GET') {
       sendJson(res, 200, store.posts.map((post) => toPublicPost(post, origin)));
+      return;
+    }
+
+    if (url.pathname === '/api/posts' && req.method === 'POST') {
+      handleCreatePost(req, res, store, origin).catch(() => {
+        if (!res.headersSent) sendJson(res, 500, { message: 'Mock API error.' });
+      });
       return;
     }
 
