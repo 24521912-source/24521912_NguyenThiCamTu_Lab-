@@ -14,6 +14,9 @@
     "fixture": "node src/fixture/cli.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@playwright/mcp": "^0.0.87",
+    "chrome-devtools-mcp": "^1.16.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

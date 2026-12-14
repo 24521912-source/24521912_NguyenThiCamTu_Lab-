@@ -21,7 +21,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 |---|---|---|
 | T01 | Project initialization and documentation | Done |
 | T02 | Local QA fixture | Done |
-| T03 | MCP client and security guard | Pending |
+| T03 | MCP client and security guard | Done |
 | T04 | Playwright MCP integration | Pending |
 | T05 | Chrome DevTools MCP integration | Pending |
 | T06 | Secure patch and human approval | Pending |
@@ -134,7 +134,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm run typecheck`
 - `npm run lint`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): implement guarded MCP client`
 
