@@ -43,6 +43,12 @@ test.describe('presigned upload workflow (mocked Firebase, API and storage)', ()
 
   test('uploads the raw file directly to storage, then saves metadata only', async ({ page }) => {
     const traffic = await mockBackend(page);
+    const apiRequests: { contentType: string | undefined; bytes: number }[] = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/api/')) {
+        apiRequests.push({ contentType: request.headers()['content-type'], bytes: request.postDataBuffer()?.length ?? 0 });
+      }
+    });
     await signIn(page);
 
     await page.getByLabel('Image', { exact: true }).setInputFiles(pngFile(2048));
@@ -64,6 +70,13 @@ test.describe('presigned upload workflow (mocked Firebase, API and storage)', ()
 
     expect(traffic.posts).toHaveLength(1);
     expect(traffic.posts[0]?.postDataJSON()).toEqual({ caption: 'Evidence from the match', mediaUrl: PUBLIC_URL });
+
+    // Post media never reaches Express (or the Multer avatar route): API calls carry small JSON only.
+    expect(apiRequests).toHaveLength(2);
+    for (const request of apiRequests) {
+      expect(request.contentType).toBe('application/json');
+      expect(request.bytes).toBeLessThan(512);
+    }
   });
 
   test('a rejected storage upload never creates a post', async ({ page }) => {

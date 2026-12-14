@@ -45,7 +45,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T04 | Secure Presigned Upload API | Done |
 | T05 | Secure Post Metadata Persistence | Done |
 | T06 | Multer Security and Avatar Validation | Done |
-| T07 | Integration and Security Testing | Pending |
+| T07 | Integration and Security Testing | Done |
 | T08 | Final Verification and Documentation | Pending |
 
 ---
@@ -489,7 +489,7 @@ Review audit findings and document unresolved issues. Do not apply forced depend
 
 ## T07 — Integration and Security Testing
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -549,6 +549,14 @@ Run the configured checks from the relevant client and server directories:
 - `npm run test:e2e`, where configured
 
 Run approved live Firebase, MongoDB and storage integration checks when the necessary configuration is available.
+
+### Actual Results
+
+- Backend contracts used by the inherited client (`/api/v2/media/sign`, `/api/v2/posts`) are unchanged, so no client source change was needed.
+- Client: typecheck and lint passed; 33/33 Vitest tests passed; 7/7 Playwright E2E tests passed (mocked Firebase, API and storage). The upload E2E test now also asserts that the only `/api` calls are two small `application/json` requests, so post media never passes through Express or Multer.
+- Server: 122 tests passed and 3 skipped (the opt-in live R2 suite `tests/live/r2.live.test.ts`, which needs `LIVE_R2=1` and real R2 credentials).
+- Manual smoke run: the built server (`node dist/index.js`) started against a `mongodb-memory-server` instance with placeholder R2 settings and returned `GET /api/health` 200, `GET /api/v2/posts` 200 `[]`, and 401 for unauthenticated sign and avatar requests. On Windows, `child.kill('SIGINT')` terminates the process directly, so the SIGINT/SIGTERM shutdown handler was not exercised.
+- Not verified live: real Firebase ID-token verification, a real R2 upload with Content-Type rejection, and a persistent MongoDB service, because none is configured locally (no R2 credentials, no MongoDB service or Docker).
 
 ### Commit
 
