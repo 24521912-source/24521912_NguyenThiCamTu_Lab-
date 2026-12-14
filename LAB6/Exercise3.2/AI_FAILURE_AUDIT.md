@@ -8,7 +8,7 @@ Entry recorded by the coding agent (Claude Code) with the student's permission.
 - **Architectural root cause:** The agent relied on the pre-TypeScript 5.7 mental model where `Uint8Array` is non-generic. In current lib typings a bare `Uint8Array` means `Uint8Array<ArrayBufferLike>`, which may be backed by a `SharedArrayBuffer`, while DOM `BlobPart` requires an `ArrayBuffer`-backed view.
 - **Manual correction and why it works:** Narrowed the parameter to `Uint8Array<ArrayBuffer>`. All fixtures (`Uint8Array.from`, `new Uint8Array(n)`, `TextEncoder.encode`) already produce `ArrayBuffer`-backed views, so the type now states the real contract without a cast.
 - **Verification commands and actual results:** `npm run typecheck` passed; `npm run lint` passed; `npm run test -- tests/challenge-a` passed (9/9 tests).
-- **Remediation commit reference:** `feat(lab6-ex32): validate bounded media uploads` (hash recorded in the T08 documentation update).
+- **Remediation commit reference:** `38cc801` — `feat(lab6-ex32): validate bounded media uploads`.
 
 ## 2026-12-14 — T03 — Two planted defects masked each other in the race reproduction
 
@@ -19,7 +19,7 @@ Entry recorded by the coding agent (Claude Code) with the student's permission. 
 - **Architectural root cause:** The agent combined the stale-closure defect and the missing-deduplication defect in the same handler. The stale closure always rebuilt the list from the first render's empty array, which discarded the optimistic copy and hid the duplicate the test was meant to demonstrate. The agent predicted the fixture's behaviour instead of tracing React's state updates.
 - **Manual correction and why it works:** Separated the defects so each one is observable: the event handler now uses a functional update without deduplication (shows the duplicate card), while `addOptimistic` reads render-time `reels` (two batched optimistic posts lose one). The fixed `useReels` routes both paths through `setReels((prev) => mergeReel(prev, reel))`, and a matching batched-optimistic test was added for it.
 - **Verification commands and actual results:** `npm run typecheck` passed; `npm run lint` passed; `npm run test -- tests/challenge-b` passed (9/9 tests).
-- **Remediation commit reference:** `fix(lab6-ex32): prevent duplicate optimistic event updates` (hash recorded in the T08 documentation update).
+- **Remediation commit reference:** `56a5739` — `fix(lab6-ex32): prevent duplicate optimistic event updates`.
 
 ## 2026-12-14 — T06 — StrictMode test wrapper did not re-run effects, so a passing test proved nothing
 
@@ -30,4 +30,4 @@ Entry recorded by the coding agent (Claude Code) with the student's permission. 
 - **Architectural root cause:** The agent assumed that wrapping the hook's test component in `<StrictMode>` is equivalent to strict mode for the whole render, without checking it. In this setup the wrapper did not trigger the development double-invocation of effects, so the fixed-hook StrictMode assertion was vacuous: it would also have passed for a hook without cleanup.
 - **Manual correction and why it works:** Replaced the wrapper with Testing Library's `reactStrictMode: true` render option, which was observed to run the extra setup/cleanup cycle. The planted hook now visibly leaks two listeners and the fixed hook keeps exactly one, so the assertion can fail when cleanup is missing. A comment in the test records why the option is used.
 - **Verification commands and actual results:** Probe test (deleted after use) printed `renderHook wrapper: setup` versus `reactStrictMode option: setup,cleanup,setup`. `npm run typecheck` passed; `npm run lint` passed; `npm run test -- tests/challenge-d/useEventCounter.test.tsx` passed (6/6 tests).
-- **Remediation commit reference:** `fix(lab6-ex32): prevent stale closures and subscription leaks` (hash recorded in the T08 documentation update).
+- **Remediation commit reference:** `4e518eb` — `fix(lab6-ex32): prevent stale closures and subscription leaks`.
