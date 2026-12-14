@@ -1,5 +1,5 @@
-﻿
-# Task Decomposition â€” Lab 6, Exercise 1.1
+
+# Task Decomposition — Lab 6, Exercise 1.1
 
 ## Project Objective
 
@@ -15,7 +15,7 @@ object storage without passing through the application server.
 | ID | Task | Status |
 |---|---|---|
 | T01 | Project governance and planning | Completed |
-| T02 | Client and server initialization | Pending |
+| T02 | Client and server initialization | Completed |
 | T03 | Environment configuration and validation | Pending |
 | T04 | Firebase authentication and authorization | Pending |
 | T05 | Cloudflare R2 presigned upload endpoint | Pending |
@@ -27,7 +27,7 @@ object storage without passing through the application server.
 
 ---
 
-## T01 â€” Project Governance and Planning
+## T01 — Project Governance and Planning
 
 Objective:
 Establish the project rules, task boundaries, and audit workflow.
@@ -55,7 +55,7 @@ docs(lab6-ex11): establish project governance and task plan
 
 ---
 
-## T02 â€” Client and Server Initialization
+## T02 — Client and Server Initialization
 
 Objective:
 Initialize a React 19 TypeScript client and an Express 5 server.
@@ -85,7 +85,7 @@ chore(lab6-ex11): initialize client and server applications
 
 ---
 
-## T03 â€” Environment Configuration and Validation
+## T03 — Environment Configuration and Validation
 
 Objective:
 Configure and validate application environment variables.
@@ -116,7 +116,7 @@ feat(lab6-ex11): add secure environment configuration
 
 ---
 
-## T04 â€” Firebase Authentication and Authorization
+## T04 — Firebase Authentication and Authorization
 
 Objective:
 Protect media signing and post creation endpoints.
@@ -146,7 +146,7 @@ feat(lab6-ex11): implement Firebase authentication
 
 ---
 
-## T05 â€” Cloudflare R2 Presigned Upload Endpoint
+## T05 — Cloudflare R2 Presigned Upload Endpoint
 
 Objective:
 Generate short-lived upload authorization for authenticated users.
@@ -181,7 +181,7 @@ feat(lab6-ex11): implement presigned R2 upload endpoint
 
 ---
 
-## T06 â€” Direct Browser Upload Service
+## T06 — Direct Browser Upload Service
 
 Objective:
 Upload media directly from the browser to object storage.
@@ -212,7 +212,7 @@ feat(lab6-ex11): implement direct browser media uploads
 
 ---
 
-## T07 â€” Accessible Media Upload Interface
+## T07 — Accessible Media Upload Interface
 
 Objective:
 Build a usable interface for selecting and uploading images.
@@ -243,7 +243,7 @@ feat(lab6-ex11): build accessible media upload interface
 
 ---
 
-## T08 â€” MongoDB Post Metadata Persistence
+## T08 — MongoDB Post Metadata Persistence
 
 Objective:
 Persist post metadata after successful media upload.
@@ -280,7 +280,7 @@ feat(lab6-ex11): persist uploaded media metadata
 
 ---
 
-## T09 â€” Integration and Automated Testing
+## T09 — Integration and Automated Testing
 
 Objective:
 Verify the complete authentication, signing, upload,
@@ -313,7 +313,7 @@ test(lab6-ex11): verify presigned media upload workflow
 
 ---
 
-## T10 â€” Final Verification and Documentation
+## T10 — Final Verification and Documentation
 
 Objective:
 Complete the exercise documentation and quality checks.
