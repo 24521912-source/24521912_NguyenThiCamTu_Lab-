@@ -43,7 +43,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T02 | Express 5 and Authentication Hardening | Done |
 | T03 | Mongoose 8 and Post Schema | Done (Mongoose 9.13.4, see results) |
 | T04 | Secure Presigned Upload API | Done |
-| T05 | Secure Post Metadata Persistence | Pending |
+| T05 | Secure Post Metadata Persistence | Done |
 | T06 | Multer Security and Avatar Validation | Pending |
 | T07 | Integration and Security Testing | Pending |
 | T08 | Final Verification and Documentation | Pending |
@@ -336,7 +336,7 @@ Mocked signing tests must not be reported as proof of live storage enforcement.
 
 ## T05 — Secure Post Metadata Persistence
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -388,6 +388,14 @@ From the server directory:
 Verify successful post creation and rejection of unauthorized, missing or invalid media objects.
 
 Document the limitations of storage metadata verification. It must not be described as full binary content validation.
+
+### Actual Results
+
+- Inherited behavior retained: `POST /api/v2/posts` requires a verified token, uses a strict Zod body (`caption`, `mediaUrl` only), takes `authorUid`/`username` from the token and accepts only exact `CDN_BASE_URL/media/<own uid>/<uuid>.<ext>` URLs.
+- New `verifyStoredUpload` rejects missing, empty, unknown-size and oversized objects, missing or non-allowlisted Content-Types, and Content-Types that differ from the key extension. Upstream HEAD failures return 502 without details and create no post.
+- The persisted `mediaUrl` is rebuilt from the verified key; presigned URLs (other host, query string) are rejected.
+- Limitation: HEAD metadata only reports the stored Content-Type label and size. It does not prove that the bytes are a valid or safe image.
+- Typecheck and lint passed; 90/90 server tests passed (storage mocked, MongoDB real in-memory).
 
 ### Commit
 

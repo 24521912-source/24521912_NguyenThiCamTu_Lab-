@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { AllowedMimeType } from '../schemas/media.js';
 
-const EXTENSIONS: Record<AllowedMimeType, string> = {
+export const EXTENSIONS: Record<AllowedMimeType, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',

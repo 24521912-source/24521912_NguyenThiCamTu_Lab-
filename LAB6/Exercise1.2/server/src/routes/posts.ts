@@ -6,7 +6,8 @@ import { HttpError, parseInput } from '../middleware/errors.js';
 import { MAX_CAPTION_LENGTH, MAX_MEDIA_URL_LENGTH, Post } from '../models/Post.js';
 import type { PostRecord } from '../models/Post.js';
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_BYTES } from '../schemas/media.js';
-import { ownedKeyFromPublicUrl } from '../storage/mediaKeys.js';
+import { EXTENSIONS, ownedKeyFromPublicUrl } from '../storage/mediaKeys.js';
+import type { MediaStorage } from '../storage/r2.js';
 import type { MediaRouterDeps } from './media.js';
 
 const CreatePostSchema = z.strictObject({
@@ -17,8 +18,6 @@ const CreatePostSchema = z.strictObject({
 const FeedQuerySchema = z.strictObject({
   authorUid: z.string().trim().min(1).max(128).optional(),
 });
-
-const allowedTypes: ReadonlySet<string> = new Set(ALLOWED_MIME_TYPES);
 
 function toPostDto(post: PostRecord & { _id: unknown }) {
   return {
@@ -33,6 +32,29 @@ function toPostDto(post: PostRecord & { _id: unknown }) {
 
 function isDuplicateKeyError(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === 11000;
+}
+
+/**
+ * Confirms the presigned PUT really completed: the object exists, is non-empty, within the
+ * size limit and stored with the allowed Content-Type that its generated key was signed for.
+ * HEAD metadata is a format label only; it does not prove the bytes are a safe image.
+ */
+async function verifyStoredUpload(storage: MediaStorage, key: string): Promise<void> {
+  const stored = await storage.getObjectInfo(key).catch((error: unknown) => {
+    console.error('Storage verification failed', error);
+    throw new HttpError(502, 'Storage verification is temporarily unavailable');
+  });
+
+  if (!stored) {
+    throw new HttpError(400, 'The uploaded media was not found in storage');
+  }
+
+  const mimeType = ALLOWED_MIME_TYPES.find((type) => type === stored.contentType);
+  const sizeOk = stored.size !== undefined && stored.size > 0 && stored.size <= MAX_UPLOAD_BYTES;
+
+  if (!mimeType || !key.endsWith(`.${EXTENSIONS[mimeType]}`) || !sizeOk) {
+    throw new HttpError(400, 'The stored media does not match an allowed image upload');
+  }
 }
 
 export function createPostsRouter({ verifyToken, storage, cdnBaseUrl }: MediaRouterDeps): Router {
@@ -59,22 +81,18 @@ export function createPostsRouter({ verifyToken, storage, cdnBaseUrl }: MediaRou
       throw new HttpError(400, 'mediaUrl must reference an upload authorized for this user');
     }
 
-    // Confirms the presigned PUT actually completed with an allowed image before persisting.
-    const stored = await storage.getObjectInfo(key);
-    if (
-      !stored ||
-      !allowedTypes.has(stored.contentType ?? '') ||
-      stored.size === undefined ||
-      stored.size > MAX_UPLOAD_BYTES
-    ) {
-      throw new HttpError(400, 'The uploaded media was not found in storage');
-    }
+    await verifyStoredUpload(storage, key);
 
-    const post = await Post.create({ authorUid: user.uid, username: user.username, caption, mediaUrl }).catch(
-      (error: unknown) => {
-        throw isDuplicateKeyError(error) ? new HttpError(409, 'This media has already been posted') : error;
-      },
-    );
+    // The durable URL is rebuilt from the verified key, never copied from the request.
+    const durableUrl = `${cdnBaseUrl}/${key}`;
+    const post = await Post.create({
+      authorUid: user.uid,
+      username: user.username,
+      caption,
+      mediaUrl: durableUrl,
+    }).catch((error: unknown) => {
+      throw isDuplicateKeyError(error) ? new HttpError(409, 'This media has already been posted') : error;
+    });
     res.status(201).json(toPostDto(post.toObject()));
   });
 

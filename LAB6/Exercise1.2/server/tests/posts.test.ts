@@ -1,7 +1,7 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createApp } from '../src/app.js';
 import { Post } from '../src/models/Post.js';
@@ -138,6 +138,10 @@ describe('POST /api/v2/posts', () => {
   it.each([
     ['a non-image content type', { contentType: 'text/html', size: 10 }],
     ['an oversized object', { contentType: 'image/png', size: 5 * 1024 * 1024 + 1 }],
+    ['an empty object', { contentType: 'image/png', size: 0 }],
+    ['an unknown size', { contentType: 'image/png', size: undefined }],
+    ['a Content-Type that differs from the signed key extension', { contentType: 'image/jpeg', size: 10 }],
+    ['no Content-Type', { contentType: undefined, size: 10 }],
   ])('rejects a stored object with %s', async (_label, info) => {
     const { deps, post } = setup();
     deps.objects.set(ALICE_KEY, info);
@@ -157,6 +161,43 @@ describe('POST /api/v2/posts', () => {
     const res = await post({ mediaUrl: `${CDN}/${ALICE_KEY}`, ...body });
 
     expect(res.status).toBe(400);
+    expect(await Post.countDocuments()).toBe(0);
+  });
+
+  it('rejects the temporary presigned upload URL as a media reference', async () => {
+    const { deps, app, post } = setup();
+    await signAndStore(deps, app);
+    const uploadUrl: unknown = await deps.storage.createUploadUrl.mock.results[0]?.value;
+    expect(uploadUrl).toMatch(/^https:\/\/r2\.test\/media\/alice-uid\/.+\?signed$/);
+
+    const res = await post({ caption: 'x', mediaUrl: uploadUrl });
+
+    expect(res.status).toBe(400);
+    expect(await Post.countDocuments()).toBe(0);
+  });
+
+  it('stores the URL rebuilt from the verified key', async () => {
+    const { deps, app, post } = setup();
+    const mediaUrl = await signAndStore(deps, app);
+
+    await post({ caption: 'x', mediaUrl });
+
+    const [saved] = await Post.find().lean();
+    expect(saved?.mediaUrl).toBe(mediaUrl);
+    expect(saved?.mediaUrl).not.toMatch(/[?#]|X-Amz/);
+  });
+
+  it('returns 502 without creating a post when storage verification fails upstream', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { deps, post } = setup();
+    deps.storage.getObjectInfo.mockRejectedValue(new Error('R2 503 with secret-access-key-123'));
+
+    const res = await post({ caption: 'x', mediaUrl: `${CDN}/${ALICE_KEY}` });
+
+    expect(res.status).toBe(502);
+    expect(res.body).toEqual({ error: 'Storage verification is temporarily unavailable' });
+    expect(res.text).not.toContain('secret-access-key-123');
+    expect(errors).toHaveBeenCalled();
     expect(await Post.countDocuments()).toBe(0);
   });
 
