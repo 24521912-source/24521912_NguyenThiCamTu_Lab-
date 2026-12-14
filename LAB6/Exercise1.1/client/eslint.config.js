@@ -30,7 +30,7 @@ export default [
     },
   },
   {
-    files: ['eslint.config.js', 'vite.config.ts'],
+    files: ['eslint.config.js', 'vite.config.ts', 'playwright.config.ts'],
     languageOptions: {
       globals: globals.node,
     },

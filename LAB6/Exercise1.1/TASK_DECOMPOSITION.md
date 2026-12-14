@@ -22,7 +22,7 @@ object storage without passing through the application server.
 | T06 | Direct browser upload service | Completed |
 | T07 | Accessible media upload interface | Completed |
 | T08 | MongoDB post metadata persistence | Completed |
-| T09 | Integration and automated testing | Pending |
+| T09 | Integration and automated testing | Completed |
 | T10 | Final verification and documentation | Pending |
 
 ---
