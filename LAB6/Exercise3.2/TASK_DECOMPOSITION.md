@@ -24,7 +24,7 @@ examples and meaningful Git commits.
 |---|---|---|
 | T01 | Initialize project and verification tools | DONE |
 | T02 | Challenge A: Secure media uploads | DONE |
-| T03 | Challenge B: Optimistic update race conditions | TODO |
+| T03 | Challenge B: Optimistic update race conditions | DONE |
 | T04 | Challenge C: MCP output contract | TODO |
 | T05 | Challenge D: HTTP error handling | TODO |
 | T06 | Challenge D: Effect lifecycle and stale closures | TODO |
