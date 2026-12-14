@@ -17,7 +17,7 @@ object storage without passing through the application server.
 | T01 | Project governance and planning | Completed |
 | T02 | Client and server initialization | Completed |
 | T03 | Environment configuration and validation | Completed |
-| T04 | Firebase authentication and authorization | Pending |
+| T04 | Firebase authentication and authorization | Completed |
 | T05 | Cloudflare R2 presigned upload endpoint | Pending |
 | T06 | Direct browser upload service | Pending |
 | T07 | Accessible media upload interface | Pending |
