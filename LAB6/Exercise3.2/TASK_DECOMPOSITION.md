@@ -23,7 +23,7 @@ examples and meaningful Git commits.
 | ID | Task | Status |
 |---|---|---|
 | T01 | Initialize project and verification tools | DONE |
-| T02 | Challenge A: Secure media uploads | TODO |
+| T02 | Challenge A: Secure media uploads | DONE |
 | T03 | Challenge B: Optimistic update race conditions | TODO |
 | T04 | Challenge C: MCP output contract | TODO |
 | T05 | Challenge D: HTTP error handling | TODO |
