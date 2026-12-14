@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "fixture": "node src/fixture/cli.ts",
-    "smoke:playwright": "node src/mcp/playwright/smoke.ts"
+    "smoke:playwright": "node src/mcp/playwright/smoke.ts",
+    "smoke:devtools": "node src/mcp/devtools/smoke.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
