@@ -41,7 +41,7 @@ The affected paths below describe the expected project structure. They may be ad
 |---|---|---|
 | T01 | Project Inheritance and Setup | Done |
 | T02 | Express 5 and Authentication Hardening | Done |
-| T03 | Mongoose 8 and Post Schema | Pending |
+| T03 | Mongoose 8 and Post Schema | Done (Mongoose 9.13.4, see results) |
 | T04 | Secure Presigned Upload API | Pending |
 | T05 | Secure Post Metadata Persistence | Pending |
 | T06 | Multer Security and Avatar Validation | Pending |
@@ -189,7 +189,7 @@ From the server directory:
 
 ## T03 — Mongoose 8 and Post Schema
 
-**Status:** Pending
+**Status:** Done — kept Mongoose 9.13.4 instead of 8.x for a security reason documented below
 
 ### Objective
 
@@ -243,6 +243,16 @@ From the server directory:
 - `npm run build`
 
 Run database integration tests against a dedicated local or approved test database. Inspect the actual indexes when a database connection is available.
+
+### Actual Results
+
+- `npm install mongoose@^8.24.13` (latest `8x` tag) resolved `mongodb@6.20.0`, and `npm audit` reported critical advisories GHSA-qmhq-mh7j-xr7c (fixed only in `mongodb` 7.8.0) and GHSA-c5cf-gf4q-92vj (fixed only in 7.9.0). Mongoose 8 cannot use driver 7, so the downgrade was reverted before committing.
+- Kept Mongoose 9.13.4 (`mongodb` 7.9.1, `npm audit`: 0 vulnerabilities). It is promise-only like Mongoose 8, with no callback overloads and no legacy connection flags, which is what the lecture requirement targets.
+- `src/index.ts` awaits `mongoose.connect(uri)` before `listen` and closes the HTTP server, then `mongoose.disconnect()`, on SIGINT/SIGTERM.
+- Post schema: required `authorUid`, `username`, `caption`, `mediaUrl`; length limits; `timestamps: true`; `strict: 'throw'` (unknown fields raise `StrictModeError`).
+- Indexes: `{ createdAt: -1 }` for the global feed, `{ authorUid: 1, createdAt: -1 }` for the new `GET /api/v2/posts?authorUid=` feed, and unique `mediaUrl` to stop one upload backing two posts.
+- `tests/postModel.test.ts` checks validation, timestamps, the exact index list and `explain()` winning indexes on a real in-memory `mongod`.
+- Typecheck, lint and build passed; 69/69 server tests passed. A live MongoDB instance was not available (no local service or Docker).
 
 ### Commit
 

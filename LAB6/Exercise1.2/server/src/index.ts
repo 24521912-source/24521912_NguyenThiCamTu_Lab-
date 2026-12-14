@@ -26,6 +26,16 @@ const app = createApp({
   cdnBaseUrl: config.CDN_BASE_URL,
 });
 
-app.listen(config.PORT, '127.0.0.1', () => {
+// Traffic is accepted only after the awaited connection above succeeded.
+const server = app.listen(config.PORT, '127.0.0.1', () => {
   console.log(`API listening on http://127.0.0.1:${config.PORT}`);
 });
+
+function shutdown() {
+  server.close(() => {
+    void mongoose.disconnect().then(() => process.exit(0));
+  });
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

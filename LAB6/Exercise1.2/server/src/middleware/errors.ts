@@ -14,8 +14,12 @@ export class HttpError extends Error {
 }
 
 /** Validates untrusted input with Zod; throws a 400 HttpError so the central handler responds. */
-export function parseBody<T extends z.ZodType>(schema: T, body: unknown, message = 'Invalid request body'): z.output<T> {
-  const result = schema.safeParse(body);
+export function parseInput<T extends z.ZodType>(
+  schema: T,
+  input: unknown,
+  message = 'Invalid request body',
+): z.output<T> {
+  const result = schema.safeParse(input);
   if (!result.success) {
     throw new HttpError(400, message, z.flattenError(result.error).fieldErrors);
   }

@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { getAuthenticatedUser, requireAuth } from '../middleware/auth.js';
-import { HttpError, parseBody } from '../middleware/errors.js';
-import { MAX_CAPTION_LENGTH, Post } from '../models/Post.js';
+import { HttpError, parseInput } from '../middleware/errors.js';
+import { MAX_CAPTION_LENGTH, MAX_MEDIA_URL_LENGTH, Post } from '../models/Post.js';
 import type { PostRecord } from '../models/Post.js';
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_BYTES } from '../schemas/media.js';
 import { ownedKeyFromPublicUrl } from '../storage/mediaKeys.js';
@@ -11,7 +11,11 @@ import type { MediaRouterDeps } from './media.js';
 
 const CreatePostSchema = z.strictObject({
   caption: z.string().trim().min(1).max(MAX_CAPTION_LENGTH),
-  mediaUrl: z.string().max(2048),
+  mediaUrl: z.string().max(MAX_MEDIA_URL_LENGTH),
+});
+
+const FeedQuerySchema = z.strictObject({
+  authorUid: z.string().trim().min(1).max(128).optional(),
 });
 
 const allowedTypes: ReadonlySet<string> = new Set(ALLOWED_MIME_TYPES);
@@ -34,13 +38,18 @@ function isDuplicateKeyError(error: unknown): boolean {
 export function createPostsRouter({ verifyToken, storage, cdnBaseUrl }: MediaRouterDeps): Router {
   const router = Router();
 
-  router.get('/', async (_req, res) => {
-    const posts = await Post.find().sort({ createdAt: -1 }).limit(20).lean();
+  router.get('/', async (req, res) => {
+    const { authorUid } = parseInput(FeedQuerySchema, req.query, 'Invalid feed query');
+    // Both query shapes are backed by a matching index in models/Post.ts.
+    const posts = await Post.find(authorUid ? { authorUid } : {})
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
     res.json(posts.map(toPostDto));
   });
 
   router.post('/', requireAuth(verifyToken), async (req, res) => {
-    const { caption, mediaUrl } = parseBody(CreatePostSchema, req.body, 'Invalid post');
+    const { caption, mediaUrl } = parseInput(CreatePostSchema, req.body, 'Invalid post');
 
     // Ownership comes from the verified token; the body never names an author.
     const user = getAuthenticatedUser(req);

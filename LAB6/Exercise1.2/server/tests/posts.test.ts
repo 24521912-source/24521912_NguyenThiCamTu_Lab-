@@ -182,3 +182,28 @@ describe('GET /api/v2/posts', () => {
     expect(res.body.map((p: { caption: string }) => p.caption)).toEqual(['newer', 'older']);
   });
 });
+
+describe('GET /api/v2/posts?authorUid=', () => {
+  it('returns only the requested author newest first', async () => {
+    const { deps, app, post } = setup();
+    await post({ caption: 'alice old', mediaUrl: await signAndStore(deps, app) });
+    await post({ caption: 'alice new', mediaUrl: await signAndStore(deps, app) });
+    await Post.create({ authorUid: 'bob-uid', username: 'Bob', caption: 'bob', mediaUrl: `${CDN}/${BOB_KEY}` });
+
+    const res = await request(app).get('/api/v2/posts').query({ authorUid: ALICE.uid });
+
+    expect(res.status).toBe(200);
+    expect(res.body.map((p: { caption: string }) => p.caption)).toEqual(['alice new', 'alice old']);
+  });
+
+  it.each([
+    ['an unknown parameter', '?sort=1'],
+    ['a repeated authorUid', '?authorUid=a&authorUid=b'],
+    ['an empty authorUid', '?authorUid='],
+  ])('rejects %s with 400', async (_label, query) => {
+    const res = await request(setup().app).get(`/api/v2/posts${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Invalid feed query');
+  });
+});
