@@ -22,6 +22,9 @@ export function createTestDeps() {
   const storage = {
     createUploadUrl: vi.fn<MediaStorage['createUploadUrl']>(async ({ key }) => `https://r2.test/${key}?signed`),
     getObjectInfo: vi.fn<MediaStorage['getObjectInfo']>(async (key) => objects.get(key) ?? null),
+    putObject: vi.fn<MediaStorage['putObject']>(async ({ key, mimeType, body }) => {
+      objects.set(key, { contentType: mimeType, size: body.length });
+    }),
   };
 
   return { verifyToken, storage, cdnBaseUrl: CDN, objects } satisfies AppDeps & { objects: unknown };

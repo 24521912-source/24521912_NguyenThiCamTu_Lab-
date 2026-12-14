@@ -14,8 +14,8 @@ const KEY_PATTERN = /^media\/([^/]+)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
  * Keys are scoped to the verified uid and use a random UUID, so they are
  * unguessable and never derived from client-supplied file names.
  */
-export function buildObjectKey(uid: string, mimeType: AllowedMimeType): string {
-  return `media/${encodeURIComponent(uid)}/${randomUUID()}.${EXTENSIONS[mimeType]}`;
+export function buildObjectKey(uid: string, mimeType: AllowedMimeType, prefix: 'media' | 'avatars' = 'media'): string {
+  return `${prefix}/${encodeURIComponent(uid)}/${randomUUID()}.${EXTENSIONS[mimeType]}`;
 }
 
 /**

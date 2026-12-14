@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
 
 /** An expected failure whose status and message are safe to show to the client. */
@@ -46,6 +47,12 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next)
   if (err instanceof HttpError) {
     const body = err.details === undefined ? { error: err.message } : { error: err.message, issues: err.details };
     res.status(err.status).json(body);
+    return;
+  }
+
+  // Multer messages come from a fixed table and never include client-supplied data.
+  if (err instanceof multer.MulterError) {
+    res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.message, code: err.code });
     return;
   }
 

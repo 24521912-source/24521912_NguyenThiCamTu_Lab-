@@ -1,6 +1,7 @@
 import express from 'express';
 
 import { errorHandler, HttpError } from './middleware/errors.js';
+import { createAvatarRouter } from './routes/avatar.js';
 import { createMediaRouter } from './routes/media.js';
 import { createPostsRouter } from './routes/posts.js';
 import type { MediaRouterDeps } from './routes/media.js';
@@ -20,6 +21,8 @@ export function createApp(deps: AppDeps) {
 
   app.use('/api/v2/media', createMediaRouter(deps));
   app.use('/api/v2/posts', createPostsRouter(deps));
+  // Multer is mounted on this single route only, never globally.
+  app.use('/api/v2/users/me/avatar', createAvatarRouter(deps));
 
   app.use('/api', () => {
     throw new HttpError(404, 'Not found');

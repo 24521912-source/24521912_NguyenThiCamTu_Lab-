@@ -44,7 +44,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T03 | Mongoose 8 and Post Schema | Done (Mongoose 9.13.4, see results) |
 | T04 | Secure Presigned Upload API | Done |
 | T05 | Secure Post Metadata Persistence | Done |
-| T06 | Multer Security and Avatar Validation | Pending |
+| T06 | Multer Security and Avatar Validation | Done |
 | T07 | Integration and Security Testing | Pending |
 | T08 | Final Verification and Documentation | Pending |
 
@@ -405,7 +405,7 @@ Document the limitations of storage metadata verification. It must not be descri
 
 ## T06 — Multer Security and Avatar Validation
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -470,6 +470,16 @@ From the server directory:
 Test genuine image fixtures, forged images, empty uploads, malformed multipart requests and exact file-size boundaries.
 
 Review audit findings and document unresolved issues. Do not apply forced dependency upgrades without checking compatibility.
+
+### Actual Results
+
+- Installed `multer@2.5.0` (latest; fixes GHSA-qvfw-j98x-7q72 from 2.3.0 and GHSA-q7qp-rjg7-q26m from 2.5.0) and `@types/multer@2.3.0`. `npm audit`: 0 vulnerabilities.
+- New route `POST /api/v2/users/me/avatar` (`server/src/routes/avatar.ts`): `requireAuth` → multipart Content-Type check (415) → per-process concurrency limit of 4 (503) → `multer.memoryStorage().single('avatar')` → handler. Multer is not registered globally.
+- Limits: `fileSize` 5 × 1024 × 1024, `files` 1, `fields` 0, `parts` 1, `fieldNameSize` 64, `fieldSize` 1024, `headerPairs` 20. A synchronous `fileFilter` rejects declared types other than JPEG/PNG/WebP (415).
+- `server/src/media/imageSignature.ts` checks JPEG (SOI + EOI), PNG (signature, IHDR, IEND) and WebP (RIFF/WEBP, VP8 chunk, RIFF length) and rejects unknown, mismatched or truncated content (415). It does not decode pixels or scan for malware.
+- `MulterError` maps to 413 (`LIMIT_FILE_SIZE`) or 400. Other busboy parse errors become 400 `Malformed multipart body`. Keys are `avatars/<uid>/<uuid>.<ext>`; client filenames are ignored. Valid avatars are written through `MediaStorage.putObject`.
+- `tests/avatar.test.ts` uses genuine Pillow-encoded fixtures plus forged, truncated, empty, oversized (exactly 5 MiB accepted, 5 MiB + 1 rejected), malformed, multi-file, extra-field, unauthenticated and concurrency cases, and asserts that no storage write happens on failure. Mutation checks were run by temporarily removing the error mapping, the magic-byte checks and the auth-first order; each made tests fail before the code was restored.
+- Typecheck, lint and build passed; 122/122 server tests passed. Storage is mocked, so no real R2 avatar write was performed.
 
 ### Commit
 

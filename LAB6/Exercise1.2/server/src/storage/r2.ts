@@ -17,8 +17,16 @@ export interface StoredObjectInfo {
   size: number | undefined;
 }
 
+export interface StoredObject {
+  key: string;
+  mimeType: AllowedMimeType;
+  body: Buffer;
+}
+
 export interface MediaStorage {
   createUploadUrl(target: UploadTarget): Promise<string>;
+  /** Server-side write, used only for small avatars that were already validated in memory. */
+  putObject(object: StoredObject): Promise<void>;
   /** Metadata of a stored object, or null when it does not exist (the upload never completed). */
   getObjectInfo(key: string): Promise<StoredObjectInfo | null>;
 }
@@ -66,6 +74,18 @@ export function createR2Storage(settings: R2Settings): MediaStorage {
         expiresIn: ttl,
         signableHeaders: new Set(['content-type', 'content-length']),
       });
+    },
+
+    async putObject({ key, mimeType, body }) {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: settings.bucket,
+          Key: key,
+          Body: body,
+          ContentType: mimeType,
+          ContentLength: body.length,
+        }),
+      );
     },
 
     async getObjectInfo(key) {
