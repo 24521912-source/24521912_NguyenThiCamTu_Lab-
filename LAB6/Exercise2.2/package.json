@@ -16,8 +16,10 @@
     "smoke:devtools": "node src/mcp/devtools/smoke.ts"
   },
   "dependencies": {
+    "@ai-sdk/provider": "^4.0.40",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@playwright/mcp": "^0.0.87",
+    "ai": "^7.1.5",
     "chrome-devtools-mcp": "^1.16.0",
     "zod": "^4.6.7"
   },

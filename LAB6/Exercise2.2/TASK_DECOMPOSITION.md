@@ -25,7 +25,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T04 | Playwright MCP integration | Done |
 | T05 | Chrome DevTools MCP integration | Done |
 | T06 | Secure patch and human approval | Done |
-| T07 | Bounded ToolLoopAgent | Pending |
+| T07 | Bounded ToolLoopAgent | Done |
 | T08 | Gemini and Streamable HTTP integration | Pending |
 | T09 | End-to-end QA workflow and testing | Pending |
 | T10 | Final verification and documentation | Pending |
@@ -273,7 +273,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm run typecheck`
 - `npm run lint`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): implement bounded ToolLoopAgent`
 
