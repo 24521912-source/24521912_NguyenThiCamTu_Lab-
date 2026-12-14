@@ -26,7 +26,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T05 | Chrome DevTools MCP integration | Done |
 | T06 | Secure patch and human approval | Done |
 | T07 | Bounded ToolLoopAgent | Done |
-| T08 | Gemini and Streamable HTTP integration | Pending |
+| T08 | Gemini and Streamable HTTP integration | Done (live Gemini unverified) |
 | T09 | End-to-end QA workflow and testing | Pending |
 | T10 | Final verification and documentation | Pending |
 
@@ -313,7 +313,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm run smoke:gemini`
 - `npm run smoke:mcp-http`
 
-**Status:** Pending
+**Status:** Done — adapter and Streamable HTTP verified (HTTP live on loopback); live Gemini call unverified because no API key is configured (`npm run smoke:gemini` reports SKIPPED).
 
 **Commit:** `feat(lab6-ex22): integrate Gemini and Streamable HTTP MCP`
 

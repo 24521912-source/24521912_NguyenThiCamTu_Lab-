@@ -6,7 +6,7 @@ const PLAYWRIGHT_CLI = join(EXERCISE_ROOT, 'node_modules', '@playwright', 'mcp',
 const DEVTOOLS_CLI = join(EXERCISE_ROOT, 'node_modules', 'chrome-devtools-mcp', 'out', 'Default', 'gen', 'src', 'bin', 'chrome-devtools-mcp.js');
 
 /** Minimal environment for MCP subprocesses: no API keys or other secrets are inherited. */
-function childEnv(): Record<string, string> {
+export function childEnv(): Record<string, string> {
   const keep = ['PATH', 'Path', 'SystemRoot', 'TEMP', 'TMP', 'USERPROFILE', 'HOME', 'LOCALAPPDATA', 'APPDATA', 'PROGRAMFILES', 'ProgramFiles', 'ProgramFiles(x86)'];
   const env: Record<string, string> = { CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: '1' };
   for (const key of keep) {

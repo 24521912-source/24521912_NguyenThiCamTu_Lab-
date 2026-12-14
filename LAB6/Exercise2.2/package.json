@@ -13,10 +13,13 @@
     "test": "vitest run",
     "fixture": "node src/fixture/cli.ts",
     "smoke:playwright": "node src/mcp/playwright/smoke.ts",
-    "smoke:devtools": "node src/mcp/devtools/smoke.ts"
+    "smoke:devtools": "node src/mcp/devtools/smoke.ts",
+    "smoke:mcp-http": "node src/mcp/http/smoke.ts",
+    "smoke:gemini": "node --env-file-if-exists=.env src/providers/smoke.ts"
   },
   "dependencies": {
     "@ai-sdk/provider": "^4.0.40",
+    "@google/genai": "^3.9.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@playwright/mcp": "^0.0.87",
     "ai": "^7.1.5",
