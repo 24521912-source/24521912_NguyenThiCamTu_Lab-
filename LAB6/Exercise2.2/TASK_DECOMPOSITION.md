@@ -24,7 +24,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T03 | MCP client and security guard | Done |
 | T04 | Playwright MCP integration | Done |
 | T05 | Chrome DevTools MCP integration | Done |
-| T06 | Secure patch and human approval | Pending |
+| T06 | Secure patch and human approval | Done |
 | T07 | Bounded ToolLoopAgent | Pending |
 | T08 | Gemini and Streamable HTTP integration | Pending |
 | T09 | End-to-end QA workflow and testing | Pending |
@@ -237,7 +237,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm run typecheck`
 - `npm run lint`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): enforce human-approved fixture patches`
 
