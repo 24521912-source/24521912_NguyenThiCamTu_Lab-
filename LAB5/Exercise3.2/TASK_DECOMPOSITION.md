@@ -552,6 +552,12 @@ on actual observed incidents.
 - `npm run lint`: no errors.
 - `npm run build`: succeeded; `dist/llms.txt` is present.
 
+### Manual Browser Checks (observed 2026-12-01, Chrome, `npm run dev` on localhost:5176)
+
+- Without the WebMCP testing flag, the page shows "WebMCP not available in this browser. The form below still works." and the mock adapter label.
+- Approved path: a message to room `support` was approved in the page dialog and appeared under "Approved messages (local mock)" as `room-support`.
+- Simulated failure: with "Simulate a network failure" checked and the request approved, the page showed "Sending failed. The message may or may not have been delivered and was not retried automatically. (Simulated network failure (mock).)", no new message was stored, and the typed message stayed in the field.
+
 ### Pending Manual Checks
 
 - Native WebMCP invocation in Chrome with `chrome://flags/#enable-webmcp-testing` (approve and reject through `document.modelContext.executeTool`): PENDING.

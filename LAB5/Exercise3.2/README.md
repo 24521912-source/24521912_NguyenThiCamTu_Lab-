@@ -65,6 +65,7 @@ The Exercise 2.2 API needs a Firebase ID token and its server does not enable CO
 
 - `npx vitest run`: 6 files, 87 tests passed (2026-12-01).
 - `npm run lint`: no errors. `npm run build`: succeeded, `dist/llms.txt` present.
+- Manual browser check (Chrome, 2026-12-01): the fallback status without WebMCP, the approved path and the simulated failure path behaved as described above.
 - Pending manual checks: native WebMCP in Chrome with `chrome://flags/#enable-webmcp-testing`, `/llms.txt` in dev and preview, and keyboard and responsive checks in a real browser.
 
 ### Native check in Chrome (when the flag is enabled)
