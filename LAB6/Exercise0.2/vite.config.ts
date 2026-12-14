@@ -1,8 +1,10 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { mockPostsApi } from './mock-api/mockPostsApi';
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), mockPostsApi()],
 
   test: {
     environment: 'jsdom',

@@ -13,7 +13,7 @@ The implementation will reuse suitable development tooling from Exercise 0.1 wit
 | --- | --- | --- |
 | T01 | Repository Governance and Task Planning | Completed |
 | T02 | React and TypeScript Foundation | Completed |
-| T03 | Post Schema and Feed State | Pending |
+| T03 | Post Schema and Feed State | Completed |
 | T04 | Accessible Feed and Stable Keys | Pending |
 | T05 | Native FormData Submission | Pending |
 | T06 | Pusher Delta Feed Synchronization | Pending |
