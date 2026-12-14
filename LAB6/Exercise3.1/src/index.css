@@ -1,0 +1,57 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #f6f8fa;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+input:not([type='checkbox']) {
+  flex: 1;
+  font: inherit;
+  padding: 0.4rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #0969da;
+  outline-offset: 2px;
+}
+
+.error {
+  color: #cf222e;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+.done {
+  text-decoration: line-through;
+  color: #57606a;
+}
