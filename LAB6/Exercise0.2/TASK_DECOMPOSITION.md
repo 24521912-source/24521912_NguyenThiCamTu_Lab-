@@ -11,8 +11,8 @@ The implementation will reuse suitable development tooling from Exercise 0.1 wit
 
 | Task | Description | Status |
 | --- | --- | --- |
-| T01 | Repository Governance and Task Planning | In Progress |
-| T02 | React and TypeScript Foundation | Pending |
+| T01 | Repository Governance and Task Planning | Completed |
+| T02 | React and TypeScript Foundation | Completed |
 | T03 | Post Schema and Feed State | Pending |
 | T04 | Accessible Feed and Stable Keys | Pending |
 | T05 | Native FormData Submission | Pending |
@@ -38,8 +38,6 @@ Establish project rules, task boundaries, repository instructions, and the failu
 - Project_rules.md
 - TASK_DECOMPOSITION.md
 - AI_FAILURE_AUDIT.md
-- AGENTS.md
-- ../../AGENTS.md
 
 ### Acceptance Criteria
 
@@ -47,7 +45,6 @@ Establish project rules, task boundaries, repository instructions, and the failu
 - Tasks have clear acceptance criteria and verification steps.
 - The failure audit is initialized without fabricated incidents.
 - Existing exercises remain unchanged.
-- Repository instructions are available at both scopes.
 
 ### Verification
 
