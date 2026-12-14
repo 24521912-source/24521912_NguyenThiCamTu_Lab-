@@ -12,9 +12,7 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
-    "types": ["node"],
-    "outDir": "dist",
-    "rootDir": "src"
+    "types": ["node"]
   },
   "include": ["src", "tests"]
 }

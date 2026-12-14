@@ -38,7 +38,7 @@
 
 ### T02 — Path confinement and bounded walker
 
-- Status: TODO
+- Status: DONE
 - Goal: Read-only helpers that confine every audit to the configured root.
 - Prerequisites: T01.
 - Affected paths: `src/fsGuard.ts`, `tests/fsGuard.test.ts`, `tests/helpers.ts`.
