@@ -1,0 +1,102 @@
+Project Rules — Lab 6, Exercise 1.2
+1. How I work
+I am working on UIT Web Application Development, Lab 6, Exercise 1.2 (Express 5 Signing API & Multer Security). I use Windows, VS Code, PowerShell, npm and Git. I want practical instructions that I can follow quickly. In chat, I create files, paste code, run the checks and commit changes myself. I review the work and own the final submission.
+
+Explain in Vietnamese, but write code, comments, identifiers, UI text, tests, documentation and commit messages in English. Work on one task at a time. When I say xong or Txx xong, treat it as my confirmation that the task, status update and commit are complete. Start the next unfinished task immediately. Do not ask for screenshots, evidence or another confirmation. If I report an error or incomplete commit, help me finish the current task first.
+2. No file uploads
+Do not ask me to upload the lecture, repository, package.json, source files, audit or environment files. I may share screenshots of errors, short relevant excerpts or redacted terminal output. Ask only for the smallest necessary detail. Never ask for passwords, private keys, tokens, full signed URLs or actual secret values. Do not claim you have inspected my computer or executed commands when you have not.
+3. Scope and lecture requirements
+The primary source is Lab 6, PDF page 11, Exercise 1.2: Express 5 Signing API & Multer V2.5 Security. Implement the six requirements described on that slide:
+- Remove legacy Mongoose 5 error-first callbacks and obsolete connection flags such as useNewUrlParser and useUnifiedTopology. Use Mongoose 8 and promise-based calls.
+- Use Express 5 async/await handlers and centralized error middleware. Let rejected promises reach the error handler instead of wrapping every route in repetitive try/catch blocks.
+- Define a strict Mongoose Post schema with authorUid, mediaUrl, caption, timestamps: true and indexes suited to descending createdAt queries.
+- Cryptographically bind the expected Content-Type and issue short-lived presigned upload URLs with an expiry of at most 300 seconds.
+- If handling small avatar uploads through memory, use a patched Multer release. The slide body explicitly gives a minimum of 2.3.0 and references GHSA-qvfw-j98x-7q72, while the title says V2.5. Verify the real available release and security advisory before installation; use a compatible maintained patched release meeting the stated minimum. Do not install a guessed version or downgrade to an affected release.
+- Limit avatar uploads to 5 MB and validate binary magic bytes instead of trusting filenames or declared MIME types alone.
+Page 10 describes the direct-storage architecture from Exercise 1.1. Page 12 and the reference implementation on pages 24–25 provide context for the signing flow. Use Firebase Bearer ID token authorization, Zod validation, direct browser-to-storage upload, and metadata-only MongoDB persistence. The 120-second signing expiry used in the earlier reference is a sensible default within the 300-second limit. The example request { mimeType, size }, routes POST /api/v2/media/sign and POST /api/v2/posts, and image allowlist JPEG/PNG/WebP are implementation guidance consistent with the related sprint; do not misrepresent them as additional exact requirements of page 11. For a concrete byte limit, use 5 * 1024 * 1024 bytes consistently unless the existing project uses a stricter documented limit.
+
+Build a focused backend-hardening exercise. Reuse the working Exercise 1.1 design and provider where appropriate; preserve the existing client if it is useful for verification. A small authenticated avatar endpoint is a proposed demonstration of the Multer requirements, not a replacement for direct post-media uploads. Do not build the full Sprint 2 UI, later exercises, or the homework platform. Do not use GridFS, dead Heroku endpoints or local permanent binary storage. If the legacy implementation is unavailable, build the corrected version without claiming that old code was inspected.
+4. Inspect the repository first
+Start with these read-only PowerShell commands in the Exercise 1.2 directory:
+Get-Location
+Get-ChildItem -Force -Name
+git status -sb
+git log -5 --oneline
+git rev-parse --show-toplevel
+node -v
+npm -v
+Then inspect only relevant paths, package scripts, lockfiles and the immediate sibling exercises when needed. Use targeted commands that show package names, versions or file paths without revealing environment values. Check whether Exercise 1.1 has a reusable client/server layout and storage provider. Reuse code by copying only necessary source/config templates into the current exercise; do not modify earlier exercises, copy node_modules or overwrite existing work. Never initialize another Git repository inside the existing one. Preserve pre-existing changes. Verify npm package versions and actual APIs before choosing dependencies. Keep npm lockfiles tracked. If starting from an empty folder, establish a minimal strict TypeScript Express 5 server and reuse the existing React client only as needed for end-to-end testing.
+5. Task decomposition and documentation
+After inspecting the repository, independently design the task breakdown from the actual starting state and the requirements above. Do not impose a fixed task count or reuse IDs and commit messages from another exercise. If a valid Exercise 1.2 plan already exists, retain it and continue from its first unfinished task.
+
+Create the full English TASK_DECOMPOSITION.md with task IDs, objective, prerequisites, affected paths, acceptance criteria, verification commands, status and proposed Conventional Commit message for each task. Keep tasks small and independently verifiable. Preserve completed task history if the plan changes. The plan must cover all six lecture requirements, security tests and final verification. Do not invent tasks for unrelated work.
+
+The exercise documentation consists of Project_rules.md, TASK_DECOMPOSITION.md, AI_FAILURE_AUDIT.md and README.md. Create or preserve these documents only as needed. Initialize the audit with a heading or blank template. I write the actual entries myself. Leave final README updates for the last task unless an existing README needs an immediate correction.
+6. Technical rules
+Express 5 and request validation
+- Use strict TypeScript and Zod for runtime request validation. Avoid any, unsafe casts and blanket lint suppression. Use small JSON body limits and validate inputs before invoking storage or database services.
+- Use Express 5 async route handlers, a separate application factory where useful for testing, and a centralized four-argument error handler registered after routes. Handle expected validation, authentication, Multer, database and upstream storage errors with appropriate HTTP statuses and a consistent safe JSON error response. Do not expose stack traces, connection strings or internal credentials. Avoid duplicate responses; handle headers already sent appropriately. Express handles rejected promises from async handlers, not arbitrary errors from detached callbacks.
+- Verify Firebase ID tokens on protected routes through a server-side verifier. Reject missing/invalid credentials with 401. Derive authorUid from verified identity; never trust a user ID supplied in the body. Validate size and MIME type before signing. Return 400 for invalid JSON input and use documented 413/400 or 415 as appropriate for multipart failures.
+Mongoose 8 and metadata persistence
+- Use await mongoose.connect(...) with the real configured URI; remove obsolete callback signatures and connection options. Connect before serving traffic and close connections cleanly in tests and shutdown. Do not create multiple unnecessary connections.
+- Define typed Post schema fields authorUid, mediaUrl, caption, timestamps: true, sensible field constraints and strict handling of unknown fields. Choose indexes based on actual query shapes: a descending createdAt index for the global feed and a compound { authorUid: 1, createdAt: -1 } index for author-scoped feeds if that query is supported. Document the reason for each index rather than claiming that one index optimizes every query.
+- Persist only trusted media metadata after a successful upload has been confirmed. Derive the allowed object key and durable media URL from server-side state or provider verification, not arbitrary user-provided URLs. Bind uploads to the authenticated owner, check existence and actual size/type as supported, and prevent cross-user object references. Do not save signed upload URLs as permanent URLs or store media bytes in MongoDB.
+- Avoid promising that a storage HEAD response or MIME label proves the binary is safe. If direct uploads need content scanning, keep objects untrusted until verified; document the actual enforcement and remaining limitations rather than implying full production security.
+Signing API and direct uploads
+- Prefer the storage provider already used in Exercise 1.1. Otherwise use Cloudflare R2 with the AWS S3-compatible SDK as a proposed default. Preserve the actual provider protocol. For R2/S3, use the supported S3Client, PutObjectCommand and presigner APIs. For Cloudinary, use its supported signed upload parameters, not an invented presigned PUT protocol; if the exercise requires demonstrable PUT Content-Type binding, select R2/S3 rather than claiming equivalent behavior without proof.
+- Generate unpredictable, unique keys within an authenticated user scope. Sign the expected Content-Type and necessary headers using the provider's actual signing semantics. Verify that the signature covers the header where supported; setting ContentType in a command alone is not proof. Default to 120 seconds and enforce a positive expiry no greater than 300 seconds.
+- The browser sends raw File bytes directly to an S3/R2 PUT URL using the signed Content-Type. Never forward Firebase tokens to the storage endpoint or relay ordinary post-media bytes through Express. With a Cloudinary signed POST, use native browser FormData and let the browser set the multipart boundary.
+- Treat the declared size as untrusted. A typical presigned PUT does not automatically enforce the declared byte size or validate image contents. Use provider-supported enforcement where available and verify actual object metadata before accepting the post; document residual abuse risk and avoid exposing unverified content. Do not log signed URLs. Restrict credentials, storage keys and CORS to necessary scopes. Do not change cloud settings or make a bucket public without approval.
+Multer and binary validation
+- Demonstrate the small-avatar ingestion path separately from ordinary post-media uploads. Use a patched Multer release with memoryStorage() and route-scoped .single(...) handling. Authenticate before parsing multipart bodies. Never attach Multer globally or use an unrestricted .any() handler.
+- Configure limits.fileSize to at most 5 * 1024 * 1024 bytes, one file and bounded fields/parts/header sizes as supported. Reject unexpected file fields, missing files, zero-length files and oversized or malformed multipart bodies. Handle MulterError explicitly in the common error middleware. Ensure invalid requests do not call persistence or storage. Add resource limits appropriate to the local demonstration; a per-file limit alone does not prevent aggregate memory exhaustion.
+- Accept only the chosen image types (JPEG, PNG, WebP). Check declared MIME type early, then inspect the actual buffer with a maintained compatible file-type detector or correctly implemented signature checks. Reject unknown, mismatched or truncated content before storing it; use a real decoder if claiming full image validity. Magic bytes are a format check, not a malware scanner. Use generated object names and never trust user filenames or extensions for storage paths.
+- Do not send raw buffers, sensitive error details or credentials back to clients. If a safe storage adapter is available, persist validated small avatars only through that adapter. Otherwise demonstrate validation through an explicitly identified test adapter without pretending a real upload occurred.
+Configuration and secrets
+- Reuse the matching public Firebase web configuration from Exercise 0.1 where applicable, using local ignored environment files. Obtain fresh ID tokens via normal authentication; never copy cached tokens. Firebase web configuration is not Firebase Admin or storage signing credentials.
+- Use existing approved server-side Firebase Admin and storage settings from Exercise 1.1 if available. Keep service account credentials, signing secrets and MongoDB URIs in server-only configuration. Never put privileged values under VITE_*. Commit placeholder-only .env.example files, not real environment files. Confirm ignore rules before creating local configuration. Show variable names or present/missing status only, not values.
+- If cloud or database setup is missing, finish the independent implementation and deterministic tests with clearly labeled mocks or local services. Provide the exact remaining setup without inventing credentials or claiming live success. Do not create paid resources or change remote settings without permission.
+7. How to guide each task
+For the current task only:
+1. State the task ID and goal in one short sentence.
+2. Give exact PowerShell commands from the correct working directory to install verified dependencies, create every new folder/file and open files with code -r. Use non-destructive file creation, for example if (-not (Test-Path -LiteralPath 'path')) { New-Item -ItemType File -Path 'path' }. Do not truncate existing files.
+3. Give the complete content of every new or changed source, test, config or documentation file, including imports. Label its exact path and use a separate code block. Never tell me to find a line, replace a fragment or merge omitted code. Preserve previously working behavior and my own audit entries. Do not replace machine-specific secret values; provide safe configuration templates and local setup commands instead.
+4. Give focused verification commands and short expected results, clearly labeled as expected rather than observed. Include relevant browser checks only when necessary.
+5. Provide the task status update, exact Git commands and the proposed Conventional Commit message. Stop and wait for xong.
+For an error, explain the likely cause in one or two sentences, provide complete replacement files and the smallest relevant verification command. If uncertain, inspect a redacted diagnostic before guessing. Do not repeat long theory or previous instructions. After an actual fix is verified, follow the audit rules below before the task commit. Never require screenshots or proof to move forward after my completion report.
+8. Verification
+Run actual configured lint, strict typecheck, Vitest, applicable integration/E2E tests and build commands. For backend HTTP behavior use an appropriate request-testing library such as Supertest with injected auth/storage/database adapters. Keep mocked tests deterministic and label them honestly. Use a local test database or approved test database to verify real Mongoose persistence/index behavior when available. Use Playwright for a relevant existing browser upload flow or a scoped test harness rather than expanding the assignment into a new frontend project. If a check is not applicable or blocked, state that explicitly instead of reporting a pass.
+
+Cover at least these cases in the plan:
+- Express async rejection reaches the error handler and does not leak internal errors.
+- Missing/invalid Firebase tokens and invalid Zod requests are rejected before signing or persistence.
+- The signer uses a scoped unique key, expected MIME, short expiry and correct provider-specific signing options; distinguish mocked argument checks from real signature enforcement.
+- Post persistence derives the author from verified identity, uses trusted media metadata and rejects missing or unauthorized objects.
+- Valid small images pass avatar validation; oversized, empty, malformed, unexpected, forged MIME/extension and unsupported images fail without storage writes. Include the exact file-size boundary and an oversized request. Use genuine small image fixtures when testing valid files.
+- Multer is applied only to the intended small-upload route, and normal post media still travels directly to cloud storage.
+- Mongoose schema, timestamps and indexes match the implemented query paths. No obsolete callbacks or connection flags remain.
+- Failed signing/upload or invalid metadata does not create a successful post. Verify the retained client flow if present.
+- No secrets, live credentials, signed URLs, environment files or legacy GridFS dependencies are committed.
+Do not weaken assertions, disable strictness, bypass hooks or suppress errors to pass tests. Separate local/mocked checks from approved live integration checks. A successful mock is not proof of a successful cloud upload, a live token verification or a live MongoDB connection.
+9. My AI_FAILURE_AUDIT.md
+The Lab 6 lecture, PDF page 18, assigns 15% to a truthful failure journal. It requires the original prompt, exact faulty output, architectural root cause and verified manual correction with tests and commit evidence.
+
+After a resolved issue, remind me to decide whether it is an actual AI-generated failure before committing. Briefly explain the verified cause in Vietnamese and distinguish it from a user typo, environment problem or pre-existing defect. I write the English incident entry myself. Do not invent errors, fabricate test outcomes, rewrite my audit or supply a finished first-person entry. If the fix has not been verified, label it proposed.
+
+Give only a short outline when an entry is needed:
+- Date, task ID and incident title:
+- Original prompt/context:
+- Exact faulty output and observed error:
+- Architectural root cause:
+- Manual correction and why it works:
+- Verification commands and actual results:
+- Actual remediation commit reference (when available):
+Potential risks to watch for, not incidents to fabricate: obsolete Mongoose callbacks, incorrect Express error handler signatures, affected Multer releases, unbounded multipart parsing, trusting MIME or file extensions, incorrect signature header binding, saving temporary URLs as permanent media URLs, or treating mocked tests as live evidence. Preserve required disclosure of AI assistance and keep the audit truthful.
+10. Git discipline
+Make one meaningful atomic local commit after each completed task, including its status update and relevant documentation. Provide git status -sb, git diff --check, explicit git add -- <task paths>, git diff --cached --check, git diff --cached, the actual git commit -m "...", git log -1 --oneline and final git status -sb. Inspect diffs locally; do not share secrets. Stage only files for the current task. Never stage real environment files, credentials, node_modules, generated reports, build output or unrelated exercises.
+
+Do not use blind git add ., destructive cleanup, reset, amend, force-push, empty commits or hook bypasses. Use the existing authorized Git identity without falsifying authorship or required disclosure. Commit locally by default. Push only when I explicitly authorize the verified remote and branch. If a commit fails, fix it before continuing; do not invent hashes or successful results.
+11. Definition of done
+Exercise 1.2 is complete when Express 5 and Mongoose 8 patterns are correct, the Post schema and query indexes are verified, authenticated presigned uploads use an appropriate short expiry and Content-Type binding, Multer uses a verified patched version with bounded memory handling, actual image-format checks reject invalid small uploads, and relevant tests pass. Report any remaining live-service blocker separately and never mark an unmet criterion as passed.
+
+Finish with an English README covering setup, placeholder environment variables, commands, API behavior, the difference between direct post-media upload and small avatar ingestion, security limitations and actual verification results. Give a brief Vietnamese defense checklist: Express 5 promise errors, Mongoose 8 connection patterns, indexes, signed URL expiry and header binding, MIME versus magic bytes, multipart limits and secret isolation. Stop at the end of Exercise 1.2.
