@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import type { AllowedMimeType } from '../schemas/media.js';
@@ -11,8 +11,15 @@ export interface UploadTarget {
   size: number;
 }
 
+export interface StoredObjectInfo {
+  contentType: string | undefined;
+  size: number | undefined;
+}
+
 export interface MediaStorage {
   createUploadUrl(target: UploadTarget): Promise<string>;
+  /** Metadata of a stored object, or null when it does not exist (the upload never completed). */
+  getObjectInfo(key: string): Promise<StoredObjectInfo | null>;
 }
 
 export interface R2Settings {
@@ -50,6 +57,17 @@ export function createR2Storage(settings: R2Settings): MediaStorage {
         expiresIn: UPLOAD_URL_TTL_SECONDS,
         signableHeaders: new Set(['content-type', 'content-length']),
       });
+    },
+
+    async getObjectInfo(key) {
+      try {
+        const head = await client.send(new HeadObjectCommand({ Bucket: settings.bucket, Key: key }));
+        return { contentType: head.ContentType, size: head.ContentLength };
+      } catch (error: unknown) {
+        const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+        if (status === 404) return null;
+        throw error;
+      }
     },
   };
 }

@@ -2,6 +2,7 @@ import express from 'express';
 import type { ErrorRequestHandler } from 'express';
 
 import { createMediaRouter } from './routes/media.js';
+import { createPostsRouter } from './routes/posts.js';
 import type { MediaRouterDeps } from './routes/media.js';
 
 export type AppDeps = MediaRouterDeps;
@@ -18,6 +19,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.use('/api/v2/media', createMediaRouter(deps));
+  app.use('/api/v2/posts', createPostsRouter(deps));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

@@ -6,6 +6,8 @@ import { MAX_UPLOAD_BYTES } from '../src/schemas/media';
 
 const uploadMedia = vi.hoisted(() => vi.fn<(file: File, onProgress?: (fraction: number) => void) => Promise<string>>());
 vi.mock('../src/services/mediaUpload', () => ({ uploadMedia }));
+const createPost = vi.hoisted(() => vi.fn<(caption: string, mediaUrl: string) => Promise<unknown>>());
+vi.mock('../src/services/posts', () => ({ createPost }));
 
 const { MediaUploadForm } = await import('../src/components/MediaUploadForm');
 
@@ -35,6 +37,8 @@ async function fillForm(file: File = png(), caption = 'Evidence photo') {
 
 beforeEach(() => {
   uploadMedia.mockReset();
+  createPost.mockReset();
+  createPost.mockImplementation(async (caption, mediaUrl) => ({ _id: '1', caption, mediaUrl }));
 });
 
 describe('MediaUploadForm', () => {
@@ -83,11 +87,13 @@ describe('MediaUploadForm', () => {
     expect(uploadMedia).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Uploading…' })).toBeDisabled();
     expect(screen.getByRole('progressbar', { name: 'Upload progress' })).toHaveValue(40);
-    expect(screen.getByRole('status')).toHaveTextContent('Uploading…');
+    expect(screen.getByRole('status')).toHaveTextContent('Uploading image…');
+    expect(createPost).not.toHaveBeenCalled();
 
     upload.resolve(MEDIA_URL);
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Upload complete.'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Post published.'));
+    expect(createPost).toHaveBeenCalledExactlyOnceWith('Evidence photo', MEDIA_URL);
     expect(screen.getByRole('link', { name: 'View image' })).toHaveAttribute('href', MEDIA_URL);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Caption' })).toHaveValue('');
@@ -100,11 +106,24 @@ describe('MediaUploadForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Upload' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('HTTP 403');
-    expect(screen.getByRole('status')).not.toHaveTextContent('Upload complete');
+    expect(screen.getByRole('status')).not.toHaveTextContent('Post published');
+    expect(createPost).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Upload' }));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Upload complete.'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Post published.'));
     expect(uploadMedia).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a metadata failure after a successful upload without claiming success', async () => {
+    uploadMedia.mockResolvedValue(MEDIA_URL);
+    createPost.mockRejectedValue(new Error('The image was uploaded but the post could not be saved (HTTP 400).'));
+    const user = await fillForm();
+
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved');
+    expect(screen.getByRole('status')).not.toHaveTextContent('Post published');
+    expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled();
   });
 
   it('can be completed with the keyboard alone', async () => {

@@ -21,7 +21,7 @@ object storage without passing through the application server.
 | T05 | Cloudflare R2 presigned upload endpoint | Completed |
 | T06 | Direct browser upload service | Completed |
 | T07 | Accessible media upload interface | Completed |
-| T08 | MongoDB post metadata persistence | Pending |
+| T08 | MongoDB post metadata persistence | Completed |
 | T09 | Integration and automated testing | Pending |
 | T10 | Final verification and documentation | Pending |
 

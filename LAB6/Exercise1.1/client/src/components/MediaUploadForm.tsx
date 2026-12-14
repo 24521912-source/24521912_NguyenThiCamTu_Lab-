@@ -3,12 +3,14 @@ import type { ChangeEvent, FormEvent } from 'react';
 
 import { ALLOWED_MIME_TYPES, validateMediaFile } from '../schemas/media';
 import { uploadMedia } from '../services/mediaUpload';
+import { createPost } from '../services/posts';
 
 export const MAX_CAPTION_LENGTH = 500;
 
 type UploadState =
   | { status: 'idle' }
   | { status: 'uploading'; progress: number }
+  | { status: 'saving' }
   | { status: 'success'; mediaUrl: string }
   | { status: 'error'; message: string };
 
@@ -22,7 +24,7 @@ export function MediaUploadForm() {
   const submittingRef = useRef(false);
   const [state, setState] = useState<UploadState>({ status: 'idle' });
 
-  const uploading = state.status === 'uploading';
+  const uploading = state.status === 'uploading' || state.status === 'saving';
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -64,8 +66,11 @@ export function MediaUploadForm() {
 
     try {
       const mediaUrl = await uploadMedia(file, (progress) => setState({ status: 'uploading', progress }));
+      // Reached only after storage accepted the PUT, so failed uploads never create posts.
+      setState({ status: 'saving' });
+      const post = await createPost(caption, mediaUrl);
       form.reset();
-      setState({ status: 'success', mediaUrl });
+      setState({ status: 'success', mediaUrl: post.mediaUrl });
     } catch (error: unknown) {
       setState({
         status: 'error',
@@ -109,10 +114,11 @@ export function MediaUploadForm() {
       )}
 
       <div role="status" aria-live="polite" className="message">
-        {state.status === 'uploading' && 'Uploading…'}
+        {state.status === 'uploading' && 'Uploading image…'}
+        {state.status === 'saving' && 'Saving post…'}
         {state.status === 'success' && (
           <>
-            Upload complete.{' '}
+            Post published.{' '}
             <a href={state.mediaUrl} target="_blank" rel="noreferrer">
               View image
             </a>

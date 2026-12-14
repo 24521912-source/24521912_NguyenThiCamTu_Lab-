@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs';
 
+import mongoose from 'mongoose';
+
 import { createApp } from './app.js';
 import { loadServerConfig } from './config/env.js';
 import { createFirebaseTokenVerifier } from './config/firebase.js';
@@ -10,6 +12,8 @@ if (existsSync('.env')) {
 }
 
 const config = loadServerConfig();
+
+await mongoose.connect(config.MONGODB_URI);
 
 const app = createApp({
   verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
