@@ -65,7 +65,7 @@
 
 ### T04 — `audit_wcag_buttons` checker
 
-- Status: TODO
+- Status: DONE
 - Goal: Parse JSX/TSX and flag clickable non-semantic elements and unnamed buttons.
 - Prerequisites: T02.
 - Affected paths: `src/wcagButtons.ts`, `tests/wcagButtons.test.ts`, `fixtures/sample-app/**`.
