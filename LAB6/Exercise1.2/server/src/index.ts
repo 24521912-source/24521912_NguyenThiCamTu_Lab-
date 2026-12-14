@@ -18,7 +18,7 @@ await mongoose.connect(config.MONGODB_URI);
 const app = createApp({
   verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
   storage: createR2Storage({
-    accountId: config.R2_ACCOUNT_ID,
+    endpoint: config.STORAGE_ENDPOINT,
     accessKeyId: config.R2_ACCESS_KEY_ID,
     secretAccessKey: config.R2_SECRET_ACCESS_KEY,
     bucket: config.R2_BUCKET,

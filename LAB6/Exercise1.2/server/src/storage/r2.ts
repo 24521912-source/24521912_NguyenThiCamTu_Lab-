@@ -32,7 +32,8 @@ export interface MediaStorage {
 }
 
 export interface R2Settings {
-  accountId: string;
+  /** S3 API endpoint, e.g. https://<account>.r2.cloudflarestorage.com */
+  endpoint: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
@@ -48,7 +49,7 @@ export function createR2Storage(settings: R2Settings): MediaStorage {
 
   const client = new S3Client({
     region: 'auto',
-    endpoint: `https://${settings.accountId}.r2.cloudflarestorage.com`,
+    endpoint: settings.endpoint,
     // Path-style URLs stay valid for bucket names containing dots (wildcard TLS certificates).
     forcePathStyle: true,
     credentials: {

@@ -19,6 +19,21 @@ describe('loadServerConfig', () => {
     expect(config.PORT).toBe(4000);
     expect(config.UPLOAD_URL_TTL_SECONDS).toBe(120);
     expect(config.CDN_BASE_URL).toBe('https://media.example.com');
+    expect(config.STORAGE_ENDPOINT).toBe('https://account.r2.cloudflarestorage.com');
+  });
+
+  it('uses STORAGE_ENDPOINT instead of the R2 account endpoint when provided', () => {
+    const config = loadServerConfig({
+      ...validEnv,
+      R2_ACCOUNT_ID: '',
+      STORAGE_ENDPOINT: 'http://127.0.0.1:9000/',
+    });
+
+    expect(config.STORAGE_ENDPOINT).toBe('http://127.0.0.1:9000');
+  });
+
+  it('requires either R2_ACCOUNT_ID or STORAGE_ENDPOINT', () => {
+    expect(() => loadServerConfig({ ...validEnv, R2_ACCOUNT_ID: '' })).toThrowError('R2_ACCOUNT_ID');
   });
 
   it('lists invalid variable names without echoing secret values', () => {

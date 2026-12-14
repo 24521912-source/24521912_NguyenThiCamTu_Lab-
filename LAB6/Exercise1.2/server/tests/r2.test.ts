@@ -6,7 +6,7 @@ import type { R2Settings } from '../src/storage/r2.js';
 // Presigning is a local HMAC computation; no request is sent to Cloudflare here.
 // These tests prove what the signature covers, not that live R2 enforces it.
 const settings: R2Settings = {
-  accountId: 'account123',
+  endpoint: 'https://account123.r2.cloudflarestorage.com',
   accessKeyId: 'test-access-key',
   secretAccessKey: 'test-secret-key',
   bucket: 'media-bucket',

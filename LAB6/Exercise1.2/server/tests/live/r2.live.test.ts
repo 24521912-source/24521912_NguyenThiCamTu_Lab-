@@ -17,10 +17,10 @@ if (enabled && existsSync('.env')) process.loadEnvFile('.env');
 
 const PNG = readFileSync(new URL('../fixtures/avatar.png', import.meta.url));
 
-describe.skipIf(!enabled)('live R2 presigned PUT enforcement', () => {
+describe.skipIf(!enabled)('live S3-compatible presigned PUT enforcement (R2 or local RustFS)', () => {
   const config = enabled ? loadServerConfig() : undefined;
   const settings = {
-    accountId: config?.R2_ACCOUNT_ID ?? '',
+    endpoint: config?.STORAGE_ENDPOINT ?? '',
     accessKeyId: config?.R2_ACCESS_KEY_ID ?? '',
     secretAccessKey: config?.R2_SECRET_ACCESS_KEY ?? '',
     bucket: config?.R2_BUCKET ?? '',
@@ -31,7 +31,8 @@ describe.skipIf(!enabled)('live R2 presigned PUT enforcement', () => {
   afterAll(async () => {
     const client = new S3Client({
       region: 'auto',
-      endpoint: `https://${settings.accountId}.r2.cloudflarestorage.com`,
+      endpoint: settings.endpoint,
+      forcePathStyle: true,
       credentials: { accessKeyId: settings.accessKeyId, secretAccessKey: settings.secretAccessKey },
     });
     await Promise.all(written.map((Key) => client.send(new DeleteObjectCommand({ Bucket: settings.bucket, Key }))));

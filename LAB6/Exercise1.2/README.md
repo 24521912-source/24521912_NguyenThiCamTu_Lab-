@@ -42,7 +42,8 @@ server/   Express 5 + TypeScript API
   src/routes/avatar.ts          POST /api/v2/users/me/avatar (Multer)
   src/media/imageSignature.ts   JPEG/PNG/WebP magic-byte and completeness checks
   src/storage/r2.ts             R2 signer, HEAD and server-side put
-compose.yaml                    optional local MongoDB (`docker compose up -d`)
+compose.yaml                    local MongoDB 8 + RustFS (S3-compatible R2 stand-in)
+dev/                            bucket policy and CORS applied to the local storage
 ```
 
 ## Setup
@@ -62,10 +63,32 @@ cd ..\client; npm ci; Copy-Item .env.example .env  # public Firebase web setting
 | `MONGODB_URI` | MongoDB connection string |
 | `FIREBASE_PROJECT_ID` | Firebase project used to verify ID tokens (no service-account key needed) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 S3 API token scoped to one bucket |
+| `STORAGE_ENDPOINT` | Optional S3 endpoint override, e.g. `http://127.0.0.1:9000` for local RustFS; one of `R2_ACCOUNT_ID` or `STORAGE_ENDPOINT` is required |
 | `UPLOAD_URL_TTL_SECONDS` | Presigned URL lifetime, default 120, rejected outside 1–300 |
 | `CDN_BASE_URL` | Public base URL serving the bucket, without a trailing slash |
 
 The client only uses `VITE_FIREBASE_*` public web configuration. No secret is ever placed under `VITE_*`.
+
+### Local storage without a Cloudflare account
+
+`compose.yaml` starts MongoDB 8 and [RustFS](https://github.com/rustfs/rustfs), an S3-compatible server. A one-shot `storage-init` job then creates the bucket `lab6-media`, allows anonymous reads (like a public R2 bucket) and applies `dev/storage-cors.json`. The signing, HEAD and avatar code is unchanged; only the endpoint differs.
+
+```powershell
+docker compose up -d   # from Exercise1.2; ports 27017, 9000 and 9001 on 127.0.0.1
+```
+
+The services use the same ports as the Exercise 1.1 stack. If that stack is already running, either reuse it (Exercise 1.2 uses the `lab6_ex12` database, and object keys are random UUIDs) or stop it first. Put these local development values in `server/.env`; they are the credentials from `compose.yaml`, not secrets:
+
+```dotenv
+R2_ACCOUNT_ID=
+STORAGE_ENDPOINT=http://127.0.0.1:9000
+R2_ACCESS_KEY_ID=lab6-dev-access
+R2_SECRET_ACCESS_KEY=lab6-dev-secret-change-me
+R2_BUCKET=lab6-media
+CDN_BASE_URL=http://127.0.0.1:9000/lab6-media
+```
+
+The client accepts plain `http` storage URLs only on loopback hosts (`localhost`, `127.0.0.1`, `[::1]`). Every other host must use HTTPS.
 
 ### Commands
 
@@ -73,7 +96,7 @@ The client only uses `VITE_FIREBASE_*` public web configuration. No secret is ev
 |---|---|---|
 | server | `npm run dev` | Start the API with tsx watch (requires a reachable MongoDB) |
 | server | `npm run lint` / `npm run typecheck` / `npm test` / `npm run build` | Checks |
-| server | `$env:LIVE_R2='1'; npx vitest run tests/live; Remove-Item Env:LIVE_R2` | Opt-in live R2 check (writes and deletes one 16×16 PNG) |
+| server | `$env:LIVE_R2='1'; npx vitest run tests/live; Remove-Item Env:LIVE_R2` | Opt-in live check against the configured storage, R2 or local RustFS (writes and deletes one 16×16 PNG) |
 | client | `npm run dev` | Vite dev server; proxies `/api` to `127.0.0.1:4000` |
 | client | `npm run lint` / `npm run typecheck` / `npm test` / `npm run build` / `npm run test:e2e` | Checks |
 
@@ -113,12 +136,14 @@ All error responses are JSON: `{ "error": string, "issues"?: object, "code"?: st
 | Check | Result |
 |---|---|
 | Server lint, strict typecheck, build | Passed |
-| Server Vitest | 122 passed, 3 skipped (opt-in live R2 suite) |
+| Server Vitest | 124 passed, 3 skipped (opt-in live storage suite) |
+| Live storage suite against local RustFS (`LIVE_R2=1`) | 3 passed: matching PUT stored; changed Content-Type → 403; changed body length → 403 |
 | Client lint, typecheck, build | Passed |
-| Client Vitest | 33 passed |
+| Client Vitest | 35 passed |
 | Client Playwright E2E (mocked Firebase/API/storage) | 7 passed |
 | `npm audit` (server and client) | 0 vulnerabilities |
 | Built server smoke run (in-memory mongod, placeholder R2) | `/api/health` 200; unauthenticated sign/avatar requests 401 |
+| Built server against local Docker MongoDB + RustFS | `/api/health` 200, `GET /api/v2/posts` 200; the real Firebase Admin verifier rejects a forged token with 401 |
 
 What the tests actually prove:
 
@@ -129,12 +154,11 @@ What the tests actually prove:
 ## Limitations and unverified items
 
 - **Mongoose version.** The lecture names Mongoose 8. The latest 8.x release (8.24.13) depends on `mongodb@6.20.0`, which `npm audit` flags with GHSA-qmhq-mh7j-xr7c (critical). That advisory is fixed only in driver 7.8.0, which Mongoose 8 cannot use. The project therefore stays on Mongoose 9.13.4 (driver 7.9.1). It has the same promise-only API and no callback overloads.
-- **Not verified live.** These were not available locally:
-  - real Firebase token verification;
-  - a real R2 upload, including rejection of a changed Content-Type or length;
-  - a persistent MongoDB service.
+- **Not verified live.** These were not available or not run:
+  - a full browser upload with a real Firebase ID token (only rejection of a forged token was checked);
+  - Cloudflare R2 itself. Content-Type and length enforcement was verified against local RustFS, an S3-compatible stand-in, not against R2.
 
-  `tests/live/r2.live.test.ts` performs the R2 check once approved credentials exist.
+  `tests/live/r2.live.test.ts` repeats the check against R2 once approved credentials exist.
 - **No content-safety guarantee.** HEAD metadata and magic bytes identify a format, not safe content. A presigned PUT stores whatever bytes match the signed headers, so direct uploads are not decoded or scanned. Avatar checks verify structure markers only, and JPEGs with trailing data after EOI are rejected.
 - **Per-process limit.** The avatar concurrency limit applies to a single process. Running several instances would need a shared limiter.
 - **Graceful shutdown.** The SIGINT/SIGTERM handler was not exercised on Windows, where the test harness terminates the process directly.

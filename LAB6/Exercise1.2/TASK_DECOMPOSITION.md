@@ -47,6 +47,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T06 | Multer Security and Avatar Validation | Done |
 | T07 | Integration and Security Testing | Done |
 | T08 | Final Verification and Documentation | Done |
+| T09 | Local S3-Compatible Development Storage | Done |
 
 ---
 
@@ -631,6 +632,53 @@ Complete the final technical review, confirm compliance with the lecture require
 ### Commit
 
 `docs(lab6-ex12): finalize verification and exercise documentation`
+
+---
+
+## T09 — Local S3-Compatible Development Storage
+
+**Status:** Done
+
+### Objective
+
+Let the Exercise 1.2 application run end to end without a Cloudflare account by porting the local RustFS storage setup that was added to Exercise 1.1 after T01.
+
+### Prerequisites
+
+- T08 completed.
+- Exercise 1.1 commit `8e0a44c` (local S3-compatible storage) as the source.
+
+### Affected Paths
+
+- `compose.yaml`, `dev/storage-cors.json`, `dev/storage-policy.json`
+- `server/src/config/env.ts`, `server/src/storage/r2.ts`, `server/src/index.ts`, `server/.env.example`
+- `server/tests/env.test.ts`, `server/tests/r2.test.ts`, `server/tests/live/r2.live.test.ts`
+- `client/src/schemas/media.ts`, `client/src/schemas/post.ts`, `client/src/services/mediaUpload.ts`, `client/tests/mediaUpload.test.ts`
+- `README.md`
+
+### Acceptance Criteria
+
+- `STORAGE_ENDPOINT` can replace `R2_ACCOUNT_ID`, and one of the two is required.
+- `UPLOAD_URL_TTL_SECONDS` and the 300-second cap from T04 are preserved.
+- The client accepts plain HTTP storage URLs only on loopback hosts.
+- The server starts against local MongoDB and RustFS.
+- The live storage suite passes against RustFS.
+
+### Verification
+
+- Server and client lint, typecheck, test, build; client E2E.
+- `$env:LIVE_R2='1'; npx vitest run tests/live` against the local RustFS service.
+
+### Actual Results
+
+- Server: lint, typecheck and build passed; 124 passed, 3 skipped. The live suite against local RustFS passed 3/3: a matching PUT was stored, and a changed Content-Type or body length was rejected with 403.
+- Client: lint, typecheck and build passed; 35 Vitest and 7 Playwright tests passed.
+- The built server started on a spare port against Docker MongoDB and RustFS. `/api/health` and `GET /api/v2/posts` returned 200, and the real Firebase Admin verifier rejected a forged token with 401.
+- Not verified: a browser upload with a real Firebase ID token, and Cloudflare R2 itself.
+
+### Commit
+
+`feat(lab6-ex12): add local S3-compatible storage for development`
 
 ---
 

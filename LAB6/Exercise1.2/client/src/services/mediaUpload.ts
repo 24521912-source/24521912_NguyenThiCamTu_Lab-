@@ -22,7 +22,9 @@ async function requestUploadUrl(file: File) {
     throw new UploadError(
       response.status === 401
         ? 'Your session has expired. Please sign in again.'
-        : `The server refused to authorize this upload (HTTP ${response.status}).`,
+        : response.status >= 500
+          ? `The upload service is unavailable (HTTP ${response.status}). Please try again later.`
+          : `The server refused to authorize this upload (HTTP ${response.status}).`,
     );
   }
 
