@@ -107,7 +107,7 @@
 
 ### T07 — Documentation and final review
 
-- Status: TODO
+- Status: DONE
 - Goal: README with setup, tool schemas, sample client calls, transport choice, safety
   boundaries, actual results and a Vietnamese defense summary; final full check.
 - Prerequisites: T05.
