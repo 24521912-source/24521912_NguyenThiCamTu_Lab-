@@ -61,3 +61,71 @@ Commit after every completed task, including its task-status update and relevant
 Document setup, gate commands, job names, local/remote result distinction, regression evidence and any remaining limitations. Prepare a brief Vietnamese defense on verification tax, instability tax, static typing versus runtime checks, unit versus E2E, npm ci, and why local checks do not prove remote CI success.
 
 Finish the applicable acceptance criteria and update the task statuses based on actual evidence. Record mocks, omitted requirements and unverified live checks clearly. Do not proceed to the next exercise unless I ask.
+
+## 12. Repository Engineering Rules (Exercise 3.1)
+
+These rules apply to every change inside `LAB6/Exercise3.1` and to its workflow `.github/workflows/lab6-ex31-ci.yml`.
+
+### 12.1 Scope inheritance
+
+1. The repository-level `AGENTS.md` sets general rules for all labs.
+2. This file is narrower and overrides the general rules for Exercise 3.1 when they conflict.
+3. A direct instruction from the repository owner for the current task overrides both, unless it would weaken a safety or verification rule.
+4. Rules never leak sideways: Exercise 3.1 rules do not apply to other exercises, and other exercises are never modified from here.
+
+Limitation: the lecture expects these rules in a standard, natively discovered rules file. This submission keeps them in `Project_rules.md` as requested, so tools that only read the standard filename will not discover them automatically.
+
+### 12.2 Setup
+
+- Node.js 24 and npm 11. Install with `npm ci` from `LAB6/Exercise3.1`; never `npm install` in CI.
+- `package-lock.json` is tracked and is the only source of resolved versions. Dependency changes update `package.json` and the lockfile in the same commit.
+- `rollup` is pinned to `4.70.2` through `overrides` because Windows Application Control blocked a newer native binary on the development machine.
+- Browser for E2E: `npx playwright install --with-deps chromium` in CI. Locally, if the bundled Chromium is blocked, run with `PLAYWRIGHT_CHANNEL=chrome` to use the installed Google Chrome.
+
+### 12.3 Verification gates
+
+| Gate | Command | Required |
+| --- | --- | --- |
+| Strict TypeScript | `npm run typecheck` (`tsc --noEmit` for `tsconfig.app.json` and `tsconfig.node.json`) | Yes |
+| ESLint | `npm run lint` | Yes |
+| Vitest | `npm run test` (`vitest run`, non-interactive) | Yes |
+| Playwright E2E | `npm run test:e2e` (headless Chromium, local Vite server on `127.0.0.1:4231`) | Yes |
+| Production build | `npm run build` | Additional |
+
+- A change is accepted only when all four required gates pass locally and in CI.
+- Forbidden: empty scripts, `--passWithNoTests`, `.only`, blanket `.skip`, `continue-on-error`, `|| true`, disabling strict compiler options, lowering lint rules to hide violations and editing assertions to match wrong behavior.
+
+### 12.4 Coding style
+
+- TypeScript strict mode with `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`. No `any`.
+- React 19 with `createRoot` from `react-dom/client`. No `ReactDOM.render`, class lifecycles or legacy context.
+- Pure domain logic lives in plain modules (`src/tasks.ts`) and is unit-tested separately from components.
+- Prefer native browser APIs and semantic HTML: real `<form>`, `<label>`, `<button>`, checkbox inputs, `role="alert"` and `role="status"` for live feedback.
+- Where Firebase is used in other labs, only the modular SDK is allowed. GridFS and obsolete endpoints are not allowed.
+- Code, identifiers, comments, UI text, tests, documentation and commit messages are in English.
+
+### 12.5 Tests and bug fixes
+
+- Every bug fix starts with a test that reproduces the bug and fails before the fix. The fix is accepted only when that test passes and no other gate regresses.
+- Unit tests cover normal cases, edge cases and invalid input. Component tests use accessible queries (`getByRole`, `getByLabelText`).
+- E2E tests drive the real UI through accessible controls and assert visible results.
+- Tests use synthetic data only and never call real Firebase, Pusher, cloud storage or provider accounts. Mocked tests do not prove live service behavior.
+
+### 12.6 Safe edit boundaries
+
+- Edit only `LAB6/Exercise3.1/**` and `.github/workflows/lab6-ex31-ci.yml`.
+- Do not modify other exercises, other workflows, branch protection or remote settings.
+- Do not commit `node_modules`, `dist`, `test-results`, `playwright-report`, coverage, `.env` files or private agent notes.
+- Stage explicit paths only. No history rewriting, force-push or hook bypass.
+
+### 12.7 Secrets
+
+- The app needs no credentials. CI uses no secrets and `permissions: contents: read`; checkout does not persist credentials.
+- If configuration is ever needed, commit only a placeholder `.env.example`. Real values stay local and are never printed in logs, tests or diffs.
+
+### 12.8 Review requirements
+
+- Changes reach `main` through a pull request when working with others. The PR description lists the gates that were run and their results.
+- Required status checks (once enabled by the owner): `Strict TypeScript`, `ESLint`, `Vitest`, `Playwright E2E`. `Production build` is recommended as an additional check.
+- A reviewer checks the diff for scope, tests that reproduce fixed bugs, weakened checks and leaked secrets. AI-assisted changes get the same review as any other change.
+- A local pass is not a remote CI pass. Remote status is reported only from an actual workflow run.

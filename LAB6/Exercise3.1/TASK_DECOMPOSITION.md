@@ -44,7 +44,7 @@ The application must work without external service credentials.
 | T05 | Implement Playwright E2E tests | Completed |
 | T06 | Configure GitHub Actions CI gates | Completed |
 | T07 | Demonstrate regression failure and recovery | Completed |
-| T08 | Final verification and documentation | Pending |
+| T08 | Final verification and documentation | Completed |
 
 ## T01 — Initialize Project Documentation
 
@@ -387,20 +387,20 @@ docs(lab6-ex31): finalize verification and documentation
 
 ## Definition of Done
 
-- [ ] Strict TypeScript gate passes.
-- [ ] ESLint gate passes.
-- [ ] Vitest gate passes.
-- [ ] Playwright headless E2E gate passes.
-- [ ] Production build succeeds.
-- [ ] GitHub Actions workflow is configured and validated.
-- [ ] Regression failure and recovery are verified.
-- [ ] Project documentation is complete.
-- [ ] Every completed task has a separate commit.
-- [ ] Existing exercises remain unchanged.
+- [x] Strict TypeScript gate passes.
+- [x] ESLint gate passes.
+- [x] Vitest gate passes.
+- [x] Playwright headless E2E gate passes.
+- [x] Production build succeeds.
+- [x] GitHub Actions workflow is configured and validated.
+- [x] Regression failure and recovery are verified.
+- [x] Project documentation is complete.
+- [x] Every completed task has a separate commit.
+- [x] Existing exercises remain unchanged.
 
 ## Remote CI Status
 
-Not run.
+Not run. Nothing was pushed as part of this exercise.
 
 Local verification does not establish remote CI success.
 Remote results must be recorded only after an actual workflow run.
