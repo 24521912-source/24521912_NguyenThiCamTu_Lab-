@@ -1,0 +1,108 @@
+name: Lab 6 Exercise 3.1 CI
+
+on:
+  push:
+    paths:
+      - 'LAB6/Exercise3.1/**'
+      - '.github/workflows/lab6-ex31-ci.yml'
+  pull_request:
+    paths:
+      - 'LAB6/Exercise3.1/**'
+      - '.github/workflows/lab6-ex31-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-ex31-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/Exercise3.1
+
+env:
+  NODE_VERSION: '24'
+  LOCKFILE: LAB6/Exercise3.1/package-lock.json
+
+jobs:
+  typecheck:
+    name: Strict TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.LOCKFILE }}
+      - run: npm ci
+      - run: npm run typecheck
+
+  lint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.LOCKFILE }}
+      - run: npm ci
+      - run: npm run lint
+
+  unit:
+    name: Vitest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.LOCKFILE }}
+      - run: npm ci
+      - run: npm run test
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.LOCKFILE }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.LOCKFILE }}
+      - run: npm ci
+      - run: npm run build
