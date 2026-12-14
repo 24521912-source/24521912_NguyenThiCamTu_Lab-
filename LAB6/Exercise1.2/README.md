@@ -90,6 +90,8 @@ CDN_BASE_URL=http://127.0.0.1:9000/lab6-media
 
 The client accepts plain `http` storage URLs only on loopback hosts (`localhost`, `127.0.0.1`, `[::1]`). Every other host must use HTTPS.
 
+`dev/storage-cors.json` allows the Vite origins on ports 5173 and 5174, because Vite moves to 5174 when the Exercise 1.1 client already uses 5173. The rule is applied by `storage-init`. When RustFS is already running from the Exercise 1.1 stack, apply it to the shared `lab6-media` bucket with `PutBucketCors`. Otherwise the browser PUT fails its CORS preflight with 403 and the UI shows "Network error while uploading to storage."
+
 ### Commands
 
 | Directory | Command | Purpose |
