@@ -5,12 +5,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { createFirebaseTokenVerifier } from '../src/config/firebase.js';
 import { getAuthenticatedUser, requireAuth } from '../src/middleware/auth.js';
 import type { TokenVerifier } from '../src/middleware/auth.js';
+import { errorHandler } from '../src/middleware/errors.js';
 
 function appWith(verifier: TokenVerifier) {
   const app = express();
   app.get('/protected', requireAuth(verifier), (req, res) => {
     res.json(getAuthenticatedUser(req));
   });
+  app.use(errorHandler);
   return app;
 }
 

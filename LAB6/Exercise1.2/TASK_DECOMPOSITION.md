@@ -40,7 +40,7 @@ The affected paths below describe the expected project structure. They may be ad
 | ID | Task | Status |
 |---|---|---|
 | T01 | Project Inheritance and Setup | Done |
-| T02 | Express 5 and Authentication Hardening | Pending |
+| T02 | Express 5 and Authentication Hardening | Done |
 | T03 | Mongoose 8 and Post Schema | Pending |
 | T04 | Secure Presigned Upload API | Pending |
 | T05 | Secure Post Metadata Persistence | Pending |
@@ -123,7 +123,7 @@ Prepare Exercise 1.2 by reusing the completed Exercise 1.1 implementation and es
 
 ## T02 — Express 5 and Authentication Hardening
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -173,6 +173,13 @@ From the server directory:
 - `npm run typecheck`
 - `npm test`
 - `npm run build`
+
+### Actual Results
+
+- Express 5.3.0 confirmed with `npm ls express`; JSON body limit stays at 16 KB.
+- Added `server/src/middleware/errors.ts`: `HttpError`, Zod `parseBody` helper and the four-argument `errorHandler` (HttpError, 400 malformed JSON, 413 oversized body, `headersSent` delegation, generic 500 without details).
+- `requireAuth` and the media/posts routes now throw; the repeated inline error responses and the try/catch around `Post.create` were removed.
+- Typecheck, lint and build passed; 55/55 server tests passed (mocked Firebase verifier and storage, real in-memory `mongod`).
 
 ### Commit
 

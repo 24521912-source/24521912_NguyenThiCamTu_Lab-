@@ -1,6 +1,6 @@
 import express from 'express';
-import type { ErrorRequestHandler } from 'express';
 
+import { errorHandler, HttpError } from './middleware/errors.js';
 import { createMediaRouter } from './routes/media.js';
 import { createPostsRouter } from './routes/posts.js';
 import type { MediaRouterDeps } from './routes/media.js';
@@ -21,23 +21,11 @@ export function createApp(deps: AppDeps) {
   app.use('/api/v2/media', createMediaRouter(deps));
   app.use('/api/v2/posts', createPostsRouter(deps));
 
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'Not found' });
+  app.use('/api', () => {
+    throw new HttpError(404, 'Not found');
   });
 
-  const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next) => {
-    void next;
-    const status = (err as { status?: unknown } | null)?.status;
-
-    // body-parser errors (malformed JSON, oversized body) carry a 4xx status.
-    if (typeof status === 'number' && status >= 400 && status < 500) {
-      res.status(status).json({ error: 'Invalid request body' });
-      return;
-    }
-
-    console.error(err);
-    res.status(500).json({ error: 'Internal server error' });
-  };
+  // Four-argument error middleware must be registered after every route.
   app.use(errorHandler);
 
   return app;

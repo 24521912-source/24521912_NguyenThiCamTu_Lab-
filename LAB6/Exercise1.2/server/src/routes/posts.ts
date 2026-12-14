@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { getAuthenticatedUser, requireAuth } from '../middleware/auth.js';
+import { HttpError, parseBody } from '../middleware/errors.js';
 import { MAX_CAPTION_LENGTH, Post } from '../models/Post.js';
 import type { PostRecord } from '../models/Post.js';
 import { ALLOWED_MIME_TYPES, MAX_UPLOAD_BYTES } from '../schemas/media.js';
@@ -39,20 +40,14 @@ export function createPostsRouter({ verifyToken, storage, cdnBaseUrl }: MediaRou
   });
 
   router.post('/', requireAuth(verifyToken), async (req, res) => {
-    const parsed = CreatePostSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid post', issues: z.flattenError(parsed.error).fieldErrors });
-      return;
-    }
+    const { caption, mediaUrl } = parseBody(CreatePostSchema, req.body, 'Invalid post');
 
     // Ownership comes from the verified token; the body never names an author.
     const user = getAuthenticatedUser(req);
-    const { caption, mediaUrl } = parsed.data;
 
     const key = ownedKeyFromPublicUrl(mediaUrl, user.uid, cdnBaseUrl);
     if (!key) {
-      res.status(400).json({ error: 'mediaUrl must reference an upload authorized for this user' });
-      return;
+      throw new HttpError(400, 'mediaUrl must reference an upload authorized for this user');
     }
 
     // Confirms the presigned PUT actually completed with an allowed image before persisting.
@@ -63,20 +58,15 @@ export function createPostsRouter({ verifyToken, storage, cdnBaseUrl }: MediaRou
       stored.size === undefined ||
       stored.size > MAX_UPLOAD_BYTES
     ) {
-      res.status(400).json({ error: 'The uploaded media was not found in storage' });
-      return;
+      throw new HttpError(400, 'The uploaded media was not found in storage');
     }
 
-    try {
-      const post = await Post.create({ authorUid: user.uid, username: user.username, caption, mediaUrl });
-      res.status(201).json(toPostDto(post.toObject()));
-    } catch (error: unknown) {
-      if (isDuplicateKeyError(error)) {
-        res.status(409).json({ error: 'This media has already been posted' });
-        return;
-      }
-      throw error;
-    }
+    const post = await Post.create({ authorUid: user.uid, username: user.username, caption, mediaUrl }).catch(
+      (error: unknown) => {
+        throw isDuplicateKeyError(error) ? new HttpError(409, 'This media has already been posted') : error;
+      },
+    );
+    res.status(201).json(toPostDto(post.toObject()));
   });
 
   return router;

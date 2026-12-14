@@ -1,5 +1,7 @@
 import type { Request, RequestHandler } from 'express';
 
+import { HttpError } from './errors.js';
+
 export interface AuthenticatedUser {
   uid: string;
   username: string;
@@ -11,20 +13,17 @@ export type TokenVerifier = (idToken: string) => Promise<AuthenticatedUser>;
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
 
 export function requireAuth(verifyToken: TokenVerifier): RequestHandler {
-  return async (req, res, next) => {
+  return async (req, _res, next) => {
     const token = BEARER_PATTERN.exec(req.get('authorization') ?? '')?.[1];
 
     if (!token) {
-      res.status(401).json({ error: 'Missing bearer token' });
-      return;
+      throw new HttpError(401, 'Missing bearer token');
     }
 
-    try {
-      req.user = await verifyToken(token);
-    } catch {
-      res.status(401).json({ error: 'Invalid or expired token' });
-      return;
-    }
+    // Verifier failures (expired, forged, wrong project) are all reported as one 401.
+    req.user = await verifyToken(token).catch(() => {
+      throw new HttpError(401, 'Invalid or expired token');
+    });
 
     next();
   };
