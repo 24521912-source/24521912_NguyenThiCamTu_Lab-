@@ -43,7 +43,7 @@ Dependency versions will be verified before installation.
 
 ## T01 — Project Governance and Task Planning
 
-Status: In Progress
+Status: Completed
 
 ### Objective
 
@@ -60,14 +60,12 @@ structure before implementing application features.
 
 - Project_rules.md
 - TASK_DECOMPOSITION.md
-- AGENTS.md
 - AI_FAILURE_AUDIT.md
 
 ### Acceptance Criteria
 
 - Existing project rules are preserved.
 - The task plan covers all exercise requirements.
-- Exercise-specific agent instructions are available.
 - The AI failure audit is initialized without fabricated entries.
 - Other exercises and existing Git history remain unchanged.
 
@@ -76,7 +74,7 @@ structure before implementing application features.
 - Get-ChildItem -Name
 - git status --short -- .
 - git diff --check -- .
-- Review the four documentation files.
+- Review the three documentation files.
 
 ### Commit
 
@@ -86,7 +84,7 @@ docs(lab6-ex01): establish project governance and task plan
 
 ## T02 — React 19 and TypeScript Foundation
 
-Status: DONE
+Status: Completed
 
 ### Objective
 
@@ -302,7 +300,7 @@ feat(lab6-ex01): build accessible authentication dialogs
 
 ## T06 — Integration and Playwright Verification
 
-Status: Pending
+Status: Completed
 
 ### Objective
 
@@ -321,6 +319,7 @@ deterministic integration and browser tests.
 - .gitignore
 - playwright.config.ts
 - vite.config.ts
+- tsconfig.node.json
 - tests/auth.integration.test.tsx
 - tests/e2e/auth.spec.ts
 - tests/e2e/support/auth.mock.ts
