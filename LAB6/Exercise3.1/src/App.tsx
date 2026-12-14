@@ -11,17 +11,16 @@ import {
 
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const title = String(new FormData(form).get('title') ?? '');
     const message = validateTitle(title, tasks);
     setError(message);
     if (message) return;
     setTasks((current) => addTask(current, title, crypto.randomUUID()));
-    form.reset();
+    setTitle('');
   }
 
   const remaining = countRemaining(tasks);
@@ -37,6 +36,8 @@ export default function App() {
             id="task-title"
             name="title"
             autoComplete="off"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'task-error' : undefined}
           />
