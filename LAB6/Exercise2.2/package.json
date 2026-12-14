@@ -15,7 +15,9 @@
     "smoke:playwright": "node src/mcp/playwright/smoke.ts",
     "smoke:devtools": "node src/mcp/devtools/smoke.ts",
     "smoke:mcp-http": "node src/mcp/http/smoke.ts",
-    "smoke:gemini": "node --env-file-if-exists=.env src/providers/smoke.ts"
+    "smoke:gemini": "node --env-file-if-exists=.env src/providers/smoke.ts",
+    "qa": "node --env-file-if-exists=.env src/index.ts",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@ai-sdk/provider": "^4.0.40",

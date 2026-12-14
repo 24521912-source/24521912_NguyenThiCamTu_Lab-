@@ -27,7 +27,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T06 | Secure patch and human approval | Done |
 | T07 | Bounded ToolLoopAgent | Done |
 | T08 | Gemini and Streamable HTTP integration | Done (live Gemini unverified) |
-| T09 | End-to-end QA workflow and testing | Pending |
+| T09 | End-to-end QA workflow and testing | Done |
 | T10 | Final verification and documentation | Pending |
 
 ## T01 — Project Initialization and Documentation
@@ -352,7 +352,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm run typecheck`
 - `npm run lint`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): complete end-to-end QA workflow`
 

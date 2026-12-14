@@ -67,6 +67,17 @@ describe('runQaAgent with a deterministic scripted model', () => {
     expect(fake.calls).toEqual([]);
   });
 
+  it('readFixtureFile serves allowed files only', async () => {
+    const model = scriptedModel([turn([call('readFixtureFile', { path: 'index.html' })]), turn([call('readFixtureFile', { path: '../package.json' })]), text('done')]);
+    const result = await run(model);
+    const toolMessages = model.doGenerateCalls[2]?.prompt.filter((m) => m.role === 'tool') ?? [];
+    const outputs = toolMessages.flatMap((m) => m.content).map((p) => ('output' in p ? p.output : undefined));
+    expect(outputs[0]).toEqual({ type: 'text', value: HTML });
+    expect(outputs[1]).toMatchObject({ type: 'error-text' });
+    expect(JSON.stringify(outputs[1])).toMatch(/not an allowed fixture file/);
+    expect(result.stopReason).toBe('completed');
+  });
+
   it('stops on a provider refusal', async () => {
     expect((await run(scriptedModel([text('', 'content-filter')]))).stopReason).toBe('refused');
   });

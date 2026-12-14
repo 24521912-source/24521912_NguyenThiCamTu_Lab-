@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
+import { LIMITS } from '../config/limits.ts';
 import { DEVTOOLS_ALLOWLIST, PLAYWRIGHT_ALLOWLIST } from '../config/policy.ts';
+import { truncate } from '../security/policy.ts';
 import type { GuardedMcpClient } from '../mcp/client.ts';
 import { patchEditSchema, type PatchProposal, type PatchService } from '../patch/patch.ts';
 
@@ -27,6 +30,11 @@ export function createQaTools(clients: readonly GuardedMcpClient[], patches: Pat
       });
     }
   }
+  tools.readFixtureFile = tool({
+    description: 'Read an allowed fixture source file (read-only, size-limited).',
+    inputSchema: z.strictObject({ path: z.string().min(1).max(200) }),
+    execute: async ({ path }) => truncate(await readFile(await patches.resolveSafe(path), 'utf8'), LIMITS.maxToolOutputChars),
+  });
   tools.proposePatch = tool({
     description:
       'Propose one exact text replacement in an allowed fixture file. Read-only: it only returns a diff and a proposalId.',
