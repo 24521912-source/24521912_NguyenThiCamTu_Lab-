@@ -28,7 +28,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T07 | Bounded ToolLoopAgent | Done |
 | T08 | Gemini and Streamable HTTP integration | Done (live Gemini unverified) |
 | T09 | End-to-end QA workflow and testing | Done |
-| T10 | Final verification and documentation | Pending |
+| T10 | Final verification and documentation | Done |
 
 ## T01 — Project Initialization and Documentation
 
@@ -391,7 +391,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `git status -sb`
 - `git log -10 --oneline`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `docs(lab6-ex22): finalize QA agent documentation`
 
