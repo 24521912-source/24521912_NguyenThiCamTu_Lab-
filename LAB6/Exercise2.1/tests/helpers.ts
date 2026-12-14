@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -33,4 +33,26 @@ export async function treeHash(dir: string): Promise<string> {
     if (entry.isFile()) hash.update(await readFile(full));
   }
   return hash.digest('hex');
+}
+
+export const FIXTURE_DIR = path.resolve(import.meta.dirname, '../fixtures/sample-app');
+
+/** Canary written into runtime-only env files; it must never appear in any output. */
+export const ENV_CANARY = 'CANARY_VALUE_MUST_NOT_LEAK_7f3a';
+
+/**
+ * Copies the committed fixture into `base/app` and adds runtime-only env files plus an
+ * outside directory linked into the app, so the committed fixture is never touched.
+ */
+export async function prepareFixtureCopy(base: string): Promise<string> {
+  const app = path.join(base, 'app');
+  await cp(FIXTURE_DIR, app, { recursive: true });
+  await writeFiles(base, {
+    'app/.env': `VITE_FEED_API_KEY=${ENV_CANARY}\n`,
+    'app/.env.local': `VITE_FEED_API_KEY=${ENV_CANARY}\n`,
+    'app/node_modules/pkg/leak.js': "const k = 'AKIAIOSFODNN7EXAMPLE';\n",
+    'outside/leak.ts': "export const token = 'sk_test_FAKEFAKEFAKEFAKE00000000';\n",
+  });
+  await linkDir(path.join(base, 'outside'), path.join(app, 'linked-outside'));
+  return app;
 }

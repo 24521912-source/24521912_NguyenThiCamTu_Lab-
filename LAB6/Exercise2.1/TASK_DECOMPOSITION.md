@@ -52,7 +52,7 @@
 
 ### T03 — `check_env_leaks` scanner
 
-- Status: TODO
+- Status: DONE
 - Goal: Detect synthetic hardcoded secrets, obsolete Heroku URLs and un-ignored `.env` files.
 - Prerequisites: T02.
 - Affected paths: `src/envLeaks.ts`, `tests/envLeaks.test.ts`, `fixtures/sample-app/**`.
