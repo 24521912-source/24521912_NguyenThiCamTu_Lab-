@@ -18,7 +18,7 @@ object storage without passing through the application server.
 | T02 | Client and server initialization | Completed |
 | T03 | Environment configuration and validation | Completed |
 | T04 | Firebase authentication and authorization | Completed |
-| T05 | Cloudflare R2 presigned upload endpoint | Pending |
+| T05 | Cloudflare R2 presigned upload endpoint | Completed |
 | T06 | Direct browser upload service | Pending |
 | T07 | Accessible media upload interface | Pending |
 | T08 | MongoDB post metadata persistence | Pending |

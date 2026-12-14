@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 
 import { createApp } from './app.js';
 import { loadServerConfig } from './config/env.js';
+import { createFirebaseTokenVerifier } from './config/firebase.js';
+import { createR2Storage } from './storage/r2.js';
 
 if (existsSync('.env')) {
   process.loadEnvFile('.env');
@@ -9,6 +11,17 @@ if (existsSync('.env')) {
 
 const config = loadServerConfig();
 
-createApp().listen(config.PORT, '127.0.0.1', () => {
+const app = createApp({
+  verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
+  storage: createR2Storage({
+    accountId: config.R2_ACCOUNT_ID,
+    accessKeyId: config.R2_ACCESS_KEY_ID,
+    secretAccessKey: config.R2_SECRET_ACCESS_KEY,
+    bucket: config.R2_BUCKET,
+  }),
+  cdnBaseUrl: config.CDN_BASE_URL,
+});
+
+app.listen(config.PORT, '127.0.0.1', () => {
   console.log(`API listening on http://127.0.0.1:${config.PORT}`);
 });

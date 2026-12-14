@@ -1,7 +1,12 @@
 import express from 'express';
 import type { ErrorRequestHandler } from 'express';
 
-export function createApp() {
+import { createMediaRouter } from './routes/media.js';
+import type { MediaRouterDeps } from './routes/media.js';
+
+export type AppDeps = MediaRouterDeps;
+
+export function createApp(deps: AppDeps) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -12,12 +17,22 @@ export function createApp() {
     res.json({ status: 'ok' });
   });
 
+  app.use('/api/v2/media', createMediaRouter(deps));
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
 
-  const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next) => {
     void next;
+    const status = (err as { status?: unknown } | null)?.status;
+
+    // body-parser errors (malformed JSON, oversized body) carry a 4xx status.
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      res.status(status).json({ error: 'Invalid request body' });
+      return;
+    }
+
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });
   };

@@ -1,0 +1,55 @@
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+
+import type { AllowedMimeType } from '../schemas/media.js';
+
+export const UPLOAD_URL_TTL_SECONDS = 120;
+
+export interface UploadTarget {
+  key: string;
+  mimeType: AllowedMimeType;
+  size: number;
+}
+
+export interface MediaStorage {
+  createUploadUrl(target: UploadTarget): Promise<string>;
+}
+
+export interface R2Settings {
+  accountId: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucket: string;
+}
+
+export function createR2Storage(settings: R2Settings): MediaStorage {
+  const client = new S3Client({
+    region: 'auto',
+    endpoint: `https://${settings.accountId}.r2.cloudflarestorage.com`,
+    // Path-style URLs stay valid for bucket names containing dots (wildcard TLS certificates).
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: settings.accessKeyId,
+      secretAccessKey: settings.secretAccessKey,
+    },
+    // Without this the SDK presigns a CRC32 of the empty body, which the real PUT cannot match.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+  });
+
+  return {
+    createUploadUrl({ key, mimeType, size }) {
+      const command = new PutObjectCommand({
+        Bucket: settings.bucket,
+        Key: key,
+        ContentType: mimeType,
+        ContentLength: size,
+      });
+
+      // content-type is not signed by default; signing it binds the upload to the validated MIME type.
+      return getSignedUrl(client, command, {
+        expiresIn: UPLOAD_URL_TTL_SECONDS,
+        signableHeaders: new Set(['content-type', 'content-length']),
+      });
+    },
+  };
+}
