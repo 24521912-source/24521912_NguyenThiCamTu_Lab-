@@ -18,9 +18,18 @@ export function validateMediaFile(file: File): string | null {
   return result.success ? null : (result.error.issues[0]?.message ?? 'Invalid file.');
 }
 
-const httpsUrl = z.url({ protocol: /^https$/ });
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** HTTPS everywhere; plain HTTP only for a loopback development storage server. */
+export const secureUrl = z.url({ protocol: /^https?$/ }).refine(
+  (value) => {
+    const url = new URL(value);
+    return url.protocol === 'https:' || LOOPBACK_HOSTS.has(url.hostname);
+  },
+  { error: 'URL must use HTTPS' },
+);
 
 export const SignResponseSchema = z.object({
-  uploadUrl: httpsUrl,
-  publicUrl: httpsUrl,
+  uploadUrl: secureUrl,
+  publicUrl: secureUrl,
 });

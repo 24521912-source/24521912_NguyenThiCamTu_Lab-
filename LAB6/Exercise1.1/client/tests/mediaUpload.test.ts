@@ -131,6 +131,23 @@ describe('uploadMedia', () => {
     expect(FakeXhr.instances).toHaveLength(0);
   });
 
+  it('accepts plain HTTP only for a loopback development storage server', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({
+        uploadUrl: 'http://127.0.0.1:9000/lab6-media/media/u/1.png?X-Amz-Signature=abc',
+        publicUrl: 'http://127.0.0.1:9000/lab6-media/media/u/1.png',
+      }),
+    );
+
+    await expect(uploadMedia(imageFile())).resolves.toBe('http://127.0.0.1:9000/lab6-media/media/u/1.png');
+  });
+
+  it('explains that the service is unavailable on a 5xx signing response', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 500 }));
+
+    await expect(uploadMedia(imageFile())).rejects.toThrow('The upload service is unavailable (HTTP 500)');
+  });
+
   it('rejects when storage refuses the PUT', async () => {
     FakeXhr.respondWith = 403;
 

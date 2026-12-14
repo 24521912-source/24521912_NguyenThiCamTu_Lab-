@@ -4,7 +4,7 @@ import { createR2Storage, UPLOAD_URL_TTL_SECONDS } from '../src/storage/r2.js';
 
 // Presigning is a local HMAC computation; no request is sent to Cloudflare here.
 const storage = createR2Storage({
-  accountId: 'account123',
+  endpoint: 'https://account123.r2.cloudflarestorage.com',
   accessKeyId: 'test-access-key',
   secretAccessKey: 'test-secret-key',
   bucket: 'media-bucket',

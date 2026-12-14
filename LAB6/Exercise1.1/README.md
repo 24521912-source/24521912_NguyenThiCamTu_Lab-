@@ -71,7 +71,8 @@ names that contain dots.
 
 ```
 Exercise1.1/
-├── compose.yaml                 # local MongoDB 8 (optional)
+├── compose.yaml                 # local MongoDB 8 + RustFS (S3-compatible R2 stand-in)
+├── dev/                         # bucket policy and CORS applied to the local storage
 ├── client/
 │   ├── src/
 │   │   ├── auth/                # Firebase init, signIn/signOut/getIdToken, useAuthUser
@@ -124,13 +125,34 @@ Copy each `.env.example` to `.env` in the same folder. The `.env` files are git-
 | `PORT` | API port (default `4000`; the Vite dev proxy targets `127.0.0.1:4000`) |
 | `MONGODB_URI` | e.g. `mongodb://127.0.0.1:27017/lab6_ex11` |
 | `FIREBASE_PROJECT_ID` | Same project as the client. ID-token verification needs no service-account key |
-| `R2_ACCOUNT_ID` | Cloudflare account ID |
+| `R2_ACCOUNT_ID` | Cloudflare account ID (builds `https://<id>.r2.cloudflarestorage.com`) |
+| `STORAGE_ENDPOINT` | Optional S3 endpoint override. If set, `R2_ACCOUNT_ID` may stay empty |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 API token with Object Read & Write on the bucket |
 | `R2_BUCKET` | Bucket name |
 | `CDN_BASE_URL` | Public base URL of the bucket (r2.dev subdomain or custom domain), no trailing slash |
 
 The server refuses to start while any variable is missing or invalid. The error lists the
 variable **names** only and never their values.
+
+**Local storage without a Cloudflare account.** `compose.yaml` runs
+[RustFS](https://github.com/rustfs/rustfs), an S3-compatible server. A one-shot `storage-init`
+job uses the AWS CLI to create the bucket `lab6-media`, allow anonymous reads (like a public R2
+bucket) and apply the CORS rule from `dev/storage-cors.json`. The upload code is unchanged: the
+server still presigns PUT URLs and checks objects with `HEAD`. Only the endpoint differs.
+Use these values in `server/.env` (local development credentials from `compose.yaml`, not secrets):
+
+```dotenv
+R2_ACCOUNT_ID=
+STORAGE_ENDPOINT=http://127.0.0.1:9000
+R2_ACCESS_KEY_ID=lab6-dev-access
+R2_SECRET_ACCESS_KEY=lab6-dev-secret-change-me
+R2_BUCKET=lab6-media
+CDN_BASE_URL=http://127.0.0.1:9000/lab6-media
+```
+
+The client accepts plain `http` storage URLs only on loopback hosts (`localhost`, `127.0.0.1`,
+`[::1]`). Every other host must use HTTPS. The MinIO images were not used because they are
+no longer published on Docker Hub.
 
 ### Cloudflare R2 bucket CORS
 
@@ -150,7 +172,7 @@ The browser PUTs directly to R2, so the bucket needs a CORS rule for the client 
 ## Running
 
 ```powershell
-docker compose up -d                 # MongoDB on 127.0.0.1:27017 (or use your own MONGODB_URI)
+docker compose up -d                 # MongoDB :27017, RustFS S3 API :9000, console :9001
 cd server; npm run dev               # http://127.0.0.1:4000  (GET /api/health)
 cd client; npm run dev               # http://localhost:5173, proxies /api to the server
 ```
@@ -208,10 +230,10 @@ Request body, as a strict object: `{ "caption": string (1–500 after trimming),
 | Check | Result |
 |---|---|
 | Client typecheck, lint, build | pass |
-| Client Vitest | 6 files, 33 tests passed |
+| Client Vitest | 6 files, 35 tests passed |
 | Client Playwright | 7 tests passed |
 | Server typecheck, lint, build | pass |
-| Server Vitest | 6 files, 50 tests passed |
+| Server Vitest | 6 files, 52 tests passed |
 | `npm audit` (client, server) | 0 vulnerabilities |
 | Built client bundle scanned for `R2_`, `SECRET`, `r2.cloudflarestorage`, `MONGODB` | no matches |
 
@@ -228,15 +250,24 @@ Request body, as a strict object: `{ "caption": string (1–500 after trimming),
 
 ### Live integration status
 
-The following live checks were **not** performed:
+Verified against the local Docker services:
 
-- **R2 upload end to end.** No R2 credentials exist in this environment, so `server/.env` has
-  empty R2 values and the API refuses to start. A real R2 upload has not been verified.
-- **Live MongoDB through `docker compose`.** The Docker daemon was not running. MongoDB
-  behavior is verified with mongodb-memory-server instead.
+- **Storage.** A URL presigned by the AWS SDK (region `auto`, path style) was accepted by
+  RustFS: the CORS preflight returned 200, the PUT with the signed `Content-Type` returned 200,
+  and the uploaded object was publicly readable. A PUT with a different `Content-Type` returned
+  **403**, which shows that the signature binds the content type.
+- **API.** The API started against MongoDB and RustFS. `/api/health` returned 200 and
+  `GET /api/v2/posts` returned `[]`. Both protected routes returned 401 for a missing and for a
+  forged token.
 
-The Firebase web configuration for local runs was reused from Exercise 0.1. A live sign-in plus
-signing request against real Firebase was not run, because the API cannot start without R2.
+Still not verified:
+
+- **Cloudflare R2.** No R2 account or credentials exist in this environment. Switching to R2
+  only needs the R2 values in `server/.env` (no `STORAGE_ENDPOINT`) and the bucket CORS rule.
+
+The Firebase web configuration was reused from Exercise 0.1. The full browser flow (real
+Firebase sign-in → sign → PUT → post) is done manually with a real account and is not part of
+the automated suites.
 
 **Live smoke test** (when credentials are available):
 

@@ -1,4 +1,6 @@
-# Local MongoDB for development: `docker compose up -d` from this folder.
+# Local development services: `docker compose up -d` from this folder.
+# RustFS is an S3-compatible stand-in for Cloudflare R2 so the presigned flow runs
+# without a cloud account. Its credentials below are local-only development values.
 services:
   mongo:
     image: mongo:8
@@ -7,5 +9,40 @@ services:
     volumes:
       - mongo-data:/data/db
 
+  storage:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: lab6-dev-access
+      RUSTFS_SECRET_KEY: lab6-dev-secret-change-me
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - storage-data:/data
+
+  # One-shot job: create the bucket, allow anonymous reads (like a public R2 bucket)
+  # and apply the same CORS rule the README documents for R2.
+  storage-init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      - storage
+    restart: 'no'
+    environment:
+      AWS_ACCESS_KEY_ID: lab6-dev-access
+      AWS_SECRET_ACCESS_KEY: lab6-dev-secret-change-me
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ./dev:/dev-config:ro
+    entrypoint: >
+      /bin/sh -c "
+      S3='aws --endpoint-url http://storage:9000 s3api';
+      until $$S3 list-buckets > /dev/null 2>&1; do sleep 1; done;
+      $$S3 head-bucket --bucket lab6-media 2>/dev/null || $$S3 create-bucket --bucket lab6-media;
+      $$S3 put-bucket-policy --bucket lab6-media --policy file:///dev-config/storage-policy.json;
+      $$S3 put-bucket-cors --bucket lab6-media --cors-configuration file:///dev-config/storage-cors.json;
+      echo storage ready
+      "
+
 volumes:
   mongo-data:
+  storage-data:
