@@ -1,0 +1,3 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; }
+.icon-button { border: 1px solid #555; background: #fff; padding: 0.4rem; cursor: pointer; }
+.icon-button.liked { background: #fdd; }

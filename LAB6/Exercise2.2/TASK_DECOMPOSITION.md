@@ -20,7 +20,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | ID | Task | Status |
 |---|---|---|
 | T01 | Project initialization and documentation | Done |
-| T02 | Local QA fixture | Pending |
+| T02 | Local QA fixture | Done |
 | T03 | MCP client and security guard | Pending |
 | T04 | Playwright MCP integration | Pending |
 | T05 | Chrome DevTools MCP integration | Pending |
@@ -98,7 +98,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm test`
 - `npm run typecheck`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): create controlled QA fixture`
 

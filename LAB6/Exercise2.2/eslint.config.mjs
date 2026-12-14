@@ -10,4 +10,8 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    files: ['fixtures/app/**/*.js'],
+    languageOptions: { globals: { console: 'readonly', fetch: 'readonly', document: 'readonly' } },
+  },
 );
