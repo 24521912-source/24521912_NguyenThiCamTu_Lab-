@@ -41,7 +41,7 @@ The application must work without external service credentials.
 | T02 | Initialize React and strict TypeScript | Completed |
 | T03 | Configure ESLint verification gate | Completed |
 | T04 | Implement Vitest unit and regression tests | Completed |
-| T05 | Implement Playwright E2E tests | Pending |
+| T05 | Implement Playwright E2E tests | Completed |
 | T06 | Configure GitHub Actions CI gates | Pending |
 | T07 | Demonstrate regression failure and recovery | Pending |
 | T08 | Final verification and documentation | Pending |
