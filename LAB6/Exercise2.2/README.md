@@ -107,13 +107,14 @@ A host-side `prepareStep` guard throws if a step beyond the budget would start, 
 | `npm run smoke:mcp-http` | PASSED: Streamable HTTP endpoint on loopback; non-HTTPS, credential-bearing and unlisted endpoints rejected; the same finding detected over HTTP |
 | `npm run smoke:gemini` | SKIPPED: no `GEMINI_API_KEY` configured, so the live Gemini integration is unverified |
 | `npm run qa` (non-interactive) | Before: 1 finding. Agent stopped `approval-required` after 5 steps. Approval was `cancelled` (stdin not a TTY), so no write happened. After: 1 finding |
+| `npm run qa` (interactive) | The owner typed `approve 3c20abfd` in a real terminal: decision `approved`, patch applied; before 1 finding, after 0 findings; LCP 57 ms, CLS 0, INP unavailable |
 | e2e approve path | After approval the re-run snapshot shows `button "Like"` and 0 findings; the tracked `fixtures/app/index.html` is unchanged |
 | Cleanup | e2e checks that both MCP subprocess PIDs have exited and the fixture port is closed, also after a provider error. No leftover headless Chrome processes were found after the smoke runs |
 
 ## Limitations and unverified items
 
 - **Live Gemini is unverified.** No API key was configured. The adapter and the agent loop are tested with a fake `@google/genai` client and a deterministic scripted model, and these are not presented as live Gemini runs. The default model id comes from the SDK README and still needs `models.get` with a real key.
-- **Interactive approval:** the terminal prompt was exercised in its non-interactive path (cancelled). The approve and deny paths are tested with a simulated human function in the e2e tests. Typing `approve <code>` in a real terminal was not recorded here.
+- **Interactive approval:** verified once by hand (approve path). The deny path in a real terminal was not recorded; it is covered by the e2e tests with a simulated human decision.
 - **INP is unavailable:** the short local trace has no user interaction, so INP is reported as unavailable rather than estimated.
 - **Not a WCAG audit:** the snapshot check is a focused heuristic for accessible names, roles and clickable generic elements. It does not establish WCAG compliance.
 - **Exercise 2.1:** its audit server was still in progress (checkers only, no MCP server entry point) when this exercise was built, so it is not reused; the bounded local fixture is used instead.
