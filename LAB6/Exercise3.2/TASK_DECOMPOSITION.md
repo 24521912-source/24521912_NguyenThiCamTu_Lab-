@@ -27,7 +27,7 @@ examples and meaningful Git commits.
 | T03 | Challenge B: Optimistic update race conditions | DONE |
 | T04 | Challenge C: MCP output contract | DONE |
 | T05 | Challenge D: HTTP error handling | DONE |
-| T06 | Challenge D: Effect lifecycle and stale closures | TODO |
+| T06 | Challenge D: Effect lifecycle and stale closures | DONE |
 | T07 | Challenge D: Runtime request validation | TODO |
 | T08 | Final verification and live defense preparation | TODO |
 
