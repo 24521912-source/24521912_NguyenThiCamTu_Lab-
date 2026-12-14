@@ -46,7 +46,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T05 | Secure Post Metadata Persistence | Done |
 | T06 | Multer Security and Avatar Validation | Done |
 | T07 | Integration and Security Testing | Done |
-| T08 | Final Verification and Documentation | Pending |
+| T08 | Final Verification and Documentation | Done |
 
 ---
 
@@ -566,7 +566,7 @@ Run approved live Firebase, MongoDB and storage integration checks when the nece
 
 ## T08 — Final Verification and Documentation
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -621,6 +621,13 @@ Complete the final technical review, confirm compliance with the lecture require
 - Inspect the final Git status and commit history.
 - Confirm that only Exercise 1.2 files are included in the final exercise commit.
 
+### Actual Results
+
+- Final checks: server lint, typecheck and build passed, 122 tests passed and 3 live tests skipped; client lint, typecheck and build passed, 33 Vitest and 7 Playwright tests passed; `npm audit` reported 0 vulnerabilities in both packages.
+- Versions: Express 5.3.0, Mongoose 9.13.4, Multer 2.5.0, Zod 4.6.7.
+- `git diff 05327f0 HEAD -- LAB6/Exercise1.1` is empty. Only `.env.example` placeholder files are tracked; no secrets, `node_modules`, `dist` or reports are tracked.
+- README documents the architecture, the difference between post-media and avatar uploads, the API, security controls, verification results and limitations.
+
 ### Commit
 
 `docs(lab6-ex12): finalize verification and exercise documentation`
@@ -651,24 +658,24 @@ Commits remain local unless pushing has been explicitly authorized.
 
 Exercise 1.2 is considered complete when:
 
-- [ ] Exercise 1.1 has been preserved.
-- [ ] Express 5 is used correctly.
-- [ ] Asynchronous errors reach centralized error middleware.
-- [ ] Mongoose 8 uses modern promise-based operations.
-- [ ] The Post schema includes the required fields.
-- [ ] Automatic timestamps and appropriate indexes are configured.
-- [ ] Firebase authentication protects the relevant endpoints.
-- [ ] Presigned upload URLs expire within 300 seconds.
-- [ ] The expected Content-Type is cryptographically bound.
-- [ ] Post metadata is associated with the authenticated owner.
-- [ ] Multer uses a verified patched release.
-- [ ] Avatar upload size is limited to 5 MiB.
-- [ ] Avatar binary signatures are validated.
-- [ ] Normal post media is uploaded directly to cloud storage.
-- [ ] Invalid uploads do not trigger unauthorized persistence.
-- [ ] Applicable automated tests pass.
-- [ ] Live service limitations are documented.
-- [ ] No privileged credentials are committed.
-- [ ] The README is complete.
-- [ ] Genuine AI failures are documented accurately when applicable.
-- [ ] Every completed task has a corresponding Git commit.
+- [x] Exercise 1.1 has been preserved.
+- [x] Express 5 is used correctly.
+- [x] Asynchronous errors reach centralized error middleware.
+- [x] Mongoose 8 uses modern promise-based operations. (Mongoose 9.13.4 is used instead because Mongoose 8 depends on a MongoDB driver with an unpatched critical advisory; see T03.)
+- [x] The Post schema includes the required fields.
+- [x] Automatic timestamps and appropriate indexes are configured.
+- [x] Firebase authentication protects the relevant endpoints.
+- [x] Presigned upload URLs expire within 300 seconds.
+- [x] The expected Content-Type is cryptographically bound. (Verified locally through signature tests; live R2 enforcement has not been verified.)
+- [x] Post metadata is associated with the authenticated owner.
+- [x] Multer uses a verified patched release.
+- [x] Avatar upload size is limited to 5 MiB.
+- [x] Avatar binary signatures are validated.
+- [x] Normal post media is uploaded directly to cloud storage.
+- [x] Invalid uploads do not trigger unauthorized persistence.
+- [x] Applicable automated tests pass.
+- [x] Live service limitations are documented.
+- [x] No privileged credentials are committed.
+- [x] The README is complete.
+- [x] Genuine AI failures are documented accurately when applicable.
+- [x] Every completed task has a corresponding Git commit.
