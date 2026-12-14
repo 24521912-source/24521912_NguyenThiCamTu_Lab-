@@ -176,3 +176,41 @@ button:disabled {
 .composer__feedback p {
   margin: 0;
 }
+
+.realtime {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #d0d7de;
+  background: #fff;
+}
+
+.realtime p {
+  margin: 0 0 0.75rem;
+}
+
+.realtime--live {
+  border-color: #1a7f37;
+}
+
+.realtime--mock {
+  border-style: dashed;
+  border-color: #9a6700;
+  background: #fff8c5;
+}
+
+.realtime--error {
+  border-color: #cf222e;
+  color: #82071e;
+}
+
+.realtime__title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.realtime__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -16,7 +16,7 @@ The implementation will reuse suitable development tooling from Exercise 0.1 wit
 | T03 | Post Schema and Feed State | Completed |
 | T04 | Accessible Feed and Stable Keys | Completed |
 | T05 | Native FormData Submission | Completed |
-| T06 | Pusher Delta Feed Synchronization | Pending |
+| T06 | Pusher Delta Feed Synchronization | Completed |
 | T07 | Integration and Automated Testing | Pending |
 | T08 | Final Verification and Documentation | Pending |
 
