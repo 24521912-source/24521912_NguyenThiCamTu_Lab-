@@ -22,7 +22,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 | T01 | Project initialization and documentation | Done |
 | T02 | Local QA fixture | Done |
 | T03 | MCP client and security guard | Done |
-| T04 | Playwright MCP integration | Pending |
+| T04 | Playwright MCP integration | Done |
 | T05 | Chrome DevTools MCP integration | Pending |
 | T06 | Secure patch and human approval | Pending |
 | T07 | Bounded ToolLoopAgent | Pending |
@@ -168,7 +168,7 @@ The exercise focuses on a small local application, reproducible QA findings, sec
 - `npm test`
 - `npm run typecheck`
 
-**Status:** Pending
+**Status:** Done
 
 **Commit:** `feat(lab6-ex22): integrate Playwright accessibility auditing`
 
