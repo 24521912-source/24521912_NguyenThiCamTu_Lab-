@@ -28,3 +28,95 @@ body {
   outline: 3px solid #0969da;
   outline-offset: 2px;
 }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  background: #fff;
+  color: inherit;
+}
+
+button:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.feed__notice {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+}
+
+.feed__notice--error {
+  border-color: #cf222e;
+  color: #82071e;
+}
+
+.feed__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.post-card {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.post-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.post-card__author {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.post-card__header time {
+  font-size: 0.85rem;
+  color: #57606a;
+}
+
+.post-card__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #eaeef2;
+}
+
+.post-card__caption {
+  margin: 0;
+  padding: 0.75rem 1rem 0;
+}
+
+.post-card__actions {
+  padding: 0.75rem 1rem;
+}
+
+.post-card__like[aria-pressed='true'] {
+  border-color: #cf222e;
+  color: #cf222e;
+}
