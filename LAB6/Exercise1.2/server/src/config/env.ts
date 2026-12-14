@@ -10,6 +10,7 @@ const ServerEnvSchema = z.object({
   R2_ACCESS_KEY_ID: nonEmpty,
   R2_SECRET_ACCESS_KEY: nonEmpty,
   R2_BUCKET: nonEmpty,
+  UPLOAD_URL_TTL_SECONDS: z.coerce.number().int().min(1).max(300).default(120),
   CDN_BASE_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
 });
 

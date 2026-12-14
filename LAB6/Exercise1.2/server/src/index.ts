@@ -22,6 +22,7 @@ const app = createApp({
     accessKeyId: config.R2_ACCESS_KEY_ID,
     secretAccessKey: config.R2_SECRET_ACCESS_KEY,
     bucket: config.R2_BUCKET,
+    uploadUrlTtlSeconds: config.UPLOAD_URL_TTL_SECONDS,
   }),
   cdnBaseUrl: config.CDN_BASE_URL,
 });

@@ -17,6 +17,7 @@ describe('loadServerConfig', () => {
     const config = loadServerConfig(validEnv);
 
     expect(config.PORT).toBe(4000);
+    expect(config.UPLOAD_URL_TTL_SECONDS).toBe(120);
     expect(config.CDN_BASE_URL).toBe('https://media.example.com');
   });
 
@@ -40,5 +41,15 @@ describe('loadServerConfig', () => {
     expect(() => loadServerConfig({ ...validEnv, R2_SECRET_ACCESS_KEY: '   ' })).toThrowError(
       'R2_SECRET_ACCESS_KEY',
     );
+  });
+
+  it.each(['0', '301', '1.5', 'abc'])('rejects UPLOAD_URL_TTL_SECONDS=%s', (value) => {
+    expect(() => loadServerConfig({ ...validEnv, UPLOAD_URL_TTL_SECONDS: value })).toThrowError(
+      'UPLOAD_URL_TTL_SECONDS',
+    );
+  });
+
+  it('accepts the 300-second maximum', () => {
+    expect(loadServerConfig({ ...validEnv, UPLOAD_URL_TTL_SECONDS: '300' }).UPLOAD_URL_TTL_SECONDS).toBe(300);
   });
 });

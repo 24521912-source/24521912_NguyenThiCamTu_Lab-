@@ -42,7 +42,7 @@ The affected paths below describe the expected project structure. They may be ad
 | T01 | Project Inheritance and Setup | Done |
 | T02 | Express 5 and Authentication Hardening | Done |
 | T03 | Mongoose 8 and Post Schema | Done (Mongoose 9.13.4, see results) |
-| T04 | Secure Presigned Upload API | Pending |
+| T04 | Secure Presigned Upload API | Done |
 | T05 | Secure Post Metadata Persistence | Pending |
 | T06 | Multer Security and Avatar Validation | Pending |
 | T07 | Integration and Security Testing | Pending |
@@ -262,7 +262,7 @@ Run database integration tests against a dedicated local or approved test databa
 
 ## T04 — Secure Presigned Upload API
 
-**Status:** Pending
+**Status:** Done
 
 ### Objective
 
@@ -318,6 +318,15 @@ From the server directory:
 Inspect generated signatures without exposing complete signed URLs. Where approved storage credentials are available, verify that a matching Content-Type is accepted and a changed Content-Type is rejected.
 
 Mocked signing tests must not be reported as proof of live storage enforcement.
+
+### Actual Results
+
+- Kept the Exercise 1.1 Cloudflare R2 provider (`S3Client`, `PutObjectCommand`, `getSignedUrl`) with `signableHeaders: content-type, content-length`.
+- Added `UPLOAD_URL_TTL_SECONDS` (default 120, Zod-validated 1–300) and a second guard in `createR2Storage` that throws `RangeError` outside 1–300 seconds.
+- `POST /api/v2/media/sign` still requires a verified Firebase token, validates `{ mimeType, size }` (JPEG/PNG/WebP, 1 B–5 MiB) before signing, builds `media/<uid>/<uuid>.<ext>` keys and returns only `uploadUrl` and `publicUrl`. No signed URL is logged.
+- Local signature tests with a frozen clock show that changing only the Content-Type, or only the declared size, changes `X-Amz-Signature`, and that `X-Amz-SignedHeaders` lists `content-type`, `content-length` and `host`.
+- Typecheck and lint passed; 83/83 server tests passed.
+- Not verified live: no R2 credentials are configured locally, so a real R2 rejection of a changed Content-Type was not observed. The signing tests are local HMAC computations, not proof of live storage enforcement.
 
 ### Commit
 

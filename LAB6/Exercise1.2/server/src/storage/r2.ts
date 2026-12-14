@@ -4,6 +4,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { AllowedMimeType } from '../schemas/media.js';
 
 export const UPLOAD_URL_TTL_SECONDS = 120;
+export const MAX_UPLOAD_URL_TTL_SECONDS = 300;
 
 export interface UploadTarget {
   key: string;
@@ -27,9 +28,16 @@ export interface R2Settings {
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
+  /** Presigned URL lifetime; defaults to 120 s and must stay within 1–300 s. */
+  uploadUrlTtlSeconds?: number;
 }
 
 export function createR2Storage(settings: R2Settings): MediaStorage {
+  const ttl = settings.uploadUrlTtlSeconds ?? UPLOAD_URL_TTL_SECONDS;
+  if (!Number.isInteger(ttl) || ttl < 1 || ttl > MAX_UPLOAD_URL_TTL_SECONDS) {
+    throw new RangeError(`uploadUrlTtlSeconds must be an integer between 1 and ${MAX_UPLOAD_URL_TTL_SECONDS}`);
+  }
+
   const client = new S3Client({
     region: 'auto',
     endpoint: `https://${settings.accountId}.r2.cloudflarestorage.com`,
@@ -52,9 +60,10 @@ export function createR2Storage(settings: R2Settings): MediaStorage {
         ContentLength: size,
       });
 
-      // content-type is not signed by default; signing it binds the upload to the validated MIME type.
+      // content-type is not signed by default; signing it binds the upload to the validated MIME type,
+      // and signing content-length makes storage reject a body whose size differs from the declared one.
       return getSignedUrl(client, command, {
-        expiresIn: UPLOAD_URL_TTL_SECONDS,
+        expiresIn: ttl,
         signableHeaders: new Set(['content-type', 'content-length']),
       });
     },
