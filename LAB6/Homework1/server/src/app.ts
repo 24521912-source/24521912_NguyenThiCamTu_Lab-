@@ -27,7 +27,7 @@ export function createApp({ clientOrigin, verifyToken, media }: AppDeps) {
   });
 
   app.use('/api/v2/media', createMediaRouter(verifyToken, media));
-  app.use('/api/v2/posts', createPostsRouter());
+  app.use('/api/v2/posts', createPostsRouter(verifyToken, media));
 
   app.use(() => {
     throw new HttpError(404, 'Not found');

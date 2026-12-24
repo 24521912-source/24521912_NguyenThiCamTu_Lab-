@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 7/12
+- Current progress: 8/12
 - Status: In progress
 
 ## Technology Stack
@@ -44,7 +44,7 @@
 | T05 | Database and feed API | Completed |
 | T06 | Stories and evidence feed UI | Completed |
 | T07 | Signed media upload API | Completed |
-| T08 | Authenticated post creation API | Pending |
+| T08 | Authenticated post creation API | Completed |
 | T09 | Direct upload and optimistic UI | Pending |
 | T10 | Pusher realtime synchronization | Pending |
 | T11 | Automated testing and CI | Pending |
@@ -506,7 +506,9 @@ npm run typecheck
 npm run test
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (88 tests). Post creation runs against a real `mongod` with a fake storage service; the asset lookup runs the real Cloudinary SDK against a local HTTP stand-in. A lookup against a live Cloudinary account is not verified.
 
 **Commit**
 

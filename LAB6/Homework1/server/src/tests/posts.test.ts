@@ -1,11 +1,13 @@
-import { FeedResponseSchema } from '@lab6-hw1/contracts';
+import { FeedResponseSchema, MAX_UPLOAD_BYTES, PostSchema } from '@lab6-hw1/contracts';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { Post } from '../models/Post.js';
-import { createTestApp } from './helpers.js';
+import { createCloudinaryMediaService } from '../services/media.js';
+import type { MediaService, StoredAsset } from '../services/media.js';
+import { createFakeMedia, createTestApp } from './helpers.js';
 
 // A real mongod process with throwaway storage, so sorting and indexes are genuine.
 let mongo: MongoMemoryServer;
@@ -82,5 +84,107 @@ describe('GET /api/v2/posts', () => {
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: 'Internal server error' });
     expect(log).toHaveBeenCalledOnce();
+  });
+});
+
+describe('POST /api/v2/posts', () => {
+  // The real signer produces the asset IDs, so ownership is tested end to end.
+  const signer = createCloudinaryMediaService({ cloudName: 'demo', apiKey: '1', apiSecret: 's' });
+
+  function setup(change: Partial<StoredAsset> = {}, override: Partial<MediaService> = {}) {
+    const { media, assets } = createFakeMedia();
+    const publicId = signer.createUpload('alice-uid').fields.public_id;
+    assets.set(publicId, {
+      url: `https://res.cloudinary.com/demo/image/upload/v1/${publicId}.png`,
+      format: 'png',
+      bytes: 1024,
+      ...change,
+    });
+    const api = createTestApp({ media: { ...media, ...override } });
+    const post = (body: object, token = 'alice-token') =>
+      request(api).post('/api/v2/posts').set('Authorization', `Bearer ${token}`).send(body);
+    return { api, assets, publicId, post };
+  }
+
+  it('saves the verified asset under the token identity and returns the canonical post', async () => {
+    const { post, publicId, assets, api } = setup();
+    const res = await post({ caption: '  What I saw  ', publicId });
+
+    expect(res.status).toBe(201);
+    const saved = PostSchema.parse(res.body);
+    expect(saved).toMatchObject({
+      authorUid: 'alice-uid',
+      username: 'alice',
+      caption: 'What I saw',
+      mediaUrl: assets.get(publicId)?.url,
+    });
+    expect((await request(api).get('/api/v2/posts')).body).toEqual([res.body]);
+  });
+
+  it('returns 401 without valid authentication', async () => {
+    const { api, post, publicId } = setup();
+    expect((await request(api).post('/api/v2/posts').send({ caption: 'x', publicId })).status).toBe(401);
+    expect((await post({ caption: 'x', publicId }, 'forged')).status).toBe(401);
+    expect(await Post.countDocuments()).toBe(0);
+  });
+
+  it.each([
+    ['an empty caption', { caption: '  ' }],
+    ['a missing asset', { publicId: undefined }],
+    ['a client-supplied author', { authorUid: 'mallory' }],
+    ['a client-supplied URL', { mediaUrl: 'https://evil.test/a.png' }],
+    ['a client-supplied timestamp', { createdAt: '2020-01-01T00:00:00.000Z' }],
+    ['an ID outside the user folder', { publicId: 'evidence-feed/other/x' }],
+  ])('returns 400 for %s', async (_label, change) => {
+    const { post, publicId } = setup();
+    expect((await post({ caption: 'x', publicId, ...change })).status).toBe(400);
+    expect(await Post.countDocuments()).toBe(0);
+  });
+
+  it('returns 400 for an asset uploaded by another user', async () => {
+    const { post, publicId } = setup();
+    expect((await post({ caption: 'x', publicId }, 'bob-token')).status).toBe(400);
+  });
+
+  it('returns 400 when nothing was uploaded', async () => {
+    const { post, publicId, assets } = setup();
+    assets.clear();
+    expect((await post({ caption: 'x', publicId })).status).toBe(400);
+  });
+
+  it.each([
+    ['is too large', { bytes: MAX_UPLOAD_BYTES + 1 }],
+    ['is empty', { bytes: 0 }],
+    ['has another format', { format: 'svg' }],
+    ['is delivered from another origin', { url: 'https://evil.test/a.png' }],
+    ['is delivered from another cloud', { url: 'https://res.cloudinary.com/other/image/upload/a.png' }],
+  ])('returns 400 when the stored file %s', async (_label, change) => {
+    const { post, publicId } = setup(change);
+    expect((await post({ caption: 'x', publicId })).status).toBe(400);
+    expect(await Post.countDocuments()).toBe(0);
+  });
+
+  it('returns 409 when the same asset is posted twice', async () => {
+    const { post, publicId } = setup();
+    const statuses = (await Promise.all([1, 2].map((n) => post({ caption: `x${n}`, publicId })))).map((r) => r.status);
+    expect(statuses.sort()).toEqual([201, 409]);
+    expect(await Post.countDocuments()).toBe(1);
+  });
+
+  it('returns a generic 502 when the provider fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { post, publicId } = setup({}, { findAsset: () => Promise.reject(new Error('provider detail')) });
+    const res = await post({ caption: 'x', publicId });
+    expect(res.status).toBe(502);
+    expect(res.text).not.toContain('provider detail');
+  });
+
+  it('returns a generic 500 when saving fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Post, 'create').mockRejectedValue(new Error('mongodb://secret'));
+    const { post, publicId } = setup();
+    const res = await post({ caption: 'x', publicId });
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
   });
 });
