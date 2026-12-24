@@ -99,3 +99,13 @@ Checked on 2026-12-24 with Node.js 24.14.0 and npm 11.9.0 by running the install
 Two more choices follow from the checks:
 - typescript stays on 6.0.x because typescript-eslint does not support a newer major version, and the scanner needs its JavaScript compiler API.
 - Playwright context.route() does not intercept the target of a redirect. A local probe confirmed that a redirected request reached an unauthorized server. The origin policy is therefore enforced below the browser, not with route handlers.
+
+12. Implemented decisions
+- Transport: STDIO only. Streamable HTTP is not implemented, so the Origin rules in section 4 do not apply.
+- Secret fixtures: tests assemble synthetic values at runtime. No secret-shaped text is committed, not even as a fixture.
+- Environment files: only their Git state is reported. Their contents are never read.
+- Origin policy: a loopback proxy carries all browser traffic and refuses origins outside the allowlist.
+- Supported patches: an aria-label on an unnamed button, input, select or textarea with a unique static id in an .html, .jsx or .tsx file. Heading order is reported, not patched.
+- Approval: the host sends an HMAC-signed, single-use grant in the MCP request _meta. It is bound to path, diff hash, source hash and session, and expires after 60 seconds.
+- Step limit: model steps and re-audits share one budget of 15 per run. A patch needs two remaining steps.
+- Verification status: the live provider and the GitHub Actions run are not verified. README.md records the results.

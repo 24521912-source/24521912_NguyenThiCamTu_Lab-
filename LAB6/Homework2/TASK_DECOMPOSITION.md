@@ -44,7 +44,7 @@ T08	Connect tools to the agent and trusted approval host	T07	Done	feat(hw2): con
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Done	feat(hw2): enforce bounded agent execution and re-audit
 T10	Complete security regression and Playwright E2E verification	T09	Done	test(hw2): add end-to-end and security regression coverage
 T11	Add scoped GitHub Actions verification	T10	Done	ci(hw2): add scoped quality and browser verification workflow
-T12	Finalize documentation and perform final acceptance	T11	Pending	docs(hw2): finalize QA agent documentation and acceptance checklist
+T12	Finalize documentation and perform final acceptance	T11	Done	docs(hw2): finalize QA agent documentation and acceptance checklist
 4. Detailed tasks
 T01 — Verify workspace, bootstrap TypeScript and project rules
 Status: Done
@@ -347,7 +347,7 @@ Commit: ci(hw2): add scoped quality and browser verification workflow
 
 Verification notes: The workflow commands were run locally on Windows after npm ci: typecheck, lint, test (105 passed, 1 skipped), build and test:e2e (3 passed) succeeded. Two earlier full test runs had 4 and 3 failures. The recorded error was that the server connection closed during the MCP discovery probe, while other work was running on the machine. The cause was not found; the next 12 full runs passed, and no retry was added. The workflow has not run on GitHub because nothing was pushed.
 T12 — Finalize documentation and perform final acceptance
-Status: Pending
+Status: Done
 Prerequisites: T11
 
 Objective: Finish the submission-ready project documentation and verify the assignment against the implemented behavior.
@@ -355,14 +355,14 @@ Objective: Finish the submission-ready project documentation and verify the assi
 Affected paths: README.md, Project_rules.md, AGENTS.md, TASK_DECOMPOSITION.md, AI_FAILURE_AUDIT.md (user-authored genuine entries only, if any)
 
 Work and acceptance criteria:
-- [ ] Write English README covering purpose, architecture, requirements, installation, local configuration, tool contracts, usage, CLI approval/denial example, step limit, re-audit, tests and limitations.
-- [ ] Document actual lecture-to-installed-SDK differences with official references and the exact supported equivalents used.
-- [ ] Document read-only boundaries, authorization enforcement, redacted scanning, local origin restrictions and limited accessibility coverage.
-- [ ] Record real verification outcomes; explicitly differentiate automated mock-model testing from optional real-provider smoke testing and remote CI.
-- [ ] Refresh Project_rules.md and AGENTS.md to reflect implemented behavior rather than proposed features.
-- [ ] Maintain the genuine AI_FAILURE_AUDIT.md only from actual incidents written by the user; never fabricate incidents, commands, results or commit hashes.
-- [ ] Confirm final task statuses, clean scoped Git diff, relevant commit history and no real secrets, private notes, dependency directories, build output or obsolete Heroku URLs committed.
-- [ ] Prepare a short defense checklist for the protocol, schemas, tool permissions, Playwright evidence, exact patch approval, 15-step bound and actual tests.
+- [x] Write English README covering purpose, architecture, requirements, installation, local configuration, tool contracts, usage, CLI approval/denial example, step limit, re-audit, tests and limitations.
+- [x] Document actual lecture-to-installed-SDK differences with official references and the exact supported equivalents used.
+- [x] Document read-only boundaries, authorization enforcement, redacted scanning, local origin restrictions and limited accessibility coverage.
+- [x] Record real verification outcomes; explicitly differentiate automated mock-model testing from optional real-provider smoke testing and remote CI.
+- [x] Refresh Project_rules.md and AGENTS.md to reflect implemented behavior rather than proposed features.
+- [x] Maintain the genuine AI_FAILURE_AUDIT.md only from actual incidents written by the user; never fabricate incidents, commands, results or commit hashes.
+- [x] Confirm final task statuses, clean scoped Git diff, relevant commit history and no real secrets, private notes, dependency directories, build output or obsolete Heroku URLs committed.
+- [x] Prepare a short defense checklist for the protocol, schemas, tool permissions, Playwright evidence, exact patch approval, 15-step bound and actual tests.
 Verification:
 npm run typecheck
 npm run lint
@@ -377,6 +377,8 @@ Optional: npm run smoke:provider only with verified authorized local provider co
 Expected: The final repository meets the documented HW2 requirements; any unavailable live-provider/remote-CI verification is disclosed rather than recorded as passing.
 
 Commit: docs(hw2): finalize QA agent documentation and acceptance checklist
+
+Verification notes: Final run on 2026-12-24: typecheck, lint, test (105 passed, 1 skipped), build and test:e2e (3 passed) succeeded. The demo was also run in a real pseudo-terminal with one denial and two approvals. Not verified: the live provider (no key configured) and the remote GitHub Actions run (nothing pushed). AGENTS.md stays local by the owner's decision, and AI_FAILURE_AUDIT.md contains only the blank template until the owner adds entries.
 5. Execution and commit discipline
 - Work through tasks in order, one task per planned commit. Reuse files and code from previous tasks. Any necessary change to task IDs, scope, ordering or commit boundaries requires user agreement.
 - Before a task begins, mark it In Progress. On a blocker, keep the same task and diagnose it; do not proceed with broken verification.
@@ -406,4 +408,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T12 — Finalize documentation and perform final acceptance.
+Current next task: none. All tasks are Done.
