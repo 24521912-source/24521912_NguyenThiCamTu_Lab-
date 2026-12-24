@@ -64,8 +64,8 @@ Acceptance: Record the installed SDK exports, model ID, protocol version receive
 Verify: npm run smoke:gemini (real provider call)
 Commit: test(gemini): verify remote MCP compatibility
 T06: Disposable preview environment
-Status: Blocked (container run)
-Verification notes: 2026-12-24: the image builds, and the container answers 200 and 404 with the user, capability, CPU, memory and process limits from preview.ps1, on port 4183. Still open: a full preview.ps1 run, because another process used port 4173. Checked earlier without Docker: the preview server answers 200 and 404, preview.ps1 fails cleanly, and preview.sh removes the container after success and failure against a stub docker command.
+Status: Completed
+Verification notes: 2026-12-24: the image builds, and the container answers 200 and 404 with the user, capability, CPU, memory and process limits from preview.ps1, on port 4183. The full run passed in GitHub Actions through preview.sh (https://github.com/24521912-source/24521912_NguyenThiCamTu_Lab-/actions/runs/51623222576). A preview.ps1 run that failed on a used port left no container behind. Checked earlier without Docker: the preview server answers 200 and 404, preview.ps1 fails cleanly, and preview.sh removes the container after success and failure against a stub docker command.
 Objective: Run the change under review in an isolated, resource-limited container.
 Files: preview/Dockerfile, preview/app/*, scripts/preview.ps1, scripts/preview.sh
 Prerequisites: T01; Docker Desktop locally or an agreed equivalent
@@ -109,8 +109,8 @@ Acceptance: Finite steps and timeout; only allowed tools; unsupported claims and
 Verify: npm test (mocked); npm run smoke:gemini (real)
 Commit: feat(review): synthesize validated PR findings
 T11: Untrusted evidence workflow
-Status: Blocked (test PR run)
-Verification notes: workflow-policy.test.ts (5 tests) and actionlint pass. Blocked: the run on a test PR needs a push, which has not been authorized. That run will also be the first real check of the preview container (T06).
+Status: Completed
+Verification notes: workflow-policy.test.ts (5 tests) and actionlint pass. 2026-12-24: both jobs passed on draft pull request #1 (https://github.com/24521912-source/24521912_NguyenThiCamTu_Lab-/actions/runs/51623222576) and uploaded one evidence.json with the correct head SHA.
 Objective: Run checks and collect evidence on pull_request without privileges.
 Files: .github/workflows/pr-evidence.yml, tests/workflow-policy.test.ts
 Prerequisites: T06, T08

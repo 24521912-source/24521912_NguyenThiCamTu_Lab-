@@ -27,14 +27,24 @@ Evidence from one local run on the preview page, served without the container:
 | Lab interaction latency | 9 ms |
 | Trace events | 1856 |
 
+## Passed on GitHub Actions
+
+[PR evidence run](https://github.com/24521912-source/24521912_NguyenThiCamTu_Lab-/actions/runs/51623222576) on draft pull request #1, 2026-12-24:
+
+| Check | Result |
+|---|---|
+| Lint, types, tests and build | Passed: 128 tests and 9 browser tests |
+| Evidence from the preview container (`preview.sh`) | 0 accessibility findings, lab LCP 32.2 ms, lab interaction latency 13.2 ms, 1810 trace events |
+| Artifact | One `evidence.json` with the head SHA of the pull request |
+| `PR review` workflow | Started after the first workflow. Its jobs were skipped because `MCP_URL` is not set. |
+
 ## Not verified
 
 | Item | Reason | How to check |
 |---|---|---|
 | Gemini calls the MCP server, and `Origin` arrives | No API key and no public HTTPS address | `npm run smoke:gemini`, see [compatibility.md](compatibility.md) |
-| Evidence collected from the preview container | Port 4173 was in use during the container check | `.\scripts\preview.ps1 npm run collect` |
-| Both workflows on a pull request | Nothing was pushed. `workflow_run` needs the workflow on the default branch. | Push, then open a test PR |
-| Reading a real evidence artifact | Needs a workflow run | Same test PR |
+| `PR review` jobs on a pull request | Need `MCP_URL`, a deployed server and a Gemini key | Configure them, then push to the test PR |
+| MCP server reads a real evidence artifact | Needs a read-only GitHub token for the server | Same test PR |
 | Fork pull request without secrets | Needs a fork | PR from a fork, then read its run log |
 | One comment that is updated | Needs a deployed server and a test PR | Push twice to the test PR |
 | Deployment over TLS | No hosting account was authorized | See "Deploy" in the README |
