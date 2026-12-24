@@ -116,7 +116,7 @@ Advanced1/
 | T09 | Implement safe offline replay engine | Completed |
 | T10 | Integrate real-time and reconnect lifecycle | Completed |
 | T11 | Verify end-to-end concurrency and recovery | Completed |
-| T12 | Complete acceptance and technical documentation | Pending |
+| T12 | Complete acceptance and technical documentation | Completed |
 
 ---
 
@@ -707,7 +707,9 @@ test(concurrency): verify idempotency and offline recovery
 
 ## T12 - Complete Acceptance and Technical Documentation
 
-Status: Pending
+Status: Completed
+
+Verification notes: typecheck, lint, test (91), test:integration (26), test:e2e (14) and build pass. The compiled server started with the local configuration and a temporary mongod, served the client and rejected missing and forged tokens. Not verified: delivery through the real Pusher service with several clients (no Pusher application available) and tokens from a live Firebase project. Both are listed as limitations in README.md. AI_FAILURE_AUDIT.md holds only the template; the student writes the entries.
 
 ### Objective
 
