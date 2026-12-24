@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { Workspace } from '../../src/client/App.tsx';
+import type { ApiErrorCode } from '../../src/shared/mutation.schema.ts';
+import type { CreatePostRequest } from '../../src/shared/post.schema.ts';
+import { makePost } from './fixtures.ts';
+
+const session = { uid: 'alice', email: 'alice@example.com', getToken: async () => 'token' };
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+const apiError = (status: number, code: ApiErrorCode, message: string) => json(status, { error: { code, message } });
+const stored = (request: CreatePostRequest) =>
+  json(201, makePost(1, { ...request, id: `stored-${request.clientRequestId}` }));
+
+/** Answers the POST requests; each test decides how and when. */
+const respond = vi.fn<(request: CreatePostRequest) => Promise<Response>>();
+const sentRequests = () => respond.mock.calls.map(([request]) => request);
+
+beforeEach(() => {
+  respond.mockReset();
+  vi.stubGlobal('fetch', async (_path: string, init: RequestInit) =>
+    init.method === 'POST' ? respond(JSON.parse(String(init.body)) as CreatePostRequest) : json(200, []),
+  );
+});
+
+afterEach(cleanup);
+
+async function setup() {
+  render(<Workspace session={session} />);
+  await screen.findByText(/Nothing here yet/);
+  const user = userEvent.setup();
+  return {
+    user,
+    write: async (text: string) => {
+      await user.type(screen.getByLabelText('New post'), text);
+      await user.click(screen.getByRole('button', { name: 'Post' }));
+    },
+  };
+}
+
+it('shows a pending card at once and turns it into one confirmed card', async () => {
+  const response = Promise.withResolvers<Response>();
+  respond.mockReturnValue(response.promise);
+  const { write } = await setup();
+
+  await write('Hello');
+  const pending = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
+  expect(screen.getByRole('status').textContent).toBe('0 posted, 1 pending');
+
+  response.resolve(stored(sentRequests()[0]!));
+  const confirmed = await screen.findByRole('article', { name: 'Posted: Hello' });
+  expect(confirmed).toBe(pending);
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(screen.getByRole('status').textContent).toBe('1 posted');
+});
+
+it('sends one request with one ID for a double click', async () => {
+  const randomUUID = vi.spyOn(crypto, 'randomUUID');
+  respond.mockImplementation(async (request) => stored(request));
+  const { user } = await setup();
+
+  await user.type(screen.getByLabelText('New post'), 'Hello');
+  await user.dblClick(screen.getByRole('button', { name: 'Post' }));
+  await screen.findByRole('article', { name: 'Posted: Hello' });
+
+  expect(respond).toHaveBeenCalledTimes(1);
+  expect(randomUUID).toHaveBeenCalledTimes(1);
+});
+
+it('sends one request for two submits in the same tick', async () => {
+  respond.mockImplementation(async (request) => stored(request));
+  const { user } = await setup();
+  const field = screen.getByLabelText<HTMLTextAreaElement>('New post');
+
+  await user.type(field, 'Hello');
+  fireEvent.submit(field.form!);
+  fireEvent.submit(field.form!);
+  await screen.findByRole('article', { name: 'Posted: Hello' });
+
+  expect(respond).toHaveBeenCalledTimes(1);
+});
+
+it('accepts a deliberate second post while the first is still in flight', async () => {
+  respond.mockReturnValue(new Promise(() => {}));
+  const { write } = await setup();
+
+  await write('Same text');
+  await write('Same text');
+
+  expect(await screen.findAllByRole('article', { name: 'Pending Sync: Same text' })).toHaveLength(2);
+  const [first, second] = sentRequests();
+  expect(first?.clientRequestId).not.toBe(second?.clientRequestId);
+});
+
+it('keeps the ID and payload when a lost request is retried', async () => {
+  respond.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  respond.mockImplementation(async (request) => stored(request));
+  const { user, write } = await setup();
+
+  await write('Hello');
+  const card = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
+  await user.click(await within(card).findByRole('button', { name: 'Retry now' }));
+  await screen.findByRole('article', { name: 'Posted: Hello' });
+
+  const [first, second] = sentRequests();
+  expect(second).toEqual(first);
+});
+
+it('marks a permanent rejection as not posted, with the reason and no retry', async () => {
+  respond.mockResolvedValue(apiError(409, 'request_conflict', 'Already used.'));
+  const { user, write } = await setup();
+
+  await write('Hello');
+  const card = await screen.findByRole('article', { name: 'Not posted: Hello' });
+  expect(within(card).getByText('Already used.')).toBeTruthy();
+  expect(within(card).queryByRole('button', { name: 'Retry now' })).toBeNull();
+  expect(screen.getByRole('status').textContent).toBe('0 posted');
+
+  await user.click(within(card).getByRole('button', { name: 'Dismiss' }));
+  expect(screen.queryByRole('article')).toBeNull();
+});
+
+it('keeps a dismissed post away while another one is still being sent', async () => {
+  respond.mockReturnValueOnce(new Promise(() => {}));
+  respond.mockResolvedValue(apiError(409, 'request_conflict', 'Already used.'));
+  const { user, write } = await setup();
+
+  await write('Slow');
+  await write('Refused');
+  await user.click(await screen.findByRole('button', { name: 'Dismiss' }));
+
+  expect(screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['Pending Sync: Slow']);
+});
+
+it.each([
+  ['a server error', async () => apiError(500, 'internal_error', 'Broken.')],
+  ['an expired session', async () => apiError(401, 'expired_token', 'Expired.')],
+  ['an unreadable success', async () => new Response('<html>', { status: 200 })],
+])('keeps the post retryable after %s', async (_label, response) => {
+  respond.mockImplementation(response);
+  const { write } = await setup();
+
+  await write('Hello');
+  const card = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
+  expect(await within(card).findByRole('button', { name: 'Retry now' })).toBeTruthy();
+});
+
+it('does not send a blank post', async () => {
+  const { write } = await setup();
+  await write('   ');
+
+  expect(respond).not.toHaveBeenCalled();
+  expect(screen.queryByRole('article')).toBeNull();
+});

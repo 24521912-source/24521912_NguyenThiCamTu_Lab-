@@ -52,7 +52,7 @@ describe('post state', () => {
   const canonical: PostAction = { type: 'canonical', posts: [makePost(1)] };
 
   it('replaces a pending operation with its canonical record', () => {
-    expect(run(pending, canonical)).toEqual({ posts: [makePost(1)], operations: [] });
+    expect(run(pending, canonical)).toEqual({ ...emptyState, posts: [makePost(1)] });
   });
 
   it('stays unchanged when the second source or repeated events arrive', () => {
@@ -62,7 +62,7 @@ describe('post state', () => {
 
   it('ignores an operation update that arrives after confirmation', () => {
     const late: PostAction = { type: 'operation', operation: makeOperation(1, { state: 'retryable', attempts: 1 }) };
-    expect(run(pending, canonical, late)).toEqual({ posts: [makePost(1)], operations: [] });
+    expect(run(pending, canonical, late)).toEqual({ ...emptyState, posts: [makePost(1)] });
   });
 
   it('leaves other operations alone', () => {
@@ -80,7 +80,7 @@ describe('post state', () => {
   });
 
   it('dismisses an operation', () => {
-    expect(run(pending, { type: 'dismiss', clientRequestId: uuid(1) })).toEqual(emptyState);
+    expect(run(pending, { type: 'dismiss', clientRequestId: uuid(1) }).operations).toEqual([]);
   });
 });
 
@@ -89,9 +89,11 @@ describe('optimistic overlay', () => {
     const operation = makeOperation(1);
     const retryable = run({ type: 'operation', operation: { ...operation, state: 'retryable' } });
     const confirmed = run({ type: 'canonical', posts: [makePost(1)] });
+    const dismissed = run({ type: 'dismiss', clientRequestId: uuid(1) });
 
     expect(addOptimistic(emptyState, operation).operations).toEqual([operation]);
     expect(addOptimistic(retryable, operation)).toBe(retryable);
     expect(addOptimistic(confirmed, operation)).toBe(confirmed);
+    expect(addOptimistic(dismissed, operation)).toBe(dismissed);
   });
 });

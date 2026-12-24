@@ -111,7 +111,7 @@ Advanced1/
 | T04 | Implement atomic MongoDB idempotency | Completed |
 | T05 | Expose authorized REST and event publishing | Completed |
 | T06 | Implement canonical reconciliation | Completed |
-| T07 | Implement optimistic submission interface | Pending |
+| T07 | Implement optimistic submission interface | Completed |
 | T08 | Implement persistent IndexedDB queue | Pending |
 | T09 | Implement safe offline replay engine | Pending |
 | T10 | Integrate real-time and reconnect lifecycle | Pending |
@@ -426,7 +426,9 @@ feat(state): reconcile canonical posts across event orderings
 
 ## T07 - Implement Optimistic Submission Interface
 
-Status: Pending
+Status: Completed
+
+Verification notes: submission.test.tsx (11 tests), typecheck, lint and build pass. The tests found one defect before the commit: React keeps an optimistic overlay until all running async actions finish, so a dismissed post came back while another one was still being sent. The state now remembers dismissed request IDs, with a regression test. The UI was tested in jsdom only; browser tests follow in T11.
 
 ### Objective
 
