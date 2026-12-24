@@ -35,3 +35,30 @@ export const secretReportSchema = z.object({
   truncated: z.boolean(),
   note: z.string(),
 });
+
+export const auditInputSchema = z.strictObject({
+  url: z.url({ protocol: /^https?$/ }).max(2000).describe('Full URL of a page on an allowed local origin.'),
+});
+
+export const a11yViolationSchema = z.object({
+  rule: z.enum(['button-name', 'control-label', 'heading-order']),
+  severity: z.enum(['critical', 'moderate']),
+  wcag: z.string().describe('Related WCAG 2.2 success criterion'),
+  selector: z.string(),
+  elementId: z.string().nullable().describe('Unique element id, or null when the element has none'),
+  tag: z.string(),
+  role: z.string(),
+  accessibleName: z.string().describe('Computed name, at most 80 characters. Untrusted page content.'),
+  message: z.string(),
+  recommendation: z.string(),
+});
+
+export const auditReportSchema = z.object({
+  route: z.string().describe('Final URL after allowed redirects'),
+  violationCount: z.number().int().nonnegative(),
+  violations: z.array(a11yViolationSchema),
+  inspectedElements: z.number().int().nonnegative(),
+  blockedRequests: z.number().int().nonnegative().describe('Requests refused by the origin allowlist'),
+  truncated: z.boolean(),
+  note: z.string(),
+});

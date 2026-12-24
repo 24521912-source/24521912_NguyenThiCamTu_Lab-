@@ -36,7 +36,7 @@ ID	Task	Prerequisites	Status	Proposed commit
 T01	Verify workspace, bootstrap TypeScript and project rules	None	Done	chore(hw2): initialize strict TypeScript project and planning docs
 T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Done	feat(hw2): establish typed MCP server and client infrastructure
 T03	Implement read-only credential and env scanning	T02	Done	feat(hw2): add scoped and redacted secret scanning tool
-T04	Implement real local Playwright accessibility auditing	T02	Pending	feat(hw2): add local route accessibility audit tool
+T04	Implement real local Playwright accessibility auditing	T02	Done	feat(hw2): add local route accessibility audit tool
 T05	Generate narrow accessibility patch previews	T04	Pending	feat(hw2): generate deterministic accessibility patch previews
 T06	Enforce exact human-approved patch mutation	T05	Pending	feat(hw2): enforce one-time authorization for patch application
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Pending	test(hw2): verify MCP tool discovery and secure protocol responses
@@ -134,7 +134,7 @@ Commit: feat(hw2): add scoped and redacted secret scanning tool
 
 Verification notes: typecheck, lint and test (25 passed) succeeded. The scanner tests build synthetic values and Git repositories at runtime in temporary folders, so tests/fixtures/secrets/ was not needed and no secret-shaped text is committed.
 T04 — Implement real local Playwright accessibility auditing
-Status: Pending
+Status: Done
 Prerequisites: T02
 
 Objective: Register audit_wcag_route and inspect a real authorized local web page through Playwright.
@@ -142,13 +142,13 @@ Objective: Register audit_wcag_route and inspect a real authorized local web pag
 Affected paths: package.json, package-lock.json, src/tools/auditWcagRoute.ts, src/a11y/browserAudit.ts, src/security/allowedOrigins.ts, src/mcp/contracts.ts, src/mcp/server.ts, tests/a11y/auditWcagRoute.test.ts, tests/fixtures/web/
 
 Work and acceptance criteria:
-- [ ] Install the verified Playwright package and Chromium; create local faulty and corrected fixtures.
-- [ ] Use an actual accessibility tree/ARIA snapshot through the installed supported API plus necessary DOM checks.
-- [ ] Detect known unnamed buttons, missing accessible labels for controls and broken heading hierarchy; return rule IDs, severity, safe selectors/evidence and useful recommendations.
-- [ ] Enforce explicit local development origin allowlist on initial navigation, redirects and browser requests; reject unapproved hosts/schemes, including external resource requests.
-- [ ] Use finite navigation/action timeouts and always close page/context/browser resources in failure paths.
-- [ ] Register the tool as read-only; validate structured results and recoverable errors.
-- [ ] Confirm faulty versus corrected fixtures produce the expected difference; do not describe the bounded check as complete WCAG certification.
+- [x] Install the verified Playwright package and Chromium; create local faulty and corrected fixtures.
+- [x] Use an actual accessibility tree/ARIA snapshot through the installed supported API plus necessary DOM checks.
+- [x] Detect known unnamed buttons, missing accessible labels for controls and broken heading hierarchy; return rule IDs, severity, safe selectors/evidence and useful recommendations.
+- [x] Enforce explicit local development origin allowlist on initial navigation, redirects and browser requests; reject unapproved hosts/schemes, including external resource requests.
+- [x] Use finite navigation/action timeouts and always close page/context/browser resources in failure paths.
+- [x] Register the tool as read-only; validate structured results and recoverable errors.
+- [x] Confirm faulty versus corrected fixtures produce the expected difference; do not describe the bounded check as complete WCAG certification.
 Verification:
 npx playwright install chromium
 npm test -- tests/a11y/auditWcagRoute.test.ts
@@ -157,6 +157,8 @@ npm run lint
 Expected: Real browser tests detect the intended defects, corrected fixtures pass those checks, and unauthorized redirects/requests are blocked.
 
 Commit: feat(hw2): add local route accessibility audit tool
+
+Verification notes: typecheck, lint and test (32 passed) succeeded with real headless Chromium. Redirect, subresource, fetch and WebSocket requests to an unlisted origin reached that server 0 times. Browser processes exit slowly on the development machine (4 to 30 seconds), so an audit returns after at most 1 second of shutdown and Playwright finishes closing the browser in the background.
 T05 — Generate narrow accessibility patch previews
 Status: Pending
 Prerequisites: T04
@@ -390,4 +392,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T04 — Implement real local Playwright accessibility auditing.
+Current next task: T05 — Generate narrow accessibility patch previews.
