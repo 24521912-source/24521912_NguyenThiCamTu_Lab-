@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { isStepCount, ToolLoopAgent } from 'ai';
 import { chromium } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { SERVER_INFO } from '../src/index.ts';
+import { SERVER_INFO } from '../src/mcp/contracts.ts';
 
 // Guards the compatibility table in Project_rules.md against silent dependency drift.
 describe('installed SDK contract', () => {

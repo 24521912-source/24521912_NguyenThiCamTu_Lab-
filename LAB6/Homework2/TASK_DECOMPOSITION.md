@@ -34,7 +34,7 @@ The trusted host previews a deterministic patch, displays the exact diff, obtain
 3. Task overview
 ID	Task	Prerequisites	Status	Proposed commit
 T01	Verify workspace, bootstrap TypeScript and project rules	None	Done	chore(hw2): initialize strict TypeScript project and planning docs
-T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Pending	feat(hw2): establish typed MCP server and client infrastructure
+T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Done	feat(hw2): establish typed MCP server and client infrastructure
 T03	Implement read-only credential and env scanning	T02	Pending	feat(hw2): add scoped and redacted secret scanning tool
 T04	Implement real local Playwright accessibility auditing	T02	Pending	feat(hw2): add local route accessibility audit tool
 T05	Generate narrow accessibility patch previews	T04	Pending	feat(hw2): generate deterministic accessibility patch previews
@@ -83,7 +83,7 @@ Commit: chore(hw2): initialize strict TypeScript project and planning docs
 
 Verification notes: Checked on 2026-12-24 with Node 24.14.0 and npm 11.9.0 on branch main. typecheck, lint, test (3 passed) and build succeeded. SDK findings are in Project_rules.md section 11. AGENTS.md exists locally and is not committed, by the owner's decision.
 T02 — Establish MCP STDIO transport, schemas and tool infrastructure
-Status: Pending
+Status: Done
 Prerequisites: T01
 
 Objective: Provide real MCP SDK infrastructure and reusable runtime validation before implementing the three tools.
@@ -91,12 +91,12 @@ Objective: Provide real MCP SDK infrastructure and reusable runtime validation b
 Affected paths: package.json, package-lock.json, src/mcp/server.ts, src/mcp/client.ts, src/mcp/contracts.ts, src/mcp/results.ts, src/security/projectRoot.ts, src/index.ts, tests/mcp/transport.test.ts, tests/security/projectRoot.test.ts
 
 Work and acceptance criteria:
-- [ ] Pin the documented compatible MCP SDK and Zod v4 dependencies; use the actual supported registerTool API, not a fake protocol.
-- [ ] Connect a real local client and server through STDIO; startup and diagnostic logs go to stderr, never protocol stdout.
-- [ ] Establish typed Zod input/output contracts, validated structuredContent, matching text content and recoverable isError responses.
-- [ ] Define canonical authorized root and shared path checks; reject traversal, unauthorized absolute paths, escapes via symlinks/junctions and invalid filesystem targets.
-- [ ] Establish read-only versus mutating tool annotation conventions; verify exact lecture-required permission annotation before registering the mutating tool.
-- [ ] Test client/server initialization, listing, clean shutdown and errors; do not advertise unfinished tool implementations as working.
+- [x] Pin the documented compatible MCP SDK and Zod v4 dependencies; use the actual supported registerTool API, not a fake protocol.
+- [x] Connect a real local client and server through STDIO; startup and diagnostic logs go to stderr, never protocol stdout.
+- [x] Establish typed Zod input/output contracts, validated structuredContent, matching text content and recoverable isError responses.
+- [x] Define canonical authorized root and shared path checks; reject traversal, unauthorized absolute paths, escapes via symlinks/junctions and invalid filesystem targets.
+- [x] Establish read-only versus mutating tool annotation conventions; verify exact lecture-required permission annotation before registering the mutating tool.
+- [x] Test client/server initialization, listing, clean shutdown and errors; do not advertise unfinished tool implementations as working.
 Verification:
 npm run typecheck
 npm run lint
@@ -105,6 +105,8 @@ npm run build
 Expected: Actual client/server handshake succeeds; scope escapes are rejected; stdout contains only MCP protocol traffic.
 
 Commit: feat(hw2): establish typed MCP server and client infrastructure
+
+Verification notes: typecheck, lint, test (20 passed) and build succeeded. The transport tests start the real server process and negotiate 2026-07-28. No tool is registered yet.
 T03 — Implement read-only credential and env scanning
 Status: Pending
 Prerequisites: T02
@@ -386,4 +388,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T02 — Establish MCP STDIO transport, schemas and tool infrastructure.
+Current next task: T03 — Implement read-only credential and env scanning.
