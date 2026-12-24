@@ -45,7 +45,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 
 ## T05. Signed direct media and post creation
 - Status: Blocked
-- Notes: 2026-12-24. The code is complete and 106 tests pass, including the real Cloudinary SDK for signing and for lookups against a local stand-in. Blocker: no Cloudinary credentials are configured, so the required real upload smoke check has not run. Fill `CLOUDINARY_*` in `apps/api/.env` to finish it.
+- Notes: 2026-12-24. The code is complete and 105 tests pass, including the real Cloudinary SDK for signing and for lookups against a local stand-in. Blocker: no Cloudinary credentials are configured, so the required real upload smoke check has not run. Fill `CLOUDINARY_*` in `apps/api/.env` to finish it.
 - Objective: Sign direct uploads and persist only verified media references.
 - Files: apps/api media and post modules, packages/contracts
 - Prerequisites: T04, an authorized storage provider
@@ -54,7 +54,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(media): add verified direct uploads and posts
 
 ## T06. Atomic petition and realtime pipeline
-- Status: Pending
+- Status: Completed
+- Notes: 2026-12-24. 48 API tests pass on a real temporary replica set (40 simultaneous signers, 10 copies of one request, rollback, burst batching, publish retry). Live check with the real Pusher app and a local replica set: 30 simultaneous requests from 25 accounts gave count 25, 25 signatures and 26 validated deltas, about 0.6 s after commit.
 - Objective: Add the idempotent demo petition and publish Change Stream deltas through Pusher.
 - Files: apps/api petition and realtime modules, packages/contracts
 - Prerequisites: T04, a MongoDB replica set, a Pusher app

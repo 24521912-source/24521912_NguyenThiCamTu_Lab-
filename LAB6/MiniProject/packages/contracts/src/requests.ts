@@ -70,3 +70,7 @@ export type Snapshot = z.infer<typeof snapshotSchema>;
 /** GET /api/v2/dossiers/:id */
 export const dossierDetailSchema = z.object({ dossier: dossierSchema, posts: z.array(postSchema) });
 export type DossierDetail = z.infer<typeof dossierDetailSchema>;
+
+/** POST /api/v2/petition/sign. One signature per account; signing again changes nothing. */
+export const signPetitionResponseSchema = z.object({ petition: petitionSchema, alreadySigned: z.boolean() });
+export type SignPetitionResponse = z.infer<typeof signPetitionResponseSchema>;

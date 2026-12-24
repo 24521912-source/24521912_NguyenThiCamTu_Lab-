@@ -3,6 +3,7 @@ import { createFirebaseTokenVerifier } from './auth.ts';
 import { connectDatabase, disconnectDatabase } from './database.ts';
 import { loadServerConfig } from './env.ts';
 import { createCloudinaryMediaService } from './media.ts';
+import { createPusherPublisher, startChangeFeed } from './realtime.ts';
 
 const config = loadServerConfig();
 
@@ -13,6 +14,9 @@ await connectDatabase(config.MONGODB_URI).catch((error: unknown) => {
 });
 
 if (!config.storage) console.warn('CLOUDINARY_* is not set: media uploads are disabled.');
+if (!config.pusher) console.warn('PUSHER_* is not set: live updates are disabled.');
+
+const feed = config.pusher && (await startChangeFeed(createPusherPublisher(config.pusher)));
 
 const app = createApp({
   clientOrigin: config.CLIENT_ORIGIN,
@@ -27,7 +31,11 @@ const server = app.listen(config.PORT, config.HOST, (error?: Error) => {
 });
 
 function shutdown() {
-  server.close(() => void disconnectDatabase().then(() => process.exit(0)));
+  server.close(async () => {
+    await feed?.close();
+    await disconnectDatabase();
+    process.exit(0);
+  });
 }
 
 process.once('SIGINT', shutdown);
