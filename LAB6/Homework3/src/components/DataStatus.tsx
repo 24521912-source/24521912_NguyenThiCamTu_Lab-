@@ -1,28 +1,42 @@
-import type { ConnectionStatus } from '../data/realtimeRepository.ts';
+import type { ConnectionStatus, TrackerSource } from '../data/realtimeRepository.ts';
 import { plural } from '../lib/format.ts';
 
 interface DataStatusProps {
   status: ConnectionStatus;
-  isLive: boolean;
+  kind: TrackerSource['kind'];
+  hasLoaded: boolean;
   rejectedCount: number;
-  onRetry?: () => void;
+  onRetry: () => void;
 }
 
-const LIVE_MESSAGES: Record<ConnectionStatus, string> = {
-  loading: 'Loading match data…',
-  connected: 'Connected. Updates appear automatically.',
-  disconnected: 'Connection lost. Showing the last data received while reconnecting.',
-  error: 'Match data could not be loaded.',
+const CONNECTED_MESSAGES: Record<TrackerSource['kind'], string> = {
+  demo: 'Demo mode. Local sample data, no live connection.',
+  emulator: 'Connected to a local test database. Updates appear automatically.',
+  live: 'Connected. Updates appear automatically.',
 };
 
-export function DataStatus({ status, isLive, rejectedCount, onRetry }: DataStatusProps) {
-  const message =
-    status === 'connected' && !isLive ? 'Demo mode. Local sample data, no live connection.' : LIVE_MESSAGES[status];
+function describeStatus({ status, kind, hasLoaded }: DataStatusProps): string {
+  switch (status) {
+    case 'loading':
+      return 'Loading match data…';
+    case 'connected':
+      return CONNECTED_MESSAGES[kind];
+    case 'disconnected':
+      return hasLoaded
+        ? 'Connection lost. Showing the last data received while reconnecting.'
+        : 'Cannot reach the match data service. Still trying to connect.';
+    case 'error':
+      return hasLoaded ? 'Updates stopped. Showing the last data received.' : 'Match data could not be loaded.';
+  }
+}
+
+export function DataStatus(props: DataStatusProps) {
+  const { status, rejectedCount, onRetry } = props;
 
   return (
     <div className="data-status" data-status={status}>
-      <p role="status">{message}</p>
-      {status === 'error' && onRetry && (
+      <p role="status">{describeStatus(props)}</p>
+      {status === 'error' && (
         <button type="button" onClick={onRetry}>
           Try again
         </button>

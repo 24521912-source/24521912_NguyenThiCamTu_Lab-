@@ -86,7 +86,7 @@ button:hover {
   background: #0a2a20;
 }
 
-button:disabled {
+button[aria-disabled='true'] {
   border-color: var(--line);
   background: var(--page);
   color: var(--muted);
@@ -125,6 +125,14 @@ button:disabled {
 .data-status[data-status='disconnected'],
 .data-status[data-status='error'] {
   border-color: var(--loss);
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
 }
 
 .dashboard {

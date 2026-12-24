@@ -20,7 +20,7 @@ T04	Implement and test current losing streak calculation	Done	T03
 T05	Implement and test standings and rank movement	Done	T03
 T06	Build accessible responsive dashboard	Done	T04, T05
 T07	Configure one shared realtime data service	Done	T03, T06
-T08	Integrate realtime subscription and reaction stories	Pending	T06, T07
+T08	Integrate realtime subscription and reaction stories	Done	T06, T07
 T09	Add Sentry monitoring and Core Web Vitals	Pending	T08
 T10	Add E2E tests and GitHub Actions quality gates	Pending	T09
 T11	Deploy and verify the public application	Pending	T10
@@ -210,7 +210,8 @@ Run the selected provider's documented emulator/security commands after selectio
 
 Proposed commit: feat(hw3): configure authorized shared realtime data service
 T08 — Integrate realtime subscription and reaction stories
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint, test (93 tests) and build pass. Environment used: local Firestore emulator with two separate Chromium contexts. Both clients received a loss (streak 4 to 5, rank 9 to 10), a correction (streak 0) and a win (rank 7). One client went offline, reported it, and caught up after reconnecting. A stale resend wrote 0 records, and a 100-step burst left 105 unique stories with no duplicates and an unchanged streak. The live project is not verified yet (T11).
 Objective: Drive the dashboard from validated live updates with correct synchronization and lifecycle management.
 Prerequisites: T06, T07.
 
