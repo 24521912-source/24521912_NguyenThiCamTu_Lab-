@@ -114,7 +114,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(mcp): add bounded audit server
 
 ## T12. Bounded agent with patch approval
-- Status: Pending
+- Status: Blocked
+- Notes: Code complete, based on the Homework 2 agent (AI SDK 7: ToolLoopAgent, isStepCount(15) and one budget across approvals). Typecheck, lint and build pass; npm test passes 268 tests with 1 skipped. They use a mocked model with the real MCP server and browser, and cover approval of the exact diff, denial, forged, stale, replayed and changed patches, direct MCP calls and the 15-step limit. A scripted-model run against the running app finished with no change needed, and the demo run denied every patch without an interactive terminal. Outstanding: one real model run needs GEMINI_API_KEY and GEMINI_MODEL in packages/audit-agent/.env; then run npm run agent:smoke.
 - Objective: Connect the MCP tools to a ToolLoopAgent with a 15-step limit and a trusted approval CLI.
 - Files: packages/audit-agent
 - Prerequisites: T11, an authorized model provider for the real run

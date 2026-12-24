@@ -10,7 +10,7 @@ export default defineConfig({
       {
         extends: true,
         // These tests start real server processes and a real headless browser.
-        test: { name: 'mcp', include: ['packages/mcp-audit-server/tests/**/*.test.ts'], testTimeout: 60_000, hookTimeout: 60_000 },
+        test: { name: 'audit', include: ['packages/{mcp-audit-server,audit-agent}/tests/**/*.test.ts'], testTimeout: 60_000, hookTimeout: 60_000 },
       },
       {
         extends: true,

@@ -1,0 +1,16 @@
+{
+  "name": "@s3t/audit-agent",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/provider": "^4.0.43",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@s3t/mcp-audit-server": "*",
+    "ai": "^7.1.20"
+  }
+}
