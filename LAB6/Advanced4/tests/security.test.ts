@@ -3,8 +3,8 @@ import { createApp } from '../server/app.ts';
 import type { Config } from '../server/config.ts';
 import { bearer, serve, testConfig } from './helpers.ts';
 
-const DEV = 'http://127.0.0.1:5173';
-const OWN = 'http://127.0.0.1:4400';
+const DEV = 'http://127.0.0.1:5640';
+const OWN = 'http://127.0.0.1:4640';
 const start = (overrides: Partial<Config> = {}) => serve(createApp(testConfig({ corsOrigins: [DEV], ...overrides })));
 
 describe('security headers', () => {
@@ -77,7 +77,7 @@ describe('CORS', () => {
     expect(response.headers.has('access-control-allow-credentials')).toBe(false);
   });
 
-  it.each(['https://evil.example', 'null', 'http://127.0.0.1:5174', 'https://127.0.0.1:5173', `${DEV}.evil.example`])(
+  it.each(['https://evil.example', 'null', 'http://127.0.0.1:5641', 'https://127.0.0.1:5640', `${DEV}.evil.example`])(
     'refuses %s, even with a valid token',
     async (origin) => {
       const base = await start();

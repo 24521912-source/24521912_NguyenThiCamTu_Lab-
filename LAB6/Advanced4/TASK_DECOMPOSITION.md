@@ -62,7 +62,7 @@ UI behavior and accessibility rules instead.
 | T07 | Security headers and CORS | Done |
 | T08 | Synthetic token stream endpoint | Done |
 | T09 | Token batcher and stream client | Done |
-| T10 | Accessible web UI | Pending |
+| T10 | Accessible web UI | Done |
 | T11 | Browser and accessibility tests | Pending |
 | T12 | Before/after responsiveness measurement | Pending |
 | T13 | Deployment check and final documentation | Pending |
@@ -228,7 +228,7 @@ UI behavior and accessibility rules instead.
 
 ### T10 - Accessible web UI
 
-- Status: Pending
+- Status: Done
 - Objective: Build the sign-in, upload and streaming views and serve them from Express.
 - Files: `web/index.html`, `web/src/main.tsx`, `web/src/App.tsx`,
   `web/src/UploadPanel.tsx`, `web/src/StreamPanel.tsx`, `web/src/styles.css`,
@@ -244,6 +244,15 @@ UI behavior and accessibility rules instead.
   - The production page loads with no CSP violation.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
   then a manual check of the locally served production build
+- Verification notes: lint, typecheck, test (130 tests) and build pass. The production
+  build was checked in Chromium at 1000 px light and 320 px dark: sign-in, upload, publish
+  and streaming work, nothing overflows, and there is no CSP violation. The first build
+  caused one (`script-src eval`): Zod probes for eval when the first object schema is
+  created, before the `jitless` setting was applied. `web/src/zod.ts` now applies it
+  first. The development mode was checked across origins. Files added to the list:
+  `web/src/api.ts`, `web/src/zod.ts`, `web/public/favicon.svg`; `eslint.config.js` and
+  `tsconfig.json` changed for React. The default ports are now 4640 and 5640, because 4400
+  and 5173 are used by other exercises.
 - Commit: `feat(web): add accessible upload and streaming interface`
 
 ### T11 - Browser and accessibility tests

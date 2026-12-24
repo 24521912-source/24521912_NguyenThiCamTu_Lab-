@@ -10,7 +10,7 @@ const valid = () => ({ API_USERS: `alice:editor:${token()},carol:viewer:${token(
 describe('loadConfig', () => {
   it('applies local defaults', () => {
     const config = loadConfig(valid());
-    expect(config).toMatchObject({ host: '127.0.0.1', port: 4400, corsOrigins: [], hstsMode: 'off' });
+    expect(config).toMatchObject({ host: '127.0.0.1', port: 4640, corsOrigins: [], hstsMode: 'off' });
     expect(config.users.map(({ id, role }) => ({ id, role }))).toEqual([
       { id: 'alice', role: 'editor' },
       { id: 'carol', role: 'viewer' },
@@ -50,8 +50,8 @@ describe('loadConfig', () => {
   );
 
   it('accepts exact origins', () => {
-    const config = loadConfig({ ...valid(), CORS_ORIGINS: 'http://localhost:5173, https://app.example.com' });
-    expect(config.corsOrigins).toEqual(['http://localhost:5173', 'https://app.example.com']);
+    const config = loadConfig({ ...valid(), CORS_ORIGINS: 'http://localhost:5640, https://app.example.com' });
+    expect(config.corsOrigins).toEqual(['http://localhost:5640', 'https://app.example.com']);
   });
 
   it('allows HSTS only with an https origin', () => {

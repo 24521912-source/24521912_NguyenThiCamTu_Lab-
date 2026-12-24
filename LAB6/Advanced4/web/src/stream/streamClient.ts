@@ -1,8 +1,5 @@
-import { z } from 'zod';
 import type { StreamEvent } from '../../../server/stream.ts';
-
-// Zod otherwise probes for eval support, which the content security policy blocks and reports.
-z.config({ jitless: true });
+import { z } from '../zod.ts';
 
 const eventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('token'), index: z.number().int().min(0), text: z.string() }),

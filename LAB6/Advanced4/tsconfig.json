@@ -16,7 +16,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
   "include": ["server", "web", "tests", "e2e", "scripts", "*.config.ts"],
   "exclude": ["node_modules", "dist"]

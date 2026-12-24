@@ -32,8 +32,8 @@ const splitList = (value: string) =>
 const envSchema = z
   .object({
     HOST: z.string().min(1).default('127.0.0.1'),
-    PORT: z.coerce.number().int().min(1).max(65535).default(4400),
-    PUBLIC_ORIGIN: originSchema.default('http://127.0.0.1:4400'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4640),
+    PUBLIC_ORIGIN: originSchema.default('http://127.0.0.1:4640'),
     CORS_ORIGINS: z.string().default('').transform(splitList).pipe(z.array(originSchema)),
     API_USERS: z
       .string()
