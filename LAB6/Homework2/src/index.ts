@@ -15,7 +15,7 @@ try {
   process.exit(1);
 }
 
-const handle = serveStdio(() => createServer(), {
+const handle = serveStdio(() => createServer({ root }), {
   onerror: (error) => console.error(`[ERROR] transport: ${error.message}`),
 });
 console.error(`[INFO] webdev-qa-server ready on stdio (root: ${path.basename(root)})`);

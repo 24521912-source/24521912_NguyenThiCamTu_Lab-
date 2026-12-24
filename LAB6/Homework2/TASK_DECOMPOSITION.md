@@ -35,7 +35,7 @@ The trusted host previews a deterministic patch, displays the exact diff, obtain
 ID	Task	Prerequisites	Status	Proposed commit
 T01	Verify workspace, bootstrap TypeScript and project rules	None	Done	chore(hw2): initialize strict TypeScript project and planning docs
 T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Done	feat(hw2): establish typed MCP server and client infrastructure
-T03	Implement read-only credential and env scanning	T02	Pending	feat(hw2): add scoped and redacted secret scanning tool
+T03	Implement read-only credential and env scanning	T02	Done	feat(hw2): add scoped and redacted secret scanning tool
 T04	Implement real local Playwright accessibility auditing	T02	Pending	feat(hw2): add local route accessibility audit tool
 T05	Generate narrow accessibility patch previews	T04	Pending	feat(hw2): generate deterministic accessibility patch previews
 T06	Enforce exact human-approved patch mutation	T05	Pending	feat(hw2): enforce one-time authorization for patch application
@@ -108,7 +108,7 @@ Commit: feat(hw2): establish typed MCP server and client infrastructure
 
 Verification notes: typecheck, lint, test (20 passed) and build succeeded. The transport tests start the real server process and negotiate 2026-07-28. No tool is registered yet.
 T03 — Implement read-only credential and env scanning
-Status: Pending
+Status: Done
 Prerequisites: T02
 
 Objective: Register and implement scan_env_secrets with AST/regex scanning, Git awareness, scope restrictions and redacted output.
@@ -116,14 +116,14 @@ Objective: Register and implement scan_env_secrets with AST/regex scanning, Git 
 Affected paths: src/tools/scanEnvSecrets.ts, src/scanner/astScan.ts, src/scanner/patterns.ts, src/scanner/gitEnvStatus.ts, src/scanner/redaction.ts, src/security/projectRoot.ts, src/mcp/contracts.ts, src/mcp/server.ts, tests/scanner/scanEnvSecrets.test.ts, tests/fixtures/secrets/
 
 Work and acceptance criteria:
-- [ ] Use AST inspection for supported JS/TS sources and bounded regex matching for relevant text/config files.
-- [ ] Detect likely hardcoded credentials, unmasked tokens and tracked/unignored sensitive env configurations.
-- [ ] Use read-only Git operations with restricted arguments and no shell interpolation; handle placeholder-only env examples without false exposure claims.
-- [ ] Skip dependency, build, binary and oversized files; follow canonical-root restrictions and reject escaping symlinks.
-- [ ] Return validated findings with project-relative path, line, category, severity and redacted evidence.
-- [ ] Never include full secrets, raw private source or sensitive values in responses/logs or model context.
-- [ ] Use synthetic dummy fixtures and temporary Git repositories; test expected positives, benign placeholders, redaction, skip rules and no writes.
-- [ ] Register the tool with its read-only annotation and schema-valid success/error responses.
+- [x] Use AST inspection for supported JS/TS sources and bounded regex matching for relevant text/config files.
+- [x] Detect likely hardcoded credentials, unmasked tokens and tracked/unignored sensitive env configurations.
+- [x] Use read-only Git operations with restricted arguments and no shell interpolation; handle placeholder-only env examples without false exposure claims.
+- [x] Skip dependency, build, binary and oversized files; follow canonical-root restrictions and reject escaping symlinks.
+- [x] Return validated findings with project-relative path, line, category, severity and redacted evidence.
+- [x] Never include full secrets, raw private source or sensitive values in responses/logs or model context.
+- [x] Use synthetic dummy fixtures and temporary Git repositories; test expected positives, benign placeholders, redaction, skip rules and no writes.
+- [x] Register the tool with its read-only annotation and schema-valid success/error responses.
 Verification:
 npm test -- tests/scanner/scanEnvSecrets.test.ts
 npm run typecheck
@@ -131,6 +131,8 @@ npm run lint
 Expected: Synthetic defects are detected; full dummy secret values do not appear in returned findings; excluded files and outside-root targets are not scanned.
 
 Commit: feat(hw2): add scoped and redacted secret scanning tool
+
+Verification notes: typecheck, lint and test (25 passed) succeeded. The scanner tests build synthetic values and Git repositories at runtime in temporary folders, so tests/fixtures/secrets/ was not needed and no secret-shaped text is committed.
 T04 — Implement real local Playwright accessibility auditing
 Status: Pending
 Prerequisites: T02
@@ -388,4 +390,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T03 — Implement read-only credential and env scanning.
+Current next task: T04 — Implement real local Playwright accessibility auditing.
