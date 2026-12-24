@@ -1,5 +1,6 @@
 import { useAuth } from './auth/useAuth';
 import { AuthForm } from './components/AuthForm';
+import { EvidenceUploadForm } from './components/EvidenceUploadForm';
 import { Header } from './components/Header';
 import { PostFeed } from './components/PostFeed';
 import { StoriesCarousel } from './components/StoriesCarousel';
@@ -7,7 +8,7 @@ import { usePosts } from './hooks/usePosts';
 
 export default function App() {
   const auth = useAuth();
-  const { posts, status, retry } = usePosts();
+  const { posts, pending, status, retry, submitEvidence } = usePosts();
 
   return (
     <>
@@ -27,8 +28,9 @@ export default function App() {
               </p>
             )}
             {auth.status === 'signed-out' && <AuthForm />}
+            {auth.status === 'signed-in' && <EvidenceUploadForm pending={pending} onSubmit={submitEvidence} />}
           </div>
-          <PostFeed posts={posts} status={status} onRetry={retry} />
+          <PostFeed posts={posts} pending={pending} status={status} onRetry={retry} />
         </div>
       </main>
     </>

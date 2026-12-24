@@ -9,8 +9,8 @@ import { usePosts } from '../hooks/usePosts';
 import { makePost } from './fixtures';
 
 function Feed() {
-  const { posts, status, retry } = usePosts();
-  return <PostFeed posts={posts} status={status} onRetry={retry} />;
+  const { posts, pending, status, retry } = usePosts();
+  return <PostFeed posts={posts} pending={pending} status={status} onRetry={retry} />;
 }
 
 const mockFetch = (...responses: (() => Promise<Response>)[]) => {

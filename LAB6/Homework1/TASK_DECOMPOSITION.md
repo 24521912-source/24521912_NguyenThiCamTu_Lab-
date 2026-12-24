@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 8/12
+- Current progress: 9/12
 - Status: In progress
 
 ## Technology Stack
@@ -45,7 +45,7 @@
 | T06 | Stories and evidence feed UI | Completed |
 | T07 | Signed media upload API | Completed |
 | T08 | Authenticated post creation API | Completed |
-| T09 | Direct upload and optimistic UI | Pending |
+| T09 | Direct upload and optimistic UI | Completed |
 | T10 | Pusher realtime synchronization | Pending |
 | T11 | Automated testing and CI | Pending |
 | T12 | Final documentation and verification | Pending |
@@ -571,7 +571,9 @@ npm run test
 npm run dev
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (97 tests). Progress, rollback, retry and double-submit behaviour are tested with a hand-driven XMLHttpRequest and a mocked API. A live upload to Cloudinary is not verified because no account was available.
 
 **Commit**
 
