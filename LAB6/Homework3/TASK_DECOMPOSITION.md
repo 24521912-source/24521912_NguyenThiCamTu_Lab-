@@ -14,7 +14,7 @@ Planning assumptions
 Task overview
 ID	Task	Status	Dependencies
 T01	Inspect repository and establish project documentation	Done	None
-T02	Establish React 19 and strict TypeScript toolchain	Pending	T01
+T02	Establish React 19 and strict TypeScript toolchain	Done	T01
 T03	Define validated domain contracts and demo fixtures	Pending	T02
 T04	Implement and test current losing streak calculation	Pending	T03
 T05	Implement and test standings and rank movement	Pending	T03
@@ -54,7 +54,8 @@ Get-Content TASK_DECOMPOSITION.md
 git diff --check
 Proposed commit: docs(hw3): establish implementation plan and project rules
 T02 — Establish React 19 and strict TypeScript toolchain
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint, test (1 smoke test) and build pass. The app rendered in a browser at the dev URL with no console errors. Installed: React 19.3.1, Vite 7.3.8, TypeScript 5.9.3, Vitest 4.1.12. Rollup is pinned to 4.70.2 because Windows Application Control blocked a newer native binary on this machine.
 Objective: Create or adapt the minimal application foundation with reliable build, lint, typecheck and unit-test commands.
 Prerequisites: T01; Node/npm version compatible with the installed Vite and other dependencies.
 
