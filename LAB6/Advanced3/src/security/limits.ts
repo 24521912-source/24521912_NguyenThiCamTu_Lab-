@@ -8,4 +8,7 @@ export const LIMITS = {
   changedFiles: 100,
   reviewFindings: 20,
   commentChars: 30_000,
+  toolCalls: 6,
+  synthesisMs: 120_000,
+  outputTokens: 4_096,
 } as const;

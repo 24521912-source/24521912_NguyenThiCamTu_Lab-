@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { LIMITS } from '../security/limits.ts';
-import { safeText, shaSchema } from './evidence.ts';
+import { metricSchema, safeText, shaSchema } from './evidence.ts';
 
 export const CATEGORIES = ['accessibility', 'performance', 'change'] as const;
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
@@ -32,7 +32,10 @@ export const findingSchema = z.strictObject({
 export const reviewSchema = z.strictObject({
   headSha: shaSchema,
   model: z.string().regex(/^[\w.-]{1,60}$/),
+  metrics: z.array(metricSchema).max(2),
   findings: z.array(findingSchema).max(LIMITS.reviewFindings),
+  /** Findings above the row limit. The least severe ones are left out. */
+  omittedFindings: z.int().nonnegative(),
   /** Model claims that did not match the evidence. */
   rejectedClaims: z.int().nonnegative(),
 });

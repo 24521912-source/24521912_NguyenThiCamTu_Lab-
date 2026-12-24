@@ -100,7 +100,8 @@ Acceptance: Structured bounded output; fixed repository and GitHub host; no call
 Verify: npm test -- tests/mcp-tools.test.ts
 Commit: feat(mcp): expose read-only review evidence tools
 T10: Gemini synthesis and Markdown report
-Status: Pending
+Status: Blocked (live check)
+Verification notes: Mocked part done: synthesize.test.ts and markdown.test.ts pass (25 tests); the full suite (111 tests), typecheck, lint and build pass. The installed @google/genai also sent the expected request to a local stand-in server. Blocked: npm run smoke:gemini needs the API key and tunnel from T05, so no real model answer was checked.
 Objective: Turn evidence into validated findings and a review table.
 Files: src/review/synthesize.ts, src/review/validate.ts, src/review/markdown.ts, scripts/review.ts, tests/synthesize.test.ts, tests/markdown.test.ts
 Prerequisites: T05, T09
