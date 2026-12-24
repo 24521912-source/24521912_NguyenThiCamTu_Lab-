@@ -61,7 +61,7 @@ UI behavior and accessibility rules instead.
 | T06 | Media ownership and publication | Done |
 | T07 | Security headers and CORS | Done |
 | T08 | Synthetic token stream endpoint | Done |
-| T09 | Token batcher and stream client | Pending |
+| T09 | Token batcher and stream client | Done |
 | T10 | Accessible web UI | Pending |
 | T11 | Browser and accessibility tests | Pending |
 | T12 | Before/after responsiveness measurement | Pending |
@@ -210,7 +210,7 @@ UI behavior and accessibility rules instead.
 
 ### T09 - Token batcher and stream client
 
-- Status: Pending
+- Status: Done
 - Objective: Batch chunks per animation frame without losing or reordering text.
 - Files: `web/src/stream/tokenBatcher.ts`, `web/src/stream/streamClient.ts`,
   `tests/token-batcher.test.ts`, `tests/stream-client.test.ts`
@@ -221,6 +221,9 @@ UI behavior and accessibility rules instead.
   - Cancellation removes the scheduled callback and ignores later chunks.
   - The client handles events split across network chunks and validates them with Zod.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- token-batcher stream-client`
+- Verification notes: lint, typecheck and test token-batcher stream-client (17 tests)
+  pass. The batcher tests use a controlled animation frame; the client tests include three
+  runs against the real Express endpoint.
 - Commit: `feat(stream): batch tokens per animation frame`
 
 ### T10 - Accessible web UI
