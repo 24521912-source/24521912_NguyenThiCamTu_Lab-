@@ -11,6 +11,8 @@ Checked on 2026-12-24 with Windows 11 and Node.js 24.14.0, after a clean `npm ci
 | `npm run test:e2e` | 9 passed, real headless Chromium |
 | `actionlint` 1.7.12 on both workflows | Passed |
 | Compiled server with production dependencies only | Started. No Origin: 403. Wrong Origin: 403. No token: 401. Valid request: 200 with three tools. |
+| Preview image | Built and started with the limits from `preview.ps1`, on port 4183 because 4173 was in use. `/`: 200. Unknown path: 404. |
+| Server image (`docker build .`) | Built and started. No Origin: 403. Wrong Origin: 403. No token: 401. Valid request: 200. |
 | GitHub read client | Read the metadata of one public run and one public pull request from the real API |
 | Gemini SDK request | The installed SDK sent the expected request to a local stand-in server |
 
@@ -30,7 +32,7 @@ Evidence from one local run on the preview page, served without the container:
 | Item | Reason | How to check |
 |---|---|---|
 | Gemini calls the MCP server, and `Origin` arrives | No API key and no public HTTPS address | `npm run smoke:gemini`, see [compatibility.md](compatibility.md) |
-| Preview container and server image | The local Docker engine did not start | `.\scripts\preview.ps1` and `docker build .` |
+| Evidence collected from the preview container | Port 4173 was in use during the container check | `.\scripts\preview.ps1 npm run collect` |
 | Both workflows on a pull request | Nothing was pushed. `workflow_run` needs the workflow on the default branch. | Push, then open a test PR |
 | Reading a real evidence artifact | Needs a workflow run | Same test PR |
 | Fork pull request without secrets | Needs a fork | PR from a fork, then read its run log |

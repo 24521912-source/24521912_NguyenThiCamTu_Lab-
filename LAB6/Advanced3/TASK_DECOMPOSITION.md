@@ -65,7 +65,7 @@ Verify: npm run smoke:gemini (real provider call)
 Commit: test(gemini): verify remote MCP compatibility
 T06: Disposable preview environment
 Status: Blocked (container run)
-Verification notes: Blocked: the Docker Desktop engine on this machine stays in the 'starting' state (HTTP 500), so no container was built or run. Checked without Docker: the preview server answers 200 and 404, preview.ps1 fails cleanly, and preview.sh removes the container after success and failure against a stub docker command.
+Verification notes: 2026-12-24: the image builds, and the container answers 200 and 404 with the user, capability, CPU, memory and process limits from preview.ps1, on port 4183. Still open: a full preview.ps1 run, because another process used port 4173. Checked earlier without Docker: the preview server answers 200 and 404, preview.ps1 fails cleanly, and preview.sh removes the container after success and failure against a stub docker command.
 Objective: Run the change under review in an isolated, resource-limited container.
 Files: preview/Dockerfile, preview/app/*, scripts/preview.ps1, scripts/preview.sh
 Prerequisites: T01; Docker Desktop locally or an agreed equivalent

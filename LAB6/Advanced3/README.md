@@ -2,7 +2,7 @@
 
 Lab 6, Advanced 3 (bonus homework 3). When a pull request changes this project, GitHub Actions opens the change in a throwaway preview, measures it in a real browser, and lets Gemini read the results through a remote MCP server. A separate job posts one review comment. A human still has to approve and merge.
 
-**State:** all local checks pass. The live parts (Gemini, the preview container, GitHub Actions, deployment) have not run yet. See [docs/verification.md](docs/verification.md).
+**State:** all local checks pass. Both containers build and run locally. The live parts (Gemini, GitHub Actions, deployment) have not run yet. See [docs/verification.md](docs/verification.md).
 
 ## How it works
 
