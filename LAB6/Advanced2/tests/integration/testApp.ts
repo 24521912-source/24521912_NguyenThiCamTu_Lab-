@@ -11,6 +11,7 @@ import { connectMongo, disconnectMongo } from '../../src/db/mongo.ts';
 import { connectPrisma } from '../../src/db/prismaClient.ts';
 import type { PrismaClient } from '../../src/generated/prisma/client.ts';
 import { findOrCreateUser } from '../../src/identity/userRepository.ts';
+import { createPusherPublisher } from '../../src/realtime/publisher.ts';
 import { testUrls } from './databases.ts';
 
 /** Stands in for Firebase: the token "uid:<uid>" proves the identity <uid>. Exists only in the tests. */
@@ -19,6 +20,9 @@ export const verifyTestToken: TokenVerifier = async (token) => {
   if (!uid) throw new Error('internal verifier detail');
   return uid;
 };
+
+/** The real Pusher SDK signs offline with placeholder credentials. Nothing is ever sent. */
+const signingOnly = createPusherPublisher({ appId: '1', key: 'test-key', secret: 'test-secret', cluster: 'mt1' });
 
 export interface TestUser {
   id: string;
@@ -34,7 +38,7 @@ export function useTestApp() {
     prisma = await connectPrisma(testUrls.runtime());
     await connectMongo(testUrls.mongo());
     await ensureContentIndexes();
-    app = createApp({ prisma, verifyToken: verifyTestToken });
+    app = createApp({ prisma, verifyToken: verifyTestToken, publisher: signingOnly });
   });
   afterAll(async () => {
     await disconnectMongo();

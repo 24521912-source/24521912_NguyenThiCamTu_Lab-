@@ -14,6 +14,20 @@ const EnvSchema = z
     path: ['FIREBASE_AUTH_EMULATOR_HOST'],
   });
 
+const PusherSchema = z
+  .object({
+    PUSHER_APP_ID: z.string().min(1),
+    PUSHER_KEY: z.string().min(1),
+    PUSHER_SECRET: z.string().min(1),
+    PUSHER_CLUSTER: z.string().min(1),
+  })
+  .transform((env) => ({
+    appId: env.PUSHER_APP_ID,
+    key: env.PUSHER_KEY,
+    secret: env.PUSHER_SECRET,
+    cluster: env.PUSHER_CLUSTER,
+  }));
+
 /** Error messages list variable names only, so values can never leak into logs. */
 function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.output<T> {
   const result = schema.safeParse(env);
@@ -25,5 +39,7 @@ function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.out
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
-  return parseEnv(EnvSchema, env);
+  // All blank: live updates are off. Some blank: a configuration error.
+  const usesPusher = Object.entries(env).some(([name, value]) => name.startsWith('PUSHER_') && value);
+  return { ...parseEnv(EnvSchema, env), pusher: usesPusher ? parseEnv(PusherSchema, env) : null };
 }

@@ -48,6 +48,13 @@ describe('environment', () => {
     expect(() => loadConfig({ ...valid, PORT: 'secret-value' })).not.toThrow(/secret-value/);
   });
 
+  it('accepts all Pusher values or none', () => {
+    const pusher = { PUSHER_APP_ID: '1', PUSHER_KEY: 'k', PUSHER_SECRET: 's', PUSHER_CLUSTER: 'c' };
+    expect(loadConfig({ ...valid, PUSHER_KEY: '' }).pusher).toBeNull();
+    expect(loadConfig({ ...valid, ...pusher }).pusher).toEqual({ appId: '1', key: 'k', secret: 's', cluster: 'c' });
+    expect(() => loadConfig({ ...valid, ...pusher, PUSHER_SECRET: '' })).toThrow(/PUSHER_SECRET$/);
+  });
+
   it('refuses the Auth Emulator, which accepts unsigned tokens, for a real project', () => {
     const emulator = { ...valid, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' };
     expect(() => loadConfig(emulator)).toThrow(/FIREBASE_AUTH_EMULATOR_HOST$/);

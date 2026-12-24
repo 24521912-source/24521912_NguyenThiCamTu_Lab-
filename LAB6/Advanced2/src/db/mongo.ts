@@ -11,3 +11,10 @@ export async function connectMongo(uri: string, dbName?: string): Promise<void> 
 export async function disconnectMongo(): Promise<void> {
   await mongoose.disconnect();
 }
+
+/** The driver's view of the connected database, for Change Streams. */
+export function mongoDb(): mongoose.mongo.Db {
+  const { db } = mongoose.connection;
+  if (!db) throw new Error('MongoDB is not connected.');
+  return db;
+}

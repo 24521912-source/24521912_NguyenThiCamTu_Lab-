@@ -29,7 +29,7 @@ T06	Audited role administration	Completed
 T07	MongoDB models and indexes	Completed
 T08	Content API with deduplication	Completed
 T09	Cross-database moderation and reconciliation	Completed
-T10	Change Streams to Pusher	Pending
+T10	Change Streams to Pusher	Completed
 T11	Live feed client and end-to-end checks	Pending
 T12	Final verification and documentation	Pending
 T01: Project baseline and tooling
@@ -164,7 +164,8 @@ Events carry a stable ID and contain no private fields.
 Hidden content is removed from the feed.
 A resume token is saved only after successful publishing.
 Verification: npm test, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test (13 tests) and build pass; test:integration passes with 101 tests, 9 of them for this task, in two runs. The Change Stream is real in these tests; the Pusher service is replaced by a list of sent events, so delivery through Pusher is not verified here. Verified against MongoDB: insert, hide, restore and delete events, one listener per process, resuming after a restart and after a killed cursor, and repeating an event with the same ID after a failed publish while the position stays unsaved. Losing the oplog history is only simulated, because the local oplog is too young. The tests found two defects before the commit: the first start repeated the latest existing write, because the start time is inclusive, and a document without dates raised a TypeError that was not treated as invalid and blocked the stream. Delivery is at least once; with several server processes each one publishes every event, and clients merge by ID. src/routes/realtime.ts was added, because the feed channel is private and needs feed:read.
 Commit: feat(realtime): publish change stream events to Pusher
 T11: Live feed client and end-to-end checks
 Objective: Show the feed and apply live events without duplicates.
