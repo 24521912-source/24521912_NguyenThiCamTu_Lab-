@@ -17,7 +17,7 @@ T01	Inspect repository and establish project documentation	Done	None
 T02	Establish React 19 and strict TypeScript toolchain	Done	T01
 T03	Define validated domain contracts and demo fixtures	Done	T02
 T04	Implement and test current losing streak calculation	Done	T03
-T05	Implement and test standings and rank movement	Pending	T03
+T05	Implement and test standings and rank movement	Done	T03
 T06	Build accessible responsive dashboard	Pending	T04, T05
 T07	Configure one shared realtime data service	Pending	T03, T06
 T08	Integrate realtime subscription and reaction stories	Pending	T06, T07
@@ -130,7 +130,8 @@ npm run typecheck
 npm run lint
 Proposed commit: feat(hw3): calculate current losing streak from canonical matches
 T05 — Implement and test standings and rank movement
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint and test pass (67 tests, 22 of them for standings). Official ranks must be exactly 1..N. Tables without ranks use points, goal difference, goals scored, then team ID.
 Objective: Derive Man Dan FC's league position, rank movement and second-from-bottom status without hardcoding a rank.
 Prerequisites: T03.
 
