@@ -57,7 +57,7 @@ UI behavior and accessibility rules instead.
 | T02 | Strict toolchain and validated configuration | Done |
 | T03 | Express app with authentication and roles | Done |
 | T04 | Image signature detection | Done |
-| T05 | Guarded upload route | Pending |
+| T05 | Guarded upload route | Done |
 | T06 | Media ownership and publication | Pending |
 | T07 | Security headers and CORS | Pending |
 | T08 | Synthetic token stream endpoint | Pending |
@@ -134,7 +134,7 @@ UI behavior and accessibility rules instead.
 
 ### T05 - Guarded upload route
 
-- Status: Pending
+- Status: Done
 - Objective: Accept only authorized, bounded and decodable JPEG/PNG uploads.
 - Files: `server/media/upload.ts`, `server/media/store.ts`, `server/app.ts`,
   `tests/upload.test.ts`
@@ -148,6 +148,10 @@ UI behavior and accessibility rules instead.
   - Tests prove that every rejected request leaves storage empty.
   - Fixtures are harmless synthetic bytes.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- upload`
+- Verification notes: lint, typecheck and test upload (23 tests) pass, with images
+  generated in the tests. The unfinished requests in the tests show that 401 and 403 are
+  sent before the body arrives. `server/index.ts` also changed: a request must finish
+  within 60 seconds, so that slow uploads cannot hold the upload slots.
 - Commit: `feat(media): add bounded upload route with byte validation`
 
 ### T06 - Media ownership and publication
