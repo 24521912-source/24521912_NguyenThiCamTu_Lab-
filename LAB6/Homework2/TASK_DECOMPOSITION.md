@@ -39,7 +39,7 @@ T03	Implement read-only credential and env scanning	T02	Done	feat(hw2): add scop
 T04	Implement real local Playwright accessibility auditing	T02	Done	feat(hw2): add local route accessibility audit tool
 T05	Generate narrow accessibility patch previews	T04	Done	feat(hw2): generate deterministic accessibility patch previews
 T06	Enforce exact human-approved patch mutation	T05	Done	feat(hw2): enforce one-time authorization for patch application
-T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Pending	test(hw2): verify MCP tool discovery and secure protocol responses
+T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Done	test(hw2): verify MCP tool discovery and secure protocol responses
 T08	Connect tools to the agent and trusted approval host	T07	Pending	feat(hw2): connect MCP tools to the trusted agent approval host
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Pending	feat(hw2): enforce bounded agent execution and re-audit
 T10	Complete security regression and Playwright E2E verification	T09	Pending	test(hw2): add end-to-end and security regression coverage
@@ -211,7 +211,7 @@ Commit: feat(hw2): enforce one-time authorization for patch application
 
 Verification notes: typecheck, lint and tests/security (30 passed) succeeded. A grant is an HMAC-signed, single-use token bound to path, diff hash, source hash, session and a 60 second expiry. It travels in the MCP request _meta, outside the tool input schema. Without a key from the approval host, the server refuses every patch.
 T07 — Verify complete MCP protocol and tool integration
-Status: Pending
+Status: Done
 Prerequisites: T03, T04, T06
 
 Objective: Prove the three required implementations work as real tools over MCP rather than only direct function calls.
@@ -219,12 +219,12 @@ Objective: Prove the three required implementations work as real tools over MCP 
 Affected paths: src/mcp/server.ts, src/mcp/client.ts, src/mcp/contracts.ts, src/mcp/results.ts, tests/mcp/tools.integration.test.ts, tests/mcp/transport.test.ts
 
 Work and acceptance criteria:
-- [ ] Launch the actual server from the real MCP client and discover all three exact tool names.
-- [ ] Verify input and output schema contracts, read-only/mutation annotations, content and structuredContent through the protocol.
-- [ ] Invoke scanning and browser auditing on synthetic fixtures and check schema-consistent findings.
-- [ ] Verify malformed inputs and recoverable runtime errors use supported MCP error semantics; recoverable tool failures carry isError: true.
-- [ ] Verify a direct protocol call to the mutating tool without authorization cannot modify a fixture; verify the trusted one-use authorized path and replay rejection.
-- [ ] Verify protocol stdout isolation, graceful termination and resource cleanup.
+- [x] Launch the actual server from the real MCP client and discover all three exact tool names.
+- [x] Verify input and output schema contracts, read-only/mutation annotations, content and structuredContent through the protocol.
+- [x] Invoke scanning and browser auditing on synthetic fixtures and check schema-consistent findings.
+- [x] Verify malformed inputs and recoverable runtime errors use supported MCP error semantics; recoverable tool failures carry isError: true.
+- [x] Verify a direct protocol call to the mutating tool without authorization cannot modify a fixture; verify the trusted one-use authorized path and replay rejection.
+- [x] Verify protocol stdout isolation, graceful termination and resource cleanup.
 Verification:
 npm test -- tests/mcp
 npm run typecheck
@@ -233,6 +233,8 @@ npm run build
 Expected: All three registered tools are discoverable and callable through a real STDIO connection; errors cannot be mistaken for success.
 
 Commit: test(hw2): verify MCP tool discovery and secure protocol responses
+
+Verification notes: typecheck, lint, build and tests/mcp (10 passed) succeeded against the real server process. Invalid input, runtime failures and unapproved patch calls all return isError: true and the server keeps serving.
 T08 — Connect tools to the agent and trusted approval host
 Status: Pending
 Prerequisites: T07
@@ -396,4 +398,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T07 — Verify complete MCP protocol and tool integration.
+Current next task: T08 — Connect tools to the agent and trusted approval host.
