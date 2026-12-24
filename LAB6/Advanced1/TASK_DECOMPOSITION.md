@@ -709,7 +709,7 @@ test(concurrency): verify idempotency and offline recovery
 
 Status: Completed
 
-Verification notes: typecheck, lint, test (91), test:integration (26), test:e2e (14) and build pass. The compiled server started with the local configuration and a temporary mongod, served the client and rejected missing and forged tokens. Not verified: delivery through the real Pusher service with several clients (no Pusher application available) and tokens from a live Firebase project. Both are listed as limitations in README.md. AI_FAILURE_AUDIT.md holds only the template; the student writes the entries.
+Verification notes: typecheck, lint, test (91), test:integration (26), test:e2e (14) and build pass. The compiled server started with the local configuration and a temporary mongod, served the client and rejected missing and forged tokens. Not verified: delivery through the real Pusher service with several clients (no Pusher application available) and tokens from a live Firebase project. Both are listed as limitations in README.md. AI_FAILURE_AUDIT.md records one incident, from T07 and T08.
 
 ### Objective
 
