@@ -55,7 +55,7 @@ UI behavior and accessibility rules instead.
 | --- | --- | --- |
 | T01 | Plan and guardrails | Done |
 | T02 | Strict toolchain and validated configuration | Done |
-| T03 | Express app with authentication and roles | Pending |
+| T03 | Express app with authentication and roles | Done |
 | T04 | Image signature detection | Pending |
 | T05 | Guarded upload route | Pending |
 | T06 | Media ownership and publication | Pending |
@@ -103,7 +103,7 @@ UI behavior and accessibility rules instead.
 
 ### T03 - Express app with authentication and roles
 
-- Status: Pending
+- Status: Done
 - Objective: Provide the app factory, bearer authentication, roles and safe errors.
 - Files: `server/app.ts`, `server/auth.ts`, `server/errors.ts`, `server/index.ts`,
   `tests/helpers.ts`, `tests/auth.test.ts`
@@ -113,6 +113,10 @@ UI behavior and accessibility rules instead.
   - Token comparison is constant-time.
   - Error responses are JSON and expose no stack trace or internal path.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- auth`
+- Verification notes: lint, typecheck and test auth (11 tests) pass, and the started
+  server answers 401 without a token. `package.json` and `package-lock.json` also changed,
+  because Express is added here. The digests of all users are compared with
+  `timingSafeEqual` without an early exit; no timing measurement was made.
 - Commit: `feat(auth): add bearer authentication and role checks`
 
 ### T04 - Image signature detection
