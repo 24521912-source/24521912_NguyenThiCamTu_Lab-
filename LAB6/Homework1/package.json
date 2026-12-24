@@ -14,12 +14,14 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "lint": "eslint .",
-    "test": "node scripts/vitest.mjs run"
+    "test": "node scripts/vitest.mjs run",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.0.0",
     "concurrently": "^9.2.0",
     "eslint": "^9.39.0",
@@ -30,6 +32,9 @@
     "vitest": "^4.1.0"
   },
   "overrides": {
+    "mongoose": {
+      "mongodb": "^6.22.0"
+    },
     "rollup": "4.70.2"
   },
   "config": {

@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 10/12
+- Current progress: 11/12
 - Status: In progress
 
 ## Technology Stack
@@ -47,7 +47,7 @@
 | T08 | Authenticated post creation API | Completed |
 | T09 | Direct upload and optimistic UI | Completed |
 | T10 | Pusher realtime synchronization | Completed |
-| T11 | Automated testing and CI | Pending |
+| T11 | Automated testing and CI | Completed |
 | T12 | Final documentation and verification | Pending |
 
 ---
@@ -704,7 +704,9 @@ npm run test:e2e
 npm run build
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** After a clean `npm ci`: `npm run typecheck`, `npm run lint`, `npm run test` (117 tests), `npm run test:e2e` (7 tests) and `npm run build` passed on Windows. The workflow lives in the repository root as `.github/workflows/lab6-hw1-ci.yml`, the only place GitHub reads, and has not run yet because nothing was pushed. The MongoDB driver is overridden to 6.22.0 for a security fix.
 
 **Commit**
 
