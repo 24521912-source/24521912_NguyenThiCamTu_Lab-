@@ -9,6 +9,11 @@ export default defineConfig({
   workers: 2,
   reporter: 'list',
   use: { baseURL: ORIGIN, browserName: 'chromium', trace: 'retain-on-failure' },
+  // Measurements run separately, because other tests would disturb them.
+  projects: [
+    { name: 'e2e', testIgnore: 'performance.spec.ts' },
+    { name: 'perf', testMatch: 'performance.spec.ts' },
+  ],
   // Serves the production build from dist, so run "npm run build" first.
   webServer: {
     command: 'node server/index.ts',

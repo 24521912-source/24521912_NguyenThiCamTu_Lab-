@@ -1,5 +1,6 @@
 import { memo, startTransition, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { API, messageOf, type Session } from './api.ts';
+import { metrics } from './metrics.ts';
 import { readTokens } from './stream/streamClient.ts';
 import { createTokenBatcher } from './stream/tokenBatcher.ts';
 
@@ -23,18 +24,27 @@ export function StreamPanel({ session }: { session: Session }) {
 
   useEffect(() => () => active.current?.abort(), []);
 
+  useEffect(() => {
+    if (text) metrics.commits += 1;
+  }, [text]);
+
   async function stream(url: string) {
     active.current?.abort();
     const abort = new AbortController();
     const { signal } = abort;
     active.current = abort;
 
+    metrics.updates = 0;
+    metrics.commits = 0;
     setText('');
     setError('');
     setStatus('Streaming…');
     setRunning(true);
 
-    const append = (chunk: string) => setText((current) => current + chunk);
+    const append = (chunk: string) => {
+      metrics.updates += 1;
+      setText((current) => current + chunk);
+    };
     const batcher = mode === 'batched' ? createTokenBatcher((chunk) => startTransition(() => append(chunk))) : null;
     signal.addEventListener('abort', () => batcher?.cancel());
 

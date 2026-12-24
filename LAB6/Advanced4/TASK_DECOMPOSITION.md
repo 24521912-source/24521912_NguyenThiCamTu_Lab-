@@ -64,7 +64,7 @@ UI behavior and accessibility rules instead.
 | T09 | Token batcher and stream client | Done |
 | T10 | Accessible web UI | Done |
 | T11 | Browser and accessibility tests | Done |
-| T12 | Before/after responsiveness measurement | Pending |
+| T12 | Before/after responsiveness measurement | Done |
 | T13 | Deployment check and final documentation | Pending |
 
 ## Tasks
@@ -278,7 +278,7 @@ UI behavior and accessibility rules instead.
 
 ### T12 - Before/after responsiveness measurement
 
-- Status: Pending
+- Status: Done
 - Objective: Compare baseline and batched rendering under one repeatable scenario.
 - Files: `web/src/metrics.ts`, `web/src/StreamPanel.tsx`, `e2e/performance.spec.ts`,
   `docs/PERFORMANCE.md`, `package.json`
@@ -290,6 +290,11 @@ UI behavior and accessibility rules instead.
   - The report contains only values measured on the author's computer and labels them
     as synthetic lab data, not real-user INP or percentiles.
 - Verification: `npm run build`, `npm run test:perf`
+- Verification notes: lint, typecheck, test (130 tests), build, test:e2e (19 tests) and
+  test:perf (10 runs) pass. Batching reduced the state updates from 5000 to a median of
+  257, but INP did not improve: the medians are 56 ms (baseline) and 64 ms (batched), both
+  below 200 ms. The reasons are in `docs/PERFORMANCE.md`. `web/src/main.tsx`,
+  `playwright.config.ts` and `package-lock.json` also changed.
 - Commit: `perf(stream): record batched rendering evidence`
 
 ### T13 - Deployment check and final documentation
