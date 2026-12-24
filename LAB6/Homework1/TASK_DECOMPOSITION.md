@@ -7,8 +7,8 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 11/12
-- Status: In progress
+- Current progress: 12/12
+- Status: Completed
 
 ## Technology Stack
 
@@ -48,7 +48,7 @@
 | T09 | Direct upload and optimistic UI | Completed |
 | T10 | Pusher realtime synchronization | Completed |
 | T11 | Automated testing and CI | Completed |
-| T12 | Final documentation and verification | Pending |
+| T12 | Final documentation and verification | Completed |
 
 ---
 
@@ -773,7 +773,9 @@ git status -sb
 git log -12 --oneline
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** Final run of `npm run typecheck`, `npm run lint`, `npm run test` (117 tests), `npm run test:e2e` (7 tests) and `npm run build` passed. No local configuration value appears in the task commits. Not verified live: an accepted Firebase sign-in, a Cloudinary upload and a Pusher delivery; the README lists what is needed. The CI workflow has not run on GitHub.
 
 **Commit**
 
