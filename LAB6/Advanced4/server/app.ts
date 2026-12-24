@@ -5,6 +5,7 @@ import { errorHandler, notFound } from './errors.ts';
 import { mediaRoutes } from './media/routes.ts';
 import { MediaStore } from './media/store.ts';
 import { corsPolicy, securityHeaders } from './security.ts';
+import { streamHandler } from './stream.ts';
 
 export function createApp(config: Config) {
   const app = express();
@@ -18,6 +19,7 @@ export function createApp(config: Config) {
     res.json(currentUser(res));
   });
   api.use('/media', mediaRoutes(new MediaStore(config.mediaDir)));
+  api.get('/stream', streamHandler);
   app.use('/api', api);
 
   app.use(notFound);

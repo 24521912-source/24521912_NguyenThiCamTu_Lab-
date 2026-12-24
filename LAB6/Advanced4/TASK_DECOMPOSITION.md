@@ -60,7 +60,7 @@ UI behavior and accessibility rules instead.
 | T05 | Guarded upload route | Done |
 | T06 | Media ownership and publication | Done |
 | T07 | Security headers and CORS | Done |
-| T08 | Synthetic token stream endpoint | Pending |
+| T08 | Synthetic token stream endpoint | Done |
 | T09 | Token batcher and stream client | Pending |
 | T10 | Accessible web UI | Pending |
 | T11 | Browser and accessibility tests | Pending |
@@ -193,7 +193,7 @@ UI behavior and accessibility rules instead.
 
 ### T08 - Synthetic token stream endpoint
 
-- Status: Pending
+- Status: Done
 - Objective: Stream deterministic tokens with bounded parameters and cancellation.
 - Files: `server/stream.ts`, `server/app.ts`, `tests/stream.test.ts`
 - Prerequisites: T03
@@ -203,6 +203,9 @@ UI behavior and accessibility rules instead.
   - A deterministic mid-stream error scenario is available.
   - Client disconnection stops token production.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- stream.test`
+- Verification notes: lint, typecheck and test stream.test (15 tests) pass. Timers on the
+  development computer fire about every 15 ms, so tokens arrive in small groups; the
+  elapsed time decides how many are due, which keeps the requested rate.
 - Commit: `feat(stream): add deterministic synthetic token stream`
 
 ### T09 - Token batcher and stream client
