@@ -127,7 +127,8 @@ Acceptance: workflow_run never checks out PR code; repository, workflow, PR, hea
 Verify: npm test -- tests/publisher.test.ts; npm test -- tests/workflow-policy.test.ts
 Commit: ci(review): publish verified review comment
 T13: Deployment, end-to-end proof and documentation
-Status: Pending
+Status: Blocked (deployment and live proof)
+Verification notes: Local part done after a clean npm ci: lint, typecheck, npm test (128), npm run test:e2e (9) and build pass. The compiled server with production dependencies answered 403, 401 and 200 as expected. Blocked: deployment, the sandbox PR, the fork PR, the real Gemini run and the container build have not run. Branch protection on main is not enabled. See docs/verification.md.
 Objective: Deploy over TLS and prove the pipeline on an authorized PR.
 Files: Dockerfile, .dockerignore, README.md, docs/security.md, docs/verification.md
 Prerequisites: T12, an authorized hosting account and sandbox repository
