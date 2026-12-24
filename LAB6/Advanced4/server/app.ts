@@ -4,12 +4,15 @@ import type { Config } from './config.ts';
 import { errorHandler, notFound } from './errors.ts';
 import { mediaRoutes } from './media/routes.ts';
 import { MediaStore } from './media/store.ts';
+import { corsPolicy, securityHeaders } from './security.ts';
 
 export function createApp(config: Config) {
   const app = express();
-  app.disable('x-powered-by');
+  app.use(securityHeaders(config.hstsMode));
 
   const api = express.Router();
+  // Preflight requests carry no token, so CORS comes before authentication.
+  api.use(...corsPolicy(config));
   api.use(authenticate(config.users));
   api.get('/me', (_req, res) => {
     res.json(currentUser(res));

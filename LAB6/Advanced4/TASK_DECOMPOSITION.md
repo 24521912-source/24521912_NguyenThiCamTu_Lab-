@@ -59,7 +59,7 @@ UI behavior and accessibility rules instead.
 | T04 | Image signature detection | Done |
 | T05 | Guarded upload route | Done |
 | T06 | Media ownership and publication | Done |
-| T07 | Security headers and CORS | Pending |
+| T07 | Security headers and CORS | Done |
 | T08 | Synthetic token stream endpoint | Pending |
 | T09 | Token batcher and stream client | Pending |
 | T10 | Accessible web UI | Pending |
@@ -167,14 +167,14 @@ UI behavior and accessibility rules instead.
   - Other users receive 404, so the existence of private media is not disclosed.
   - The response content type comes from server metadata.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- media-access`
-- Verification notes: lint, typecheck, test media-access (14 tests) and test upload pass.
+- Verification notes: lint, typecheck, test media-access (13 tests) and test upload pass.
   Published media is readable by every signed-in user, not by anonymous visitors, because
   the plan does not ask for public access.
 - Commit: `feat(media): enforce ownership and explicit publication`
 
 ### T07 - Security headers and CORS
 
-- Status: Pending
+- Status: Done
 - Objective: Apply an explicit Helmet policy and an exact CORS origin allowlist.
 - Files: `server/security.ts`, `server/app.ts`, `tests/security.test.ts`
 - Prerequisites: T03
@@ -186,6 +186,9 @@ UI behavior and accessibility rules instead.
   - Allowed preflight requests succeed; unlisted origins are rejected.
   - The app's own origin works, and CORS credentials are not enabled.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- security`
+- Verification notes: lint, typecheck and test security (19 tests) pass over local HTTP.
+  Origins that are not listed get 403 before authentication. The Helmet 9 changelog was
+  checked for breaking changes. Real HTTPS behavior is not verified here (see T13).
 - Commit: `feat(security): add explicit headers and cors allowlist`
 
 ### T08 - Synthetic token stream endpoint
