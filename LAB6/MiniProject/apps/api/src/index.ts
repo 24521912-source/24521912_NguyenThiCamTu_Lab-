@@ -2,6 +2,7 @@ import { createApp } from './app.ts';
 import { createFirebaseTokenVerifier } from './auth.ts';
 import { connectDatabase, disconnectDatabase } from './database.ts';
 import { loadServerConfig } from './env.ts';
+import { createCloudinaryMediaService } from './media.ts';
 
 const config = loadServerConfig();
 
@@ -11,10 +12,13 @@ await connectDatabase(config.MONGODB_URI).catch((error: unknown) => {
   process.exit(1);
 });
 
+if (!config.storage) console.warn('CLOUDINARY_* is not set: media uploads are disabled.');
+
 const app = createApp({
   clientOrigin: config.CLIENT_ORIGIN,
   verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
   moderatorUids: config.MODERATOR_UIDS,
+  media: config.storage && createCloudinaryMediaService(config.storage),
 });
 
 const server = app.listen(config.PORT, config.HOST, (error?: Error) => {

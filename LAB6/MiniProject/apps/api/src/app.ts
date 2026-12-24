@@ -5,16 +5,21 @@ import express from 'express';
 import { createGuards, getUser } from './auth.ts';
 import type { TokenVerifier } from './auth.ts';
 import { errorHandler, HttpError } from './errors.ts';
+import type { MediaService } from './media.ts';
+import { createMediaRouter } from './routes/media.ts';
 import { createPostsRouter } from './routes/posts.ts';
+import { createReelsRouter } from './routes/reels.ts';
 import { createSnapshotRouter } from './routes/snapshot.ts';
 
 export interface AppDeps {
   clientOrigin: string;
   verifyToken: TokenVerifier;
   moderatorUids: ReadonlySet<string>;
+  /** null when the storage provider is not configured. */
+  media: MediaService | null;
 }
 
-export function createApp({ clientOrigin, verifyToken, moderatorUids }: AppDeps) {
+export function createApp({ clientOrigin, verifyToken, moderatorUids, media }: AppDeps) {
   const app = express();
   const guards = createGuards(verifyToken, moderatorUids);
 
@@ -26,7 +31,9 @@ export function createApp({ clientOrigin, verifyToken, moderatorUids }: AppDeps)
   app.get('/api/health', (_req, res) => void res.json({ status: 'ok' }));
   app.get('/api/v2/me', guards.requireUser, (_req, res) => void res.json(meSchema.parse(getUser(res))));
   app.use('/api/v2', createSnapshotRouter());
-  app.use('/api/v2/posts', createPostsRouter(guards));
+  app.use('/api/v2/media', createMediaRouter(guards, media));
+  app.use('/api/v2/posts', createPostsRouter(guards, media));
+  app.use('/api/v2/reels', createReelsRouter(guards, media));
 
   app.use(() => {
     throw new HttpError(404, 'Not found');

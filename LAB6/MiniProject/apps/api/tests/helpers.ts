@@ -18,7 +18,7 @@ export const verifyToken: AppDeps['verifyToken'] = async (token) => {
 };
 
 export function createTestApp(deps: Partial<AppDeps> = {}) {
-  return createApp({ clientOrigin: CLIENT_ORIGIN, verifyToken, moderatorUids: new Set(['mod-uid']), ...deps });
+  return createApp({ clientOrigin: CLIENT_ORIGIN, verifyToken, moderatorUids: new Set(['mod-uid']), media: null, ...deps });
 }
 
 export const bearer = (name: string) => ({ Authorization: `Bearer ${name}-token` });
