@@ -1,0 +1,125 @@
+Task Decomposition: Remote MCP PR Reviewer (Lab 6, Bonus Homework 3)
+
+Plan status: Draft v0, written before the repository check. File paths, npm scripts and HW2 reuse will be confirmed afterwards.
+
+Paths are relative to the assignment folder, except .github/, which must be at the Git repository root.
+
+Design decisions
+ID	Decision
+D1	MCP TypeScript SDK v2 (@modelcontextprotocol/server), createMcpHandler, Zod 4. Modern 2026-07-28 requests are served per request. Stateless 2025-era fallback stays enabled until T05 shows which era Gemini uses.
+D2	2026-07-28 has no initialize handshake. It uses server/discover, per-request metadata and the Mcp-Method / Mcp-Name headers. initialize is tested only through the legacy fallback.
+D3	The MCP server stays stateless. Tools load evidence by validated run ID and head SHA from one allowlisted repository, using a server-side read-only GitHub token. The model never receives that token.
+D4	Gemini uses interactions.create with an mcp_server tool and allowed_tools. Candidate model: gemini-3.8-flash, confirmed in T05.
+D5	Three trust zones: untrusted evidence job (no secrets), trusted synthesis job (Gemini key and MCP token), publisher job (pull-requests: write only).
+Open risks
+ID	Risk	Resolved in
+R1	Gemini calls the MCP server from Google's side and may not send or forward Origin, which the contract requires. The check will not be relaxed silently.	T05
+R2	The installed @google/genai version may differ from the documented remote MCP support.	T05
+R3	A public HTTPS host is needed for real verification.	T05 (temporary), T13 (deployed)
+R4	workflow_run workflows run only from the default branch.	T12
+Tasks
+T01: Project scaffold and working rules
+Status: Complete
+Verification notes: Repository check done. HW2 toolchain versions reused. eslint, tsc, vitest (1 test) and build passed on Node 24.14.0.
+Objective: Create a strict TypeScript project with lint, test and build scripts.
+Files: package.json, package-lock.json, tsconfig.json, eslint.config.js, vitest.config.ts, .gitignore, .env.example, src/index.ts, tests/smoke.test.ts, project documents
+Prerequisites: Repository check
+Acceptance: TypeScript strict is on; all scripts succeed; .env is ignored; no nested Git repository.
+Verify: npm run lint; npm run typecheck; npm test; npm run build
+Commit: chore(reviewer): scaffold strict TypeScript project
+T02: Schemas, limits and redaction
+Status: Pending
+Objective: Define bounded Zod schemas for evidence and findings, plus secret redaction.
+Files: src/schemas/evidence.ts, src/schemas/finding.ts, src/security/redact.ts, src/security/limits.ts, tests/schemas.test.ts, tests/redact.test.ts
+Prerequisites: T01
+Acceptance: Oversized, unknown or malformed data is rejected; secret-like fixtures are redacted; findings have a deterministic shape.
+Verify: npm test; npm run typecheck
+Commit: feat(reviewer): add bounded evidence schemas and redaction
+T03: Stateless Streamable HTTP MCP endpoint
+Status: Pending
+Objective: Serve POST /mcp with one read-only fixture tool.
+Files: src/mcp/server.ts, src/http/app.ts, src/index.ts, tests/mcp-protocol.test.ts
+Prerequisites: T02
+Acceptance: Discovery, tool listing and calls work; legacy initialization works; unsupported versions, header/body mismatches and malformed JSON return safe errors; no session ID is issued.
+Verify: npm test -- tests/mcp-protocol.test.ts; npm run build
+Commit: feat(mcp): serve stateless Streamable HTTP endpoint
+T04: Endpoint security
+Status: Pending
+Objective: Enforce Origin, Host, authentication, size and time limits.
+Files: src/config.ts, src/http/security.ts, src/http/app.ts, .env.example, tests/http-security.test.ts
+Prerequisites: T03
+Acceptance: Missing or wrong Origin returns 403; bad Host is rejected; missing or wrong token returns 401; oversized bodies and slow requests fail safely; startup fails without required configuration.
+Verify: npm test -- tests/http-security.test.ts
+Commit: feat(mcp): enforce origin, host and token checks
+T05: Gemini and remote MCP compatibility gate
+Status: Pending
+Objective: Prove the real Gemini-to-MCP path before building on it.
+Files: scripts/gemini-smoke.ts, docs/compatibility.md, package.json, package-lock.json
+Prerequisites: T04, a Gemini API key in local .env, a temporary HTTPS tunnel
+Acceptance: Record the installed SDK exports, model ID, protocol version received, whether Origin arrives and the tool call result. If R1 or R2 fails, stop and get approval for a supported alternative.
+Verify: npm run smoke:gemini (real provider call)
+Commit: test(gemini): verify remote MCP compatibility
+T06: Disposable preview environment
+Status: Pending
+Objective: Run the change under review in an isolated, resource-limited container.
+Files: preview/Dockerfile, preview/app/*, scripts/preview.ps1, scripts/preview.sh
+Prerequisites: T01; Docker Desktop locally or an agreed equivalent
+Acceptance: Fixed local route; non-root; CPU, memory and time limits; no secrets or Docker socket; container removed after success and failure.
+Verify: .\scripts\preview.ps1
+Commit: feat(preview): add isolated disposable preview
+T07: Playwright accessibility evidence
+Status: Pending
+Objective: Capture ARIA and accessibility findings from the preview.
+Files: src/evidence/accessibility.ts, src/evidence/url-policy.ts, playwright.config.ts, tests/e2e/accessibility.spec.ts, tests/url-policy.test.ts
+Prerequisites: T02, T06
+Acceptance: Real headless run; only the fixed origin is reachable; off-origin redirects and requests are blocked; a seeded defect is detected; output is bounded and redacted.
+Verify: npm test; npm run test:e2e
+Commit: feat(evidence): capture accessibility findings
+T08: Chrome performance traces
+Status: Pending
+Objective: Measure LCP and interaction latency with a real CDP trace.
+Files: src/evidence/performance.ts, src/evidence/collect.ts, tests/e2e/performance.spec.ts, tests/performance.test.ts
+Prerequisites: T07
+Acceptance: A real trace and representative interaction produce numbers; results are labelled synthetic lab data, not p75 INP; missing metrics are reported as unavailable.
+Verify: npm test; npm run test:e2e
+Commit: feat(evidence): record lab performance traces
+T09: Read-only MCP review tools
+Status: Pending
+Objective: Expose diff metadata, accessibility findings and performance summaries.
+Files: src/github/read-client.ts, src/mcp/tools/*.ts, src/mcp/server.ts, tests/mcp-tools.test.ts
+Prerequisites: T03, T08
+Acceptance: Structured bounded output; fixed repository and GitHub host; no caller-supplied URL or path; SHA mismatch and bad artifacts are rejected; no write method exists.
+Verify: npm test -- tests/mcp-tools.test.ts
+Commit: feat(mcp): expose read-only review evidence tools
+T10: Gemini synthesis and Markdown report
+Status: Pending
+Objective: Turn evidence into validated findings and a review table.
+Files: src/review/synthesize.ts, src/review/validate.ts, src/review/markdown.ts, scripts/review.ts, tests/synthesize.test.ts, tests/markdown.test.ts
+Prerequisites: T05, T09
+Acceptance: Finite steps and timeout; only allowed tools; unsupported claims and invented numbers are rejected; prompt-injection fixtures stay inert; Markdown is escaped and size-limited.
+Verify: npm test (mocked); npm run smoke:gemini (real)
+Commit: feat(review): synthesize validated PR findings
+T11: Untrusted evidence workflow
+Status: Pending
+Objective: Run checks and collect evidence on pull_request without privileges.
+Files: .github/workflows/pr-evidence.yml, tests/workflow-policy.test.ts
+Prerequisites: T06, T08
+Acceptance: contents: read only; no secrets; exact head SHA; pinned actions; persist-credentials: false; job timeout; one sanitized artifact; cleanup always runs.
+Verify: npm test -- tests/workflow-policy.test.ts, then a run on a test PR
+Commit: ci(review): collect evidence in unprivileged job
+T12: Trusted synthesis and publisher workflow
+Status: Pending
+Objective: Verify provenance, synthesize, and create or update one bot comment.
+Files: .github/workflows/pr-review.yml, src/publish/verify-source.ts, src/publish/comment.ts, tests/publisher.test.ts
+Prerequisites: T10, T11; workflow on the sandbox default branch
+Acceptance: workflow_run never checks out PR code; repository, workflow, PR, head SHA and artifact format are verified from GitHub data; stale runs are skipped; only the publisher can write comments; no merge, approve or content-write call.
+Verify: npm test -- tests/publisher.test.ts; npm test -- tests/workflow-policy.test.ts
+Commit: ci(review): publish verified review comment
+T13: Deployment, end-to-end proof and documentation
+Status: Pending
+Objective: Deploy over TLS and prove the pipeline on an authorized PR.
+Files: Dockerfile, .dockerignore, README.md, docs/security.md, docs/verification.md
+Prerequisites: T12, an authorized hosting account and sandbox repository
+Acceptance: All checks pass; remote MCP and Gemini verified; fork PR exposes no secrets; comment updates idempotently; branch protection state reported truthfully; limitations listed.
+Verify: npm run lint; npm run typecheck; npm test; npm run test:e2e; npm run build, plus sandbox PR evidence
+Commit: docs(reviewer): record deployment and verification evidence
