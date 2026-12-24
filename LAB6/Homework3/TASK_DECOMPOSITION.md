@@ -23,8 +23,8 @@ T07	Configure one shared realtime data service	Done	T03, T06
 T08	Integrate realtime subscription and reaction stories	Done	T06, T07
 T09	Add Sentry monitoring and Core Web Vitals	Done	T08
 T10	Add E2E tests and GitHub Actions quality gates	Done	T09
-T11	Deploy and verify the public application	Pending	T10
-T12	Complete portfolio documentation and final audit	Pending	T11
+T11	Deploy and verify the public application	Blocked	T10
+T12	Complete portfolio documentation and final audit	Blocked	T11
 T01 — Inspect repository and establish project documentation
 Status: Done
 Verification notes: Git root is MSIS207_Practice, branch main, Node 24.14.0, npm 11.9.0. Homework3 held only the two planning documents, so T02 scaffolds a new project and reuses the Exercise3.1 tool configuration. AGENTS.md is kept local and is not committed.
@@ -270,7 +270,7 @@ With authorized client configuration, exercise a safe test error and interact wi
 Proposed commit: feat(hw3): instrument errors tracing and core web vitals
 T10 — Add E2E tests and GitHub Actions quality gates
 Status: Done
-Verification notes: After a clean npm ci: typecheck, lint, test (95 tests), build and test:e2e (10 tests) pass. The E2E suite also passed three times in a row (30 of 30). E2E uses demo data and a fake Sentry address, so it does not verify the live services. The workflow is .github/workflows/lab6-hw3-ci.yml. It has not run on GitHub yet, because nothing has been pushed.
+Verification notes: After a clean npm ci: typecheck, lint, test (95 tests), build and test:e2e (10 tests) pass. The E2E suite also passed three times in a row (30 of 30). E2E uses demo data and a fake Sentry address, so it does not verify the live services. The workflow is .github/workflows/lab6-hw3-ci.yml. Its first GitHub run (51579550819) passed on commit 9b365f3.
 Objective: Establish deterministic browser tests and enforce real quality checks through repository-level CI.
 Prerequisites: T09.
 
@@ -299,7 +299,8 @@ Inspect the workflow in the actual repository root. After an authorized push, in
 
 Proposed commit: ci(hw3): enforce quality gates and deterministic browser tests
 T11 — Deploy and verify the public application
-Status: Pending
+Status: Blocked
+Verification notes: Deployed to https://man-dan-fc-streak-tracker.vercel.app in demo mode. Public load, refresh, keyboard use and responsive layout are checked, Lighthouse accessibility is 100, and GitHub Actions passed on 9b365f3. Blocked: the Cloud Firestore API is not enabled in the Firebase project and needs its owner, and no Sentry DSN is available. Live updates, live rules and real telemetry are therefore not verified. Evidence: docs/verification.md.
 Objective: Publish a working application with an authorized data connection and verify actual accessibility and monitoring.
 Prerequisites: T10; approved deployment platform and authorized provider/Sentry configuration.
 
@@ -327,7 +328,8 @@ Follow the selected platform's verified deployment commands or console steps. Op
 
 Proposed commit: chore(hw3): configure deployment and record verification evidence
 T12 — Complete portfolio documentation and final audit
-Status: Pending
+Status: Blocked
+Verification notes: README.md and docs/verification.md are written and list the outstanding items. Blocked by T11: the live realtime and Sentry evidence is missing, and the audit entries are still to be written by the owner.
 Objective: Deliver a reproducible project with truthful evidence and a concise defense checklist.
 Prerequisites: T11.
 
