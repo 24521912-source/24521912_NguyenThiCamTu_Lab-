@@ -65,7 +65,7 @@ UI behavior and accessibility rules instead.
 | T10 | Accessible web UI | Done |
 | T11 | Browser and accessibility tests | Done |
 | T12 | Before/after responsiveness measurement | Done |
-| T13 | Deployment check and final documentation | Pending |
+| T13 | Deployment check and final documentation | Done |
 
 ## Tasks
 
@@ -299,7 +299,7 @@ UI behavior and accessibility rules instead.
 
 ### T13 - Deployment check and final documentation
 
-- Status: Pending
+- Status: Done
 - Objective: Document what is verified, what is not, and how to reproduce it.
 - Files: `scripts/check-headers.ts`, `README.md`, `docs/SECURITY.md`,
   `AI_FAILURE_AUDIT.md`, `TASK_DECOMPOSITION.md`, `package.json`
@@ -312,4 +312,10 @@ UI behavior and accessibility rules instead.
   - Audit entries describe only genuine incidents.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
   `npm run test:e2e`; `npm run check:headers -- <https-url>` if deployed
+- Verification notes: lint, typecheck, test (130 tests), build and test:e2e (19 tests)
+  pass after a clean `npm ci`, and npm audit reports no vulnerability. There is no HTTPS
+  deployment, so real HTTPS enforcement is unverified. `check:headers` was only tried
+  through a temporary local TLS proxy: it passes in `preload` mode and fails when HSTS is
+  off. `AI_FAILURE_AUDIT.md` is unchanged, because the student writes its entries.
+  `docs/PERFORMANCE.md` got one corrected sentence.
 - Commit: `docs(advanced4): document verification and limitations`

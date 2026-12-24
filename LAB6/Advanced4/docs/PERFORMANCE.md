@@ -48,7 +48,7 @@ INP comes from `web-vitals` with a threshold of 16 ms. It covers the whole page 
 
 - React already groups state updates that happen close together. Tokens arrive in network chunks, so 5000 updates of the baseline became only 177 to 308 commits.
 - The output is cheap to render. Finished paragraphs are memoized, and only the last one changes.
-- In a separate check of eight page visits, the slowest interaction was always the click on Start, before any token arrived. Batching cannot make that click faster.
+- In a separate check of eight page visits at 500 tokens per second, the click on Start was the slowest interaction every time, once tied with a key press. It happens before any token arrives, so batching cannot make it faster.
 
 Batching still gives a fixed upper limit of one update per frame that does not depend on how the network groups the tokens. Its benefit should grow when each update is expensive, for example with Markdown or syntax highlighting. That case was not measured.
 
