@@ -42,7 +42,7 @@ Evidence from one local run on the preview page, served without the container:
 
 | Item | Reason | How to check |
 |---|---|---|
-| Gemini calls the MCP server, and `Origin` arrives | No API key and no public HTTPS address | `npm run smoke:gemini`, see [compatibility.md](compatibility.md) |
+| Gemini review from start to finish | Gemini called the server and `Origin` arrived, but the tool check rejected its answer | `npm run smoke:gemini`, see [compatibility.md](compatibility.md) |
 | `PR review` jobs on a pull request | Need `MCP_URL`, a deployed server and a Gemini key | Configure them, then push to the test PR |
 | MCP server reads a real evidence artifact | Needs a read-only GitHub token for the server | Same test PR |
 | Fork pull request without secrets | Needs a fork | PR from a fork, then read its run log |

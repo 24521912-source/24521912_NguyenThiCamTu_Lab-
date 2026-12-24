@@ -1,6 +1,6 @@
 # Gemini and remote MCP compatibility
 
-Status: **not verified live.** No Gemini API key and no public HTTPS address were available. The facts below come from the installed packages and Google's documentation.
+Status: **partly verified live** on 2026-12-24 with `gemini-3.5-flash-lite` and a temporary HTTPS tunnel. Gemini reached the MCP server with the configured `Origin` and token: 15 requests, all answered 200 or 202. The review itself failed: `synthesize.ts` rejected the answer with "The model used a tool that is not allowed." The cause is still open. The other facts come from the installed packages and Google's documentation.
 
 | Question | Finding | Source |
 |---|---|---|
@@ -11,8 +11,8 @@ Status: **not verified live.** No Gemini API key and no public HTTPS address wer
 | Custom headers | Sent with every request to the server. No rule about `Origin` is stated. | same |
 | Model | `gemini-3.8-flash` is in the model list. No page says which models support remote MCP. | [Interactions API](https://ai.google.dev/gemini-api/docs/interactions) |
 | Step limit | There is no request field for it | SDK types |
-| MCP protocol version Gemini sends | Not stated | open |
-| Does the configured `Origin` arrive? | Not stated | open |
+| MCP protocol version Gemini sends | `2025-11-25`, without an `Mcp-Method` header | live run |
+| Does the configured `Origin` arrive? | Yes, on every request | live run |
 
 `GenerateContent` also has an `McpServer` type. The SDK marks it as unsupported on the Gemini API, so it is not an alternative.
 
