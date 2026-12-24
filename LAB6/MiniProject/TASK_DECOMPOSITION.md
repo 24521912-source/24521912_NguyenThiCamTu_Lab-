@@ -64,7 +64,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(realtime): add atomic petition and live deltas
 
 ## T07. Accessible web shell and client state
-- Status: Pending
+- Status: Completed
+- Notes: 2026-12-24. 125 tests, typecheck, lint and build pass. Keyboard check in Chrome at 400 px and 1200 px: focus is visible, the drawer and sign-in dialog close with Escape and return focus to their button, focus is never trapped, and it moves to the content after navigation. A real Firebase ID token was accepted by the API (200), a tampered one gave 401 and a member who tried to moderate got 403; the temporary account was deleted.
 - Objective: Build routing, theme tokens, split contexts, navigation drawer, dialogs and Firebase sign-in.
 - Files: apps/web
 - Prerequisites: T03, a Firebase web app
