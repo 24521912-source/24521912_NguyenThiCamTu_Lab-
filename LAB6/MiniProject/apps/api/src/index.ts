@@ -1,7 +1,30 @@
 import { createApp } from './app.ts';
+import { createFirebaseTokenVerifier } from './auth.ts';
+import { connectDatabase, disconnectDatabase } from './database.ts';
+import { loadServerConfig } from './env.ts';
 
-const port = Number(process.env.PORT ?? 4200);
+const config = loadServerConfig();
 
-createApp({ clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5273' }).listen(port, '127.0.0.1', () => {
-  console.log(`API listening on http://127.0.0.1:${port}`);
+// Requests are accepted only after the database connection succeeded.
+await connectDatabase(config.MONGODB_URI).catch((error: unknown) => {
+  console.error('MongoDB connection failed:', error instanceof Error ? error.message : 'unknown error');
+  process.exit(1);
 });
+
+const app = createApp({
+  clientOrigin: config.CLIENT_ORIGIN,
+  verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
+  moderatorUids: config.MODERATOR_UIDS,
+});
+
+const server = app.listen(config.PORT, config.HOST, (error?: Error) => {
+  if (error) throw error;
+  console.log(`API listening on http://${config.HOST}:${config.PORT}`);
+});
+
+function shutdown() {
+  server.close(() => void disconnectDatabase().then(() => process.exit(0)));
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

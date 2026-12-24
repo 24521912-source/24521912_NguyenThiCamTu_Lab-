@@ -34,7 +34,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(contracts): add validated schemas and standings rules
 
 ## T04. API foundation, authentication and persistence
-- Status: Pending
+- Status: Completed
+- Notes: 2026-12-24. 88 tests, typecheck, lint and build pass; tests use a real temporary replica set. The API process was started against a local replica set and answered 200, 200 and 401 as expected. Roles come from the server-side `MODERATOR_UIDS` list, because custom claims would need a service-account key. A token of a real signed-in user is checked in a later task.
 - Objective: Build the Express 5 API with Firebase token verification, roles, restricted CORS, safe errors and Mongoose models.
 - Files: apps/api, .env.example
 - Prerequisites: T03
