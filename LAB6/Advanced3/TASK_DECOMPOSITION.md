@@ -19,7 +19,7 @@ R3	A public HTTPS host is needed for real verification.	T05 (temporary), T13 (de
 R4	workflow_run workflows run only from the default branch.	T12
 Tasks
 T01: Project scaffold and working rules
-Status: Complete
+Status: Completed
 Verification notes: Repository check done. HW2 toolchain versions reused. eslint, tsc, vitest (1 test) and build passed on Node 24.14.0.
 Objective: Create a strict TypeScript project with lint, test and build scripts.
 Files: package.json, package-lock.json, tsconfig.json, eslint.config.js, vitest.config.ts, .gitignore, .env.example, src/index.ts, tests/smoke.test.ts, project documents
@@ -28,7 +28,8 @@ Acceptance: TypeScript strict is on; all scripts succeed; .env is ignored; no ne
 Verify: npm run lint; npm run typecheck; npm test; npm run build
 Commit: chore(reviewer): scaffold strict TypeScript project
 T02: Schemas, limits and redaction
-Status: Pending
+Status: Completed
+Verification notes: schemas.test.ts and redact.test.ts pass (26 tests); typecheck and lint pass. Redaction is pattern-based and runs in the schemas, so the trusted side cleans artifact text again.
 Objective: Define bounded Zod schemas for evidence and findings, plus secret redaction.
 Files: src/schemas/evidence.ts, src/schemas/finding.ts, src/security/redact.ts, src/security/limits.ts, tests/schemas.test.ts, tests/redact.test.ts
 Prerequisites: T01
