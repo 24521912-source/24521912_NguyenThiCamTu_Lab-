@@ -26,7 +26,7 @@ T03	Relational schema, migrations and seed	Completed
 T04	Append-only database privileges	Completed
 T05	Authentication and RBAC middleware	Completed
 T06	Audited role administration	Completed
-T07	MongoDB models and indexes	Pending
+T07	MongoDB models and indexes	Completed
 T08	Content API with deduplication	Pending
 T09	Cross-database moderation and reconciliation	Pending
 T10	Change Streams to Pusher	Pending
@@ -123,7 +123,8 @@ Each has a unique compound index on (authorId, clientRequestId).
 authorId refers to the stable PostgreSQL user ID.
 Indexes are confirmed against the real database.
 Verification: npm run typecheck, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test and build pass; test:integration passes with 66 tests, 9 of them for this task. The indexes are read back from the real MongoDB 8.2.6, and the unique index refuses a second document for one author and request ID. The server listens only after the indexes exist. Each kind has its own collection (posts, reels, streaks). The shared fields and indexes are in src/content/models/base.ts, and src/content/models/index.ts maps the kinds to their models; both files were added to the listed ones.
 Commit: feat(content): add indexed MongoDB feed models
 T08: Content API with deduplication
 Objective: Create, read and edit social content stored only in MongoDB.
