@@ -1,0 +1,140 @@
+# Lab 6 Mini Project: Task Decomposition
+
+Git root: MSIS207_Practice. Project root: LAB6/MiniProject. All paths are relative to the project root unless stated otherwise.
+Status values: Pending, In Progress, Completed, Blocked.
+
+## T01. Plan and repository guardrails
+- Status: Completed
+- Notes: 2026-12-24. AGENTS.md exists locally and is excluded from Git at the owner's request.
+- Objective: Record the plan, working rules and ignore rules.
+- Files: TASK_DECOMPOSITION.md, AGENTS.md, AI_FAILURE_AUDIT.md, Project_rules.md, .gitignore
+- Prerequisites: Repository check.
+- Acceptance: Documents exist; env files are ignored; no unrelated path is staged.
+- Verify: git check-ignore -v .env; git status -sb
+- Commit: docs(lab6): define mini project plan and guardrails
+
+## T02. Workspace scaffold, quality gates and CI baseline
+- Status: Pending
+- Objective: Inventory reusable work, verify package compatibility (including Recoil with React 19) and create the npm workspaces.
+- Files: package.json, package-lock.json, tsconfig and ESLint configs, apps/web, apps/api, packages/contracts, <git-root>/.github/workflows/lab6-miniproject.yml
+- Prerequisites: T01
+- Acceptance: Strict typecheck, lint, test and build pass from a clean install; CI is path-scoped and needs no secrets; any Recoil replacement is approved by the owner.
+- Verify: npm ci; npm run typecheck; npm run lint; npm test; npm run build
+- Commit: build(lab6): scaffold workspaces and quality gates
+
+## T03. Shared contracts and dashboard domain rules
+- Status: Pending
+- Objective: Define Zod contracts and pure losing-streak and rank-movement logic.
+- Files: packages/contracts
+- Prerequisites: T02
+- Acceptance: Invalid data is rejected; tests cover home/away, draws, wins, duplicates, unsorted and non-final matches, corrections, rank N-1 and missing snapshots.
+- Verify: npm test; npm run typecheck
+- Commit: feat(contracts): add validated schemas and standings rules
+
+## T04. API foundation, authentication and persistence
+- Status: Pending
+- Objective: Build the Express 5 API with Firebase token verification, roles, restricted CORS, safe errors and Mongoose models.
+- Files: apps/api, .env.example
+- Prerequisites: T03
+- Acceptance: 401 and 403 paths are tested; Post, Reel and Streak have createdAt descending and clientRequestId indexes; author identity is server-derived.
+- Verify: npm test; npm run typecheck; npm run build
+- Commit: feat(api): add authenticated MongoDB foundation
+
+## T05. Signed direct media and post creation
+- Status: Pending
+- Objective: Sign direct uploads and persist only verified media references.
+- Files: apps/api media and post modules, packages/contracts
+- Prerequisites: T04, an authorized storage provider
+- Acceptance: Type and size limits are enforced; upload identity is bound to the user; stored object metadata is checked; retries do not duplicate posts; no binary passes through Express.
+- Verify: npm test; one real provider upload smoke check
+- Commit: feat(media): add verified direct uploads and posts
+
+## T06. Atomic petition and realtime pipeline
+- Status: Pending
+- Objective: Add the idempotent demo petition and publish Change Stream deltas through Pusher.
+- Files: apps/api petition and realtime modules, packages/contracts
+- Prerequisites: T04, a MongoDB replica set, a Pusher app
+- Acceptance: Concurrent requests count correctly; duplicate requests count once; emitted events are validated and canonical.
+- Verify: npm test; real concurrency and Pusher smoke checks
+- Commit: feat(realtime): add atomic petition and live deltas
+
+## T07. Accessible web shell and client state
+- Status: Pending
+- Objective: Build routing, theme tokens, split contexts, navigation drawer, dialogs and Firebase sign-in.
+- Files: apps/web
+- Prerequisites: T03, a Firebase web app
+- Acceptance: Keyboard-only navigation works without traps; focus is visible and restored; reducers are pure; requests are aborted on cleanup.
+- Verify: npm test; npm run build; manual keyboard check
+- Commit: feat(web): add accessible application shell
+
+## T08. Evidence and media hub (Track A)
+- Status: Pending
+- Objective: Build the feed, stories, dossiers, composer, Reels, petition UI and telemetry HUD.
+- Files: apps/web evidence features
+- Prerequisites: T05, T06, T07, authorized demo media
+- Acceptance: /dossier/:id survives refresh; upload shows real progress; demo content and badges are clearly labelled; loading, error and retry states work.
+- Verify: npm test; npm run build; manual upload and playback check
+- Commit: feat(evidence): add media hub and dossiers
+
+## T09. Crisis and streak dashboard (Track B)
+- Status: Pending
+- Objective: Show streak, results, standings, rank movement and live fan reactions.
+- Files: apps/web dashboard, apps/api match and reaction modules, seed script
+- Prerequisites: T06, T07
+- Acceptance: Demo data is labelled; only authorized users mutate; events are deduplicated and reconciled after reconnect without per-event full refetch.
+- Verify: npm test; two-browser live update check
+- Commit: feat(dashboard): add live streak and standings views
+
+## T10. Browser WebMCP
+- Status: Pending
+- Objective: Register typed browser tools with user consent and publish llms.txt.
+- Files: apps/web WebMCP module, apps/web/public/llms.txt
+- Prerequisites: T08, T09, a verified WebMCP-capable browser
+- Acceptance: Current API is verified; approve and deny paths are tested; server authorization still applies; support limits are documented.
+- Verify: npm test; real browser tool discovery and consent check
+- Commit: feat(webmcp): expose consent-gated browser tools
+
+## T11. External MCP audit server
+- Status: Pending
+- Objective: Reuse or implement the HW2 v2 server with scan_env_secrets, audit_wcag_route and propose_a11y_patch.
+- Files: packages/mcp-audit-server
+- Prerequisites: T02, T07
+- Acceptance: Zod input and output, text and structuredContent; path and route allowlists; redaction, timeouts and cleanup.
+- Verify: npm test; real STDIO client smoke check
+- Commit: feat(mcp): add bounded audit server
+
+## T12. Bounded agent with patch approval
+- Status: Pending
+- Objective: Connect the MCP tools to a ToolLoopAgent with a 15-step limit and a trusted approval CLI.
+- Files: packages/audit-agent
+- Prerequisites: T11, an authorized model provider for the real run
+- Acceptance: Approval binds path, patch and source revision; denied, stale, replayed or changed proposals cannot write, including direct MCP calls.
+- Verify: npm test with a mocked model; one real model run
+- Commit: feat(agent): add approval-gated audit loop
+
+## T13. Observability and Web Vitals
+- Status: Pending
+- Objective: Add the Sentry error boundary, tracing and LCP, INP and CLS capture.
+- Files: apps/web observability module, .env.example
+- Prerequisites: T08, T09, an authorized Sentry DSN
+- Acceptance: No tokens or private data are sent; trace targets are restricted; metrics are not duplicated.
+- Verify: npm test; real Sentry test event
+- Commit: feat(observability): add Sentry and Web Vitals
+
+## T14. End-to-end, accessibility and performance hardening
+- Status: Pending
+- Objective: Add Playwright flows and fix measured accessibility and performance problems.
+- Files: tests/e2e, CI workflow, affected UI files
+- Prerequisites: T10, T12, T13
+- Acceptance: Critical flows pass headlessly; no keyboard traps; update bursts are tested; CI passes after an authorized push.
+- Verify: npm run test:e2e; npm run build; GitHub Actions run
+- Commit: test(lab6): cover critical and accessibility flows
+
+## T15. Deployment and final evidence
+- Status: Pending
+- Objective: Deploy, verify real integrations and complete the documentation.
+- Files: deployment configs, README.md, AGENTS.md, AI_FAILURE_AUDIT.md, TASK_DECOMPOSITION.md
+- Prerequisites: T14, approved hosting providers
+- Acceptance: Live URL works with route refresh, signed media and realtime; Lighthouse accessibility >= 95 is measured; limitations are recorded.
+- Verify: live smoke checklist; Lighthouse on the deployed pages
+- Commit: docs(lab6): record deployment and verification
