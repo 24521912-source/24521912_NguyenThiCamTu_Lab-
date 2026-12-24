@@ -55,7 +55,8 @@ Acceptance: Missing or wrong Origin returns 403; bad Host is rejected; missing o
 Verify: npm test -- tests/http-security.test.ts
 Commit: feat(mcp): enforce origin, host and token checks
 T05: Gemini and remote MCP compatibility gate
-Status: Pending
+Status: Blocked (live check)
+Verification notes: Blocked: no Gemini API key and no public HTTPS tunnel on this machine. The smoke script and the documented SDK facts are ready; npm run smoke:gemini stops at the missing key. No live call was made, so R1 and R2 are still open.
 Objective: Prove the real Gemini-to-MCP path before building on it.
 Files: scripts/gemini-smoke.ts, docs/compatibility.md, package.json, package-lock.json
 Prerequisites: T04, a Gemini API key in local .env, a temporary HTTPS tunnel

@@ -12,9 +12,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "smoke:gemini": "node --env-file-if-exists=.env scripts/gemini-smoke.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@modelcontextprotocol/node": "^2.1.3",
     "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.6.7"
