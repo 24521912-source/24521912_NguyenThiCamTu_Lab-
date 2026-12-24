@@ -1,0 +1,72 @@
+# Stage 1 of 2. Runs pull request code, so it has no secrets and a read-only token.
+# Stage 2 (pr-review.yml) treats everything produced here as untrusted data.
+name: PR evidence
+
+on:
+  pull_request:
+    paths:
+      - 'LAB6/Advanced3/**'
+      - '.github/workflows/pr-evidence.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/Advanced3
+
+jobs:
+  checks:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+
+  evidence:
+    name: Preview evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Collect evidence from the preview container
+        run: bash scripts/preview.sh npm run collect
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: LAB6/Advanced3/evidence/evidence.json
+          # One plain JSON file, so the trusted side never opens an archive.
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+      - name: Remove preview containers
+        if: always()
+        run: docker ps --all --quiet --filter name=pr-preview- | xargs --no-run-if-empty docker rm --force

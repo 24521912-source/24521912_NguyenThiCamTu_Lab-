@@ -109,7 +109,8 @@ Acceptance: Finite steps and timeout; only allowed tools; unsupported claims and
 Verify: npm test (mocked); npm run smoke:gemini (real)
 Commit: feat(review): synthesize validated PR findings
 T11: Untrusted evidence workflow
-Status: Pending
+Status: Blocked (test PR run)
+Verification notes: workflow-policy.test.ts (5 tests) and actionlint pass. Blocked: the run on a test PR needs a push, which has not been authorized. That run will also be the first real check of the preview container (T06).
 Objective: Run checks and collect evidence on pull_request without privileges.
 Files: .github/workflows/pr-evidence.yml, tests/workflow-policy.test.ts
 Prerequisites: T06, T08
