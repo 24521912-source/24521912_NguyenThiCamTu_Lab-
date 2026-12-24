@@ -1,24 +1,36 @@
-import { signOut } from './auth/auth';
 import { useAuth } from './auth/useAuth';
 import { AuthForm } from './components/AuthForm';
+import { Header } from './components/Header';
+import { PostFeed } from './components/PostFeed';
+import { StoriesCarousel } from './components/StoriesCarousel';
+import { usePosts } from './hooks/usePosts';
 
 export default function App() {
   const auth = useAuth();
+  const { posts, status, retry } = usePosts();
 
   return (
-    <main>
-      <h1>#JusticeForHimassTanVuu</h1>
-      {auth.status === 'loading' && <p role="status">Checking sign-in status…</p>}
-      {auth.status === 'error' && <p role="alert">{auth.message}</p>}
-      {auth.status === 'signed-out' && <AuthForm />}
-      {auth.status === 'signed-in' && (
-        <p>
-          Signed in as {auth.email ?? 'member'}{' '}
-          <button type="button" onClick={() => void signOut()}>
-            Sign out
-          </button>
-        </p>
-      )}
-    </main>
+    <>
+      <Header auth={auth} />
+      <main>
+        <StoriesCarousel />
+        <div className="layout">
+          <div className="layout__side">
+            {auth.status === 'loading' && (
+              <p role="status" className="notice">
+                Checking sign-in status…
+              </p>
+            )}
+            {auth.status === 'error' && (
+              <p role="alert" className="notice notice--error">
+                {auth.message}
+              </p>
+            )}
+            {auth.status === 'signed-out' && <AuthForm />}
+          </div>
+          <PostFeed posts={posts} status={status} onRetry={retry} />
+        </div>
+      </main>
+    </>
   );
 }

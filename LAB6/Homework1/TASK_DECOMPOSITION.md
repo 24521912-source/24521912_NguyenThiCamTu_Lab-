@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 5/12
+- Current progress: 6/12
 - Status: In progress
 
 ## Technology Stack
@@ -42,7 +42,7 @@
 | T03 | Shared validation contracts | Completed |
 | T04 | Firebase authentication | Completed |
 | T05 | Database and feed API | Completed |
-| T06 | Stories and evidence feed UI | Pending |
+| T06 | Stories and evidence feed UI | Completed |
 | T07 | Signed media upload API | Pending |
 | T08 | Authenticated post creation API | Pending |
 | T09 | Direct upload and optimistic UI | Pending |
@@ -386,7 +386,9 @@ npm run typecheck
 npm run lint
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (55 tests). Checked in Chrome at 1280 px and 360 px with sample posts from MongoDB: no horizontal overflow, all buttons and inputs at least 44 px, stories open and close by keyboard with focus restored, no console warnings from the application.
 
 **Commit**
 
