@@ -62,3 +62,18 @@ export const auditReportSchema = z.object({
   truncated: z.boolean(),
   note: z.string(),
 });
+
+export const patchInputSchema = z.strictObject({
+  path: z.string().min(1).max(260).describe('Source file relative to the project root (.html, .jsx or .tsx).'),
+  rule: z.enum(['button-name', 'control-label']).describe('The audit rule this patch fixes.'),
+  elementId: z
+    .string()
+    .max(100)
+    .regex(/^[A-Za-z][\w-]*$/)
+    .describe('Static id attribute of the element, as reported by audit_wcag_route.'),
+  accessibleName: z
+    .string()
+    .max(80)
+    .regex(/^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M} .,:()/-]*[\p{L}\p{N}\p{M}.)])?$/u)
+    .describe('Short accessible name to add as aria-label. Letters, digits, spaces and simple punctuation only.'),
+});

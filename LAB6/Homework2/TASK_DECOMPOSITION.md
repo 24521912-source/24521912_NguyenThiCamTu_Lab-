@@ -37,7 +37,7 @@ T01	Verify workspace, bootstrap TypeScript and project rules	None	Done	chore(hw2
 T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Done	feat(hw2): establish typed MCP server and client infrastructure
 T03	Implement read-only credential and env scanning	T02	Done	feat(hw2): add scoped and redacted secret scanning tool
 T04	Implement real local Playwright accessibility auditing	T02	Done	feat(hw2): add local route accessibility audit tool
-T05	Generate narrow accessibility patch previews	T04	Pending	feat(hw2): generate deterministic accessibility patch previews
+T05	Generate narrow accessibility patch previews	T04	Done	feat(hw2): generate deterministic accessibility patch previews
 T06	Enforce exact human-approved patch mutation	T05	Pending	feat(hw2): enforce one-time authorization for patch application
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Pending	test(hw2): verify MCP tool discovery and secure protocol responses
 T08	Connect tools to the agent and trusted approval host	T07	Pending	feat(hw2): connect MCP tools to the trusted agent approval host
@@ -160,7 +160,7 @@ Commit: feat(hw2): add local route accessibility audit tool
 
 Verification notes: typecheck, lint and test (32 passed) succeeded with real headless Chromium. Redirect, subresource, fetch and WebSocket requests to an unlisted origin reached that server 0 times. Browser processes exit slowly on the development machine (4 to 30 seconds), so an audit returns after at most 1 second of shutdown and Playwright finishes closing the browser in the background.
 T05 — Generate narrow accessibility patch previews
-Status: Pending
+Status: Done
 Prerequisites: T04
 
 Objective: Generate an exact, reviewable unified diff for supported accessibility defects without editing source.
@@ -168,13 +168,13 @@ Objective: Generate an exact, reviewable unified diff for supported accessibilit
 Affected paths: src/a11y/patchPreview.ts, src/a11y/patchPolicy.ts, src/a11y/patchTypes.ts, src/security/projectRoot.ts, tests/a11y/patchPreview.test.ts, tests/fixtures/patches/
 
 Work and acceptance criteria:
-- [ ] Implement a deterministic read-only preview helper callable by the trusted host.
-- [ ] Support a small explicit set of accessibility fixes where source location and intended accessible name are unambiguous.
-- [ ] Produce the exact unified diff, normalized target path, expected source-content hash, diff hash and candidate identifier.
-- [ ] Refuse unsupported, ambiguous or unsafe edits instead of guessing or writing arbitrary model-generated patches.
-- [ ] Reject secret files, traversal, outside-root symlinks, unsupported file types and unrelated modifications.
-- [ ] Verify that preview generation does not alter the source and identical inputs yield identical candidate data.
-- [ ] Keep the candidate helper read-only; no patch application occurs in T05.
+- [x] Implement a deterministic read-only preview helper callable by the trusted host.
+- [x] Support a small explicit set of accessibility fixes where source location and intended accessible name are unambiguous.
+- [x] Produce the exact unified diff, normalized target path, expected source-content hash, diff hash and candidate identifier.
+- [x] Refuse unsupported, ambiguous or unsafe edits instead of guessing or writing arbitrary model-generated patches.
+- [x] Reject secret files, traversal, outside-root symlinks, unsupported file types and unrelated modifications.
+- [x] Verify that preview generation does not alter the source and identical inputs yield identical candidate data.
+- [x] Keep the candidate helper read-only; no patch application occurs in T05.
 Verification:
 npm test -- tests/a11y/patchPreview.test.ts
 npm run typecheck
@@ -182,6 +182,8 @@ npm run lint
 Expected: A narrow valid diff is generated for supported fixtures; unsupported targets are refused; source bytes are unchanged.
 
 Commit: feat(hw2): generate deterministic accessibility patch previews
+
+Verification notes: typecheck, lint and test (48 passed) succeeded. Git applies every generated diff to exactly the expected bytes. Supported fixes: aria-label on an unnamed button, input, select or textarea that has a unique static id, in .html, .jsx and .tsx files. Heading order is reported but not patched.
 T06 — Enforce exact human-approved patch mutation
 Status: Pending
 Prerequisites: T05
@@ -392,4 +394,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T05 — Generate narrow accessibility patch previews.
+Current next task: T06 — Enforce exact human-approved patch mutation.
