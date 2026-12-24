@@ -10,4 +10,8 @@ export default [
     languageOptions: { ecmaVersion: 'latest', globals: globals.node },
     rules: { '@typescript-eslint/no-explicit-any': 'error' },
   },
+  {
+    files: ['public/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, Pusher: 'readonly' } },
+  },
 ];

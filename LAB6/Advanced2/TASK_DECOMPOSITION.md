@@ -30,7 +30,7 @@ T07	MongoDB models and indexes	Completed
 T08	Content API with deduplication	Completed
 T09	Cross-database moderation and reconciliation	Completed
 T10	Change Streams to Pusher	Completed
-T11	Live feed client and end-to-end checks	Pending
+T11	Live feed client and end-to-end checks	Completed
 T12	Final verification and documentation	Pending
 T01: Project baseline and tooling
 Objective: Provide a strict TypeScript Express 5 application with validated environment, safe async errors and graceful shutdown.
@@ -178,7 +178,8 @@ Only the public Pusher key and cluster reach the browser.
 User content is rendered as text, not HTML.
 Mocked publisher tests are labelled as mocks.
 Verification: npx playwright install chromium, npm run test:e2e
-Status: Pending
+Status: Completed
+Verification notes: test:e2e (7 tests in Chromium), test (18), test:integration (103), typecheck, lint and build pass. The browser tests use the real application, both real databases, a real Change Stream, the Firebase Auth Emulator and the real pusher-js client. The Pusher service is a mock (tests/e2e/mockPusher.ts), and the tests that depend on it say so in their names; delivery through real Pusher is not verified in this task. Covered: loading the feed, a live entry, a repeated event, hiding and restoring on an open page, catching up after a lost connection, content rendered as text and a configuration without the secret. The client is plain HTML and JavaScript without a build step. It signs in through the Firebase REST API and keeps the token in memory, so a reload asks for the password again. The page can only create posts; reels, streaks and moderation are available through the API.
 Commit: feat(feed): render deduplicated live updates
 T12: Final verification and documentation
 Objective: Verify the whole lab and record remaining limitations.

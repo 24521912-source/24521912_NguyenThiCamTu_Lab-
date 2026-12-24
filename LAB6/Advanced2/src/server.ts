@@ -23,6 +23,7 @@ const app = createApp({
   prisma,
   verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
   publisher,
+  clientConfig: config.clientConfig,
 });
 
 const server = app.listen(config.PORT, '127.0.0.1', (error?: Error) => {

@@ -41,6 +41,7 @@ describe('environment', () => {
     DATABASE_URL: 'postgresql://localhost/x',
     MONGODB_URI: 'mongodb://localhost/x',
     FIREBASE_PROJECT_ID: 'real-project',
+    FIREBASE_WEB_API_KEY: 'web-key',
   };
 
   it('names the invalid variable without revealing its value', () => {
@@ -48,10 +49,14 @@ describe('environment', () => {
     expect(() => loadConfig({ ...valid, PORT: 'secret-value' })).not.toThrow(/secret-value/);
   });
 
-  it('accepts all Pusher values or none', () => {
+  it('accepts all Pusher values or none, and gives the browser only the public ones', () => {
     const pusher = { PUSHER_APP_ID: '1', PUSHER_KEY: 'k', PUSHER_SECRET: 's', PUSHER_CLUSTER: 'c' };
     expect(loadConfig({ ...valid, PUSHER_KEY: '' }).pusher).toBeNull();
     expect(loadConfig({ ...valid, ...pusher }).pusher).toEqual({ appId: '1', key: 'k', secret: 's', cluster: 'c' });
+    expect(loadConfig({ ...valid, ...pusher }).clientConfig).toEqual({
+      signInUrl: 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=web-key',
+      pusher: { key: 'k', cluster: 'c' },
+    });
     expect(() => loadConfig({ ...valid, ...pusher, PUSHER_SECRET: '' })).toThrow(/PUSHER_SECRET$/);
   });
 

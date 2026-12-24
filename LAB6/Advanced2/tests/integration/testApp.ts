@@ -38,7 +38,12 @@ export function useTestApp() {
     prisma = await connectPrisma(testUrls.runtime());
     await connectMongo(testUrls.mongo());
     await ensureContentIndexes();
-    app = createApp({ prisma, verifyToken: verifyTestToken, publisher: signingOnly });
+    app = createApp({
+      prisma,
+      verifyToken: verifyTestToken,
+      publisher: signingOnly,
+      clientConfig: { signInUrl: 'http://127.0.0.1/unused', pusher: null },
+    });
   });
   afterAll(async () => {
     await disconnectMongo();

@@ -107,6 +107,24 @@ describe('protection', () => {
   });
 });
 
+describe('GET /api/feed', () => {
+  it('merges the visible entries of all kinds, newest first', async () => {
+    const ids: string[] = [];
+    for (const [kind, payload] of EXAMPLES) ids.unshift((await create(alice, kind, payload)).body.id);
+    const { body: hidden } = await create(alice, 'posts', { text: 'Hidden' });
+    await MODELS.posts.updateOne({ _id: hidden.id }, { hidden: true });
+
+    const { body: feed } = await t.send(bob, 'get', '/api/feed');
+    expect(feed.slice(0, 3).map((item: { id: string }) => item.id)).toEqual(ids);
+    expect(JSON.stringify(feed)).not.toMatch(/Hidden|clientRequestId|moderation/);
+  });
+
+  it('is closed without the permission', async () => {
+    expect((await t.send({ id: '', uid: '' }, 'get', '/api/feed')).status).toBe(401);
+    expect((await t.send(await t.createUser(), 'get', '/api/feed')).status).toBe(403);
+  });
+});
+
 it('leaves PostgreSQL without any content', async () => {
   const tables = await t.prisma.$queryRaw<{ name: string }[]>`
     SELECT relname::text AS name FROM pg_stat_user_tables ORDER BY relname`;

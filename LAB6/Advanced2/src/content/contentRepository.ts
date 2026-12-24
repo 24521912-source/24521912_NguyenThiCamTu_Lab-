@@ -2,7 +2,7 @@ import type { Types } from 'mongoose';
 
 import type { ContentBase } from './models/base.ts';
 import { MODELS } from './models/index.ts';
-import { ContentItemSchema } from './schemas.ts';
+import { ContentItemSchema, ContentKindSchema } from './schemas.ts';
 import type { ContentItem, ContentKind } from './schemas.ts';
 
 export type ContentRecord = ContentBase & { _id: Types.ObjectId };
@@ -77,4 +77,18 @@ export async function applyDecision(
   const current = await MODELS[kind].findById(id).lean();
   if (!current) return 'target_not_found';
   return current.moderationOperationId === operationId ? 'applied' : 'superseded';
+}
+
+/** The newest visible entries of all kinds together. */
+export async function listFeed(limit = 50): Promise<ContentItem[]> {
+  const lists = await Promise.all(
+    ContentKindSchema.options.map(async (kind) => {
+      const records = await MODELS[kind].find({ hidden: false }).sort({ createdAt: -1 }).limit(limit).lean();
+      return records.map((record) => toItem(kind, record));
+    }),
+  );
+  return lists
+    .flat()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
 }

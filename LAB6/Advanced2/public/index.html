@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Polyglot Feed</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/feed.css" />
+    <script src="/vendor/pusher.min.js" defer></script>
+    <script src="/feed.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Polyglot Feed</h1>
+
+      <form id="sign-in" hidden>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button id="sign-in-button">Sign in</button>
+        <p id="sign-in-error" class="error" role="alert"></p>
+      </form>
+
+      <div id="app" hidden>
+        <div class="bar">
+          <p id="status" role="status"></p>
+          <button id="sign-out" class="quiet" type="button">Sign out</button>
+        </div>
+        <p id="me"></p>
+
+        <form id="composer">
+          <label for="text">New post</label>
+          <textarea id="text" rows="3" maxlength="1000" required></textarea>
+          <button id="post-button">Post</button>
+          <p id="composer-error" class="error" role="alert"></p>
+        </form>
+
+        <h2>Latest</h2>
+        <p id="empty" hidden>Nothing here yet.</p>
+        <section id="feed" aria-label="Feed"></section>
+      </div>
+    </main>
+  </body>
+</html>
