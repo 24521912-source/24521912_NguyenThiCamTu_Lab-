@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import 'fake-indexeddb/auto';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { Workspace } from '../../src/client/App.tsx';
+import { transact } from '../../src/client/offline/database.ts';
+import { listOperations } from '../../src/client/offline/queue.ts';
 import type { ApiErrorCode } from '../../src/shared/mutation.schema.ts';
 import type { CreatePostRequest } from '../../src/shared/post.schema.ts';
 import { makePost } from './fixtures.ts';
@@ -19,7 +22,8 @@ const stored = (request: CreatePostRequest) =>
 const respond = vi.fn<(request: CreatePostRequest) => Promise<Response>>();
 const sentRequests = () => respond.mock.calls.map(([request]) => request);
 
-beforeEach(() => {
+beforeEach(async () => {
+  await transact('readwrite', (store) => store.clear());
   respond.mockReset();
   vi.stubGlobal('fetch', async (_path: string, init: RequestInit) =>
     init.method === 'POST' ? respond(JSON.parse(String(init.body)) as CreatePostRequest) : json(200, []),
@@ -48,13 +52,14 @@ it('shows a pending card at once and turns it into one confirmed card', async ()
 
   await write('Hello');
   const pending = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
-  expect(screen.getByRole('status').textContent).toBe('0 posted, 1 pending');
+  expect(screen.getByRole('status').textContent).toBe('Pending Sync: 1 post');
 
   response.resolve(stored(sentRequests()[0]!));
   const confirmed = await screen.findByRole('article', { name: 'Posted: Hello' });
   expect(confirmed).toBe(pending);
   expect(screen.getAllByRole('article')).toHaveLength(1);
-  expect(screen.getByRole('status').textContent).toBe('1 posted');
+  expect(screen.getByRole('status').textContent).toBe('Everything is synced');
+  expect(screen.getByRole('heading', { name: 'Your posts (1)' })).toBeTruthy();
 });
 
 it('sends one request with one ID for a double click', async () => {
@@ -117,10 +122,10 @@ it('marks a permanent rejection as not posted, with the reason and no retry', as
   const card = await screen.findByRole('article', { name: 'Not posted: Hello' });
   expect(within(card).getByText('Already used.')).toBeTruthy();
   expect(within(card).queryByRole('button', { name: 'Retry now' })).toBeNull();
-  expect(screen.getByRole('status').textContent).toBe('0 posted');
+  expect(screen.getByRole('heading', { name: 'Your posts (0)' })).toBeTruthy();
 
   await user.click(within(card).getByRole('button', { name: 'Dismiss' }));
-  expect(screen.queryByRole('article')).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('article')).toBeNull());
 });
 
 it('keeps a dismissed post away while another one is still being sent', async () => {
@@ -132,7 +137,11 @@ it('keeps a dismissed post away while another one is still being sent', async ()
   await write('Refused');
   await user.click(await screen.findByRole('button', { name: 'Dismiss' }));
 
-  expect(screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual(['Pending Sync: Slow']);
+  await waitFor(() =>
+    expect(screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual([
+      'Pending Sync: Slow',
+    ]),
+  );
 });
 
 it.each([
@@ -146,6 +155,35 @@ it.each([
   await write('Hello');
   const card = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
   expect(await within(card).findByRole('button', { name: 'Retry now' })).toBeTruthy();
+});
+
+it('stores the post before sending it and removes it after confirmation', async () => {
+  const queued: string[][] = [];
+  respond.mockImplementation(async (request) => {
+    queued.push((await listOperations('alice')).map((operation) => operation.clientRequestId));
+    return stored(request);
+  });
+  const { write } = await setup();
+
+  await write('Hello');
+  await screen.findByRole('article', { name: 'Posted: Hello' });
+
+  expect(queued).toEqual([[sentRequests()[0]?.clientRequestId]]);
+  await waitFor(async () => expect(await listOperations('alice')).toEqual([]));
+});
+
+it('sends nothing and returns the text when the device cannot store the post', async () => {
+  vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(() => {
+    throw new DOMException('Quota exceeded', 'QuotaExceededError');
+  });
+  const { write } = await setup();
+
+  await write('Hello');
+
+  expect((await screen.findByRole('alert')).textContent).toContain('was not sent');
+  expect(screen.getByLabelText<HTMLTextAreaElement>('New post').value).toBe('Hello');
+  expect(respond).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.queryByRole('article')).toBeNull());
 });
 
 it('does not send a blank post', async () => {

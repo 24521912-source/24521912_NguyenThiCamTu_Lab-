@@ -17,7 +17,7 @@ export function Workspace({ session }: { session: Session }) {
         loadStatus={loadStatus}
         onReload={() => void refresh()}
         onRetry={(operation) => void retry(operation)}
-        onDismiss={dismiss}
+        onDismiss={(operation) => void dismiss(operation)}
       />
     </>
   );

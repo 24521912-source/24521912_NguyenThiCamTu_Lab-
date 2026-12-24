@@ -122,6 +122,20 @@ textarea {
   margin-bottom: 2rem;
 }
 
+.sync-badge {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.sync-badge[data-waiting='true'] {
+  border-style: dashed;
+  border-color: var(--waiting);
+  font-weight: 600;
+  color: var(--waiting);
+}
+
 .hint,
 .post time {
   font-size: 0.875rem;

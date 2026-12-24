@@ -112,7 +112,7 @@ Advanced1/
 | T05 | Expose authorized REST and event publishing | Completed |
 | T06 | Implement canonical reconciliation | Completed |
 | T07 | Implement optimistic submission interface | Completed |
-| T08 | Implement persistent IndexedDB queue | Pending |
+| T08 | Implement persistent IndexedDB queue | Completed |
 | T09 | Implement safe offline replay engine | Pending |
 | T10 | Integrate real-time and reconnect lifecycle | Pending |
 | T11 | Verify end-to-end concurrency and recovery | Pending |
@@ -480,7 +480,9 @@ feat(ui): add optimistic post submission lifecycle
 
 ## T08 - Implement Persistent IndexedDB Queue
 
-Status: Pending
+Status: Completed
+
+Verification notes: queue.test.ts (7 tests), the full unit suite (66 tests), typecheck and lint pass. IndexedDB is simulated by fake-indexeddb here; a real browser reload is tested in T11. The optimistic action now ends when the operation is stored instead of waiting for the network, because a slow request held back the rollback of other cards. This replaces the dismissed-ID list from T07.
 
 ### Objective
 

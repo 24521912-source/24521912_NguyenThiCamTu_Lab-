@@ -89,11 +89,9 @@ describe('optimistic overlay', () => {
     const operation = makeOperation(1);
     const retryable = run({ type: 'operation', operation: { ...operation, state: 'retryable' } });
     const confirmed = run({ type: 'canonical', posts: [makePost(1)] });
-    const dismissed = run({ type: 'dismiss', clientRequestId: uuid(1) });
 
     expect(addOptimistic(emptyState, operation).operations).toEqual([operation]);
     expect(addOptimistic(retryable, operation)).toBe(retryable);
     expect(addOptimistic(confirmed, operation)).toBe(confirmed);
-    expect(addOptimistic(dismissed, operation)).toBe(dismissed);
   });
 });

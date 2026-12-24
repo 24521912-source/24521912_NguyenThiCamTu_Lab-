@@ -2,6 +2,7 @@ import type { LoadStatus } from '../hooks/usePosts.ts';
 import type { Operation } from '../offline/queue.schema.ts';
 import type { PostState } from '../state/post.store.ts';
 import { selectConfirmedCount, selectFeed, selectUnsyncedCount } from '../state/selectors.ts';
+import { PendingSyncBadge } from './PendingSyncBadge.tsx';
 import { PostCard } from './PostCard.tsx';
 
 interface PostFeedProps {
@@ -14,15 +15,12 @@ interface PostFeedProps {
 
 export function PostFeed({ state, loadStatus, onReload, onRetry, onDismiss }: PostFeedProps) {
   const items = selectFeed(state);
-  const unsynced = selectUnsyncedCount(state);
 
   return (
     <section aria-labelledby="feed-title">
       <header className="feed-header">
-        <h2 id="feed-title">Your posts</h2>
-        <p role="status">
-          {selectConfirmedCount(state)} posted{unsynced > 0 && `, ${unsynced} pending`}
-        </p>
+        <h2 id="feed-title">Your posts ({selectConfirmedCount(state)})</h2>
+        <PendingSyncBadge count={selectUnsyncedCount(state)} />
       </header>
 
       {loadStatus.kind === 'loading' && <p>Loading posts…</p>}
