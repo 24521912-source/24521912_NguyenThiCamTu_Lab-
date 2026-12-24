@@ -54,7 +54,7 @@ UI behavior and accessibility rules instead.
 | ID | Task | Status |
 | --- | --- | --- |
 | T01 | Plan and guardrails | Done |
-| T02 | Strict toolchain and validated configuration | Pending |
+| T02 | Strict toolchain and validated configuration | Done |
 | T03 | Express app with authentication and roles | Pending |
 | T04 | Image signature detection | Pending |
 | T05 | Guarded upload route | Pending |
@@ -85,7 +85,7 @@ UI behavior and accessibility rules instead.
 
 ### T02 - Strict toolchain and validated configuration
 
-- Status: Pending
+- Status: Done
 - Objective: Create the package, strict checks and a Zod-validated environment.
 - Files: `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`,
   `vitest.config.ts`, `.gitignore`, `.env.example`, `server/config.ts`,
@@ -96,6 +96,9 @@ UI behavior and accessibility rules instead.
   - Missing or weak tokens, invalid origins and wildcard origins are rejected at startup.
   - `.env`, `node_modules`, build output and stored media are ignored by Git.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test`
+- Verification notes: lint, typecheck and test (19 tests) pass. The tests also show that
+  the placeholders of `.env.example` are rejected and that a rejected token is never
+  printed.
 - Commit: `build(advanced4): add strict toolchain and validated config`
 
 ### T03 - Express app with authentication and roles
