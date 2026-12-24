@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { signMedia } from '../api/media';
 import { createPost, fetchPosts } from '../api/posts';
+import { mergePosts } from '../lib/mergePosts';
+import { subscribeToPosts } from '../lib/pusher';
 import { uploadToStorage } from '../lib/upload';
 
 export type FeedStatus = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string };
@@ -15,6 +17,8 @@ export interface NewEvidence {
 /** Shown in the feed right after submitting, clearly marked as not published. */
 export interface PendingPost {
   tempId: string;
+  /** Known once the upload is signed; identifies the saved post if its event arrives first. */
+  publicId?: string;
   caption: string;
   previewUrl: string;
   phase: 'uploading' | 'saving';
@@ -35,7 +39,7 @@ export function usePosts() {
     fetchPosts(controller.signal).then(
       (loaded) => {
         if (controller.signal.aborted) return;
-        setPosts(loaded);
+        setPosts((current) => mergePosts(current, loaded));
         setStatus({ kind: 'ready' });
       },
       (error: unknown) => {
@@ -46,6 +50,16 @@ export function usePosts() {
 
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(
+    () =>
+      subscribeToPosts({
+        onPost: (post) => setPosts((current) => mergePosts(current, [post])),
+        // Posts saved before the subscription was active produced no event for this client.
+        onSubscribed: () => setAttempt((value) => value + 1),
+      }),
+    [],
+  );
 
   const retry = useCallback(() => {
     setStatus({ kind: 'loading' });
@@ -59,11 +73,13 @@ export function usePosts() {
 
     try {
       const signed = await signMedia(file);
+      const { public_id: publicId } = signed.fields;
+      setPending((current) => current && { ...current, publicId });
       await uploadToStorage(file, signed, (progress) => setPending((current) => current && { ...current, progress }));
       setPending((current) => current && { ...current, phase: 'saving', progress: 100 });
 
-      const saved = await createPost({ caption, publicId: signed.fields.public_id });
-      setPosts((current) => [saved, ...current]);
+      const saved = await createPost({ caption, publicId });
+      setPosts((current) => mergePosts(current, [saved]));
     } finally {
       // Batched with the update above, so the saved post replaces the pending one in one render.
       setPending(null);

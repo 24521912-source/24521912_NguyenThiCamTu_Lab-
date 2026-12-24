@@ -10,7 +10,7 @@ export const verifyToken: AppDeps['verifyToken'] = async (token) => {
 };
 
 export function createTestApp(deps: Partial<AppDeps> = {}) {
-  return createApp({ clientOrigin: 'http://localhost:5173', verifyToken, media: null, ...deps });
+  return createApp({ clientOrigin: 'http://localhost:5173', verifyToken, media: null, publishPost: null, ...deps });
 }
 
 /**

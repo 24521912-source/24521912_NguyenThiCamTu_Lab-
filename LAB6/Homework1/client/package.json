@@ -12,6 +12,7 @@
   "dependencies": {
     "@lab6-hw1/contracts": "*",
     "firebase": "^13.5.0",
+    "pusher-js": "^8.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7"

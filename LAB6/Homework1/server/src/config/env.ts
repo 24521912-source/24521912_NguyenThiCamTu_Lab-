@@ -17,6 +17,15 @@ const StorageEnvSchema = z
     apiSecret: env.CLOUDINARY_API_SECRET,
   }));
 
+const PusherEnvSchema = z
+  .object({ PUSHER_APP_ID: required, PUSHER_KEY: required, PUSHER_SECRET: required, PUSHER_CLUSTER: required })
+  .transform((env) => ({
+    appId: env.PUSHER_APP_ID,
+    key: env.PUSHER_KEY,
+    secret: env.PUSHER_SECRET,
+    cluster: env.PUSHER_CLUSTER,
+  }));
+
 /** Error messages list variable names only, so values can never leak into logs. */
 function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.output<T> {
   const result = schema.safeParse(env);
@@ -37,5 +46,6 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env) {
   return {
     ...parseEnv(ServerEnvSchema, env),
     storage: parseOptional(StorageEnvSchema, 'CLOUDINARY_', env),
+    pusher: parseOptional(PusherEnvSchema, 'PUSHER_', env),
   };
 }

@@ -7,6 +7,7 @@ import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { Post } from '../models/Post.js';
 import { createCloudinaryMediaService } from '../services/media.js';
 import type { MediaService, StoredAsset } from '../services/media.js';
+import type { PublishPost } from '../services/realtime.js';
 import { createFakeMedia, createTestApp } from './helpers.js';
 
 // A real mongod process with throwaway storage, so sorting and indexes are genuine.
@@ -100,14 +101,15 @@ describe('POST /api/v2/posts', () => {
       bytes: 1024,
       ...change,
     });
-    const api = createTestApp({ media: { ...media, ...override } });
+    const publishPost = vi.fn<PublishPost>().mockResolvedValue();
+    const api = createTestApp({ media: { ...media, ...override }, publishPost });
     const post = (body: object, token = 'alice-token') =>
       request(api).post('/api/v2/posts').set('Authorization', `Bearer ${token}`).send(body);
-    return { api, assets, publicId, post };
+    return { api, assets, publicId, post, publishPost };
   }
 
-  it('saves the verified asset under the token identity and returns the canonical post', async () => {
-    const { post, publicId, assets, api } = setup();
+  it('saves the verified asset under the token identity, then publishes and returns the canonical post', async () => {
+    const { post, publicId, assets, api, publishPost } = setup();
     const res = await post({ caption: '  What I saw  ', publicId });
 
     expect(res.status).toBe(201);
@@ -119,6 +121,7 @@ describe('POST /api/v2/posts', () => {
       mediaUrl: assets.get(publicId)?.url,
     });
     expect((await request(api).get('/api/v2/posts')).body).toEqual([res.body]);
+    expect(publishPost).toHaveBeenCalledExactlyOnceWith(res.body);
   });
 
   it('returns 401 without valid authentication', async () => {
@@ -182,9 +185,10 @@ describe('POST /api/v2/posts', () => {
   it('returns a generic 500 when saving fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(Post, 'create').mockRejectedValue(new Error('mongodb://secret'));
-    const { post, publicId } = setup();
+    const { post, publicId, publishPost } = setup();
     const res = await post({ caption: 'x', publicId });
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(publishPost).not.toHaveBeenCalled();
   });
 });

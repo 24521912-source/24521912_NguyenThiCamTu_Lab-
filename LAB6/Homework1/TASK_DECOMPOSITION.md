@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 9/12
+- Current progress: 10/12
 - Status: In progress
 
 ## Technology Stack
@@ -46,7 +46,7 @@
 | T07 | Signed media upload API | Completed |
 | T08 | Authenticated post creation API | Completed |
 | T09 | Direct upload and optimistic UI | Completed |
-| T10 | Pusher realtime synchronization | Pending |
+| T10 | Pusher realtime synchronization | Completed |
 | T11 | Automated testing and CI | Pending |
 | T12 | Final documentation and verification | Pending |
 
@@ -637,7 +637,9 @@ npm run test
 npm run dev
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (112 tests). The real `pusher-js` client was checked in Chrome against a mocked WebSocket: one connection in StrictMode, the event appears in the feed and causes no refetch. Delivery through a live Pusher app is not verified because no Pusher credentials were available.
 
 **Commit**
 

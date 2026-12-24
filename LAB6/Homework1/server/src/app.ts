@@ -6,15 +6,18 @@ import type { TokenVerifier } from './middleware/requireAuth.js';
 import { createMediaRouter } from './routes/media.js';
 import { createPostsRouter } from './routes/posts.js';
 import type { MediaService } from './services/media.js';
+import type { PublishPost } from './services/realtime.js';
 
 export interface AppDeps {
   clientOrigin: string;
   verifyToken: TokenVerifier;
   /** null when the storage provider is not configured. */
   media: MediaService | null;
+  /** null when Pusher is not configured. */
+  publishPost: PublishPost | null;
 }
 
-export function createApp({ clientOrigin, verifyToken, media }: AppDeps) {
+export function createApp({ clientOrigin, verifyToken, media, publishPost }: AppDeps) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -27,7 +30,7 @@ export function createApp({ clientOrigin, verifyToken, media }: AppDeps) {
   });
 
   app.use('/api/v2/media', createMediaRouter(verifyToken, media));
-  app.use('/api/v2/posts', createPostsRouter(verifyToken, media));
+  app.use('/api/v2/posts', createPostsRouter(verifyToken, media, publishPost));
 
   app.use(() => {
     throw new HttpError(404, 'Not found');

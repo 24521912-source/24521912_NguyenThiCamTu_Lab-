@@ -8,6 +8,7 @@ import { Post } from '../models/Post.js';
 import type { PostRecord } from '../models/Post.js';
 import { resolveOwnedImage } from '../services/media.js';
 import type { MediaService } from '../services/media.js';
+import type { PublishPost } from '../services/realtime.js';
 
 const FEED_LIMIT = 20;
 
@@ -30,7 +31,7 @@ function isDuplicateKeyError(error: unknown): boolean {
 }
 
 /** The body carries a caption and an asset ID; author, URL and timestamps are decided here. */
-export function createPost(media: MediaService | null): RequestHandler {
+export function createPost(media: MediaService | null, publishPost: PublishPost | null): RequestHandler {
   return async (req, res) => {
     const { caption, publicId } = parseInput(CreatePostRequestSchema, req.body);
     if (!media) throw new HttpError(503, 'Media uploads are not configured on this server');
@@ -44,6 +45,9 @@ export function createPost(media: MediaService | null): RequestHandler {
       },
     );
 
-    res.status(201).json(toPostDto(saved.toObject()));
+    const post = toPostDto(saved.toObject());
+    // Not awaited: a slow or failing event must not delay or undo a saved post.
+    void publishPost?.(post);
+    res.status(201).json(post);
   };
 }

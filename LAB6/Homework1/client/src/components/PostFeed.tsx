@@ -1,6 +1,7 @@
 import type { Post } from '@lab6-hw1/contracts';
 
 import type { FeedStatus, PendingPost } from '../hooks/usePosts';
+import { isRealtimeConfigured } from '../lib/pusher';
 import { PostCard } from './PostCard';
 
 interface PostFeedProps {
@@ -10,7 +11,11 @@ interface PostFeedProps {
   onRetry: () => void;
 }
 
-export function PostFeed({ posts, pending, status, onRetry }: PostFeedProps) {
+export function PostFeed({ posts, pending: submitted, status, onRetry }: PostFeedProps) {
+  // The realtime event can deliver the saved post before the POST response does.
+  const isSaved = posts.some((post) => submitted?.publicId && post.mediaUrl.includes(submitted.publicId));
+  const pending = isSaved ? null : submitted;
+
   return (
     <section className="feed" aria-labelledby="feed-title" aria-busy={status.kind === 'loading'}>
       <div className="section-head">
@@ -18,6 +23,7 @@ export function PostFeed({ posts, pending, status, onRetry }: PostFeedProps) {
       </div>
       <p className="hint">
         Posts are not fact-checked. Like and Verify are personal marks that stay in this tab until you reload.
+        {!isRealtimeConfigured() && ' Live updates are off, so reload the page to see new posts.'}
       </p>
 
       {status.kind === 'loading' && posts.length === 0 && (

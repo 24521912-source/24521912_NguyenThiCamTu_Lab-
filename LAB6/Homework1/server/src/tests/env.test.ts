@@ -12,7 +12,7 @@ const cloudinary = { CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: '1', CLO
 describe('loadServerConfig', () => {
   it('disables an integration whose variables are all blank', () => {
     const config = loadServerConfig({ ...required, CLOUDINARY_CLOUD_NAME: '', CLOUDINARY_API_KEY: '' });
-    expect(config).toMatchObject({ PORT: 4100, storage: null });
+    expect(config).toMatchObject({ PORT: 4100, storage: null, pusher: null });
   });
 
   it('enables a fully configured integration', () => {

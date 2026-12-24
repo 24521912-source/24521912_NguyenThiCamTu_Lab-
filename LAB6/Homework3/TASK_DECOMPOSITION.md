@@ -21,7 +21,7 @@ T05	Implement and test standings and rank movement	Done	T03
 T06	Build accessible responsive dashboard	Done	T04, T05
 T07	Configure one shared realtime data service	Done	T03, T06
 T08	Integrate realtime subscription and reaction stories	Done	T06, T07
-T09	Add Sentry monitoring and Core Web Vitals	Pending	T08
+T09	Add Sentry monitoring and Core Web Vitals	Done	T08
 T10	Add E2E tests and GitHub Actions quality gates	Pending	T09
 T11	Deploy and verify the public application	Pending	T10
 T12	Complete portfolio documentation and final audit	Pending	T11
@@ -239,7 +239,8 @@ Open two independent browser sessions and apply an authorized controlled matchda
 
 Proposed commit: feat(hw3): synchronize dashboard with validated realtime updates
 T09 — Add Sentry monitoring and Core Web Vitals
-Status: Pending
+Status: Done
+Verification notes: Sentry React 11.29.0. typecheck, lint, test (95 tests) and build pass. A production build with a local test DSN sent one uncaught error, one error-boundary event and exactly one LCP, INP and CLS value (LCP and INP in milliseconds, CLS unitless), with no user data and no URL query. The SDK records these metrics itself, so setMeasurement from the lecture is not used. No real Sentry project was configured, so live telemetry is outstanding and belongs to T11.
 Objective: Implement supported error monitoring, tracing and actual browser performance telemetry.
 Prerequisites: T08; authorized Sentry configuration for live verification.
 
