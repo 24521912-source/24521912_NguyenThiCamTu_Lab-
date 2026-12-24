@@ -40,7 +40,7 @@ T04	Implement real local Playwright accessibility auditing	T02	Done	feat(hw2): a
 T05	Generate narrow accessibility patch previews	T04	Done	feat(hw2): generate deterministic accessibility patch previews
 T06	Enforce exact human-approved patch mutation	T05	Done	feat(hw2): enforce one-time authorization for patch application
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Done	test(hw2): verify MCP tool discovery and secure protocol responses
-T08	Connect tools to the agent and trusted approval host	T07	Pending	feat(hw2): connect MCP tools to the trusted agent approval host
+T08	Connect tools to the agent and trusted approval host	T07	Done	feat(hw2): connect MCP tools to the trusted agent approval host
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Pending	feat(hw2): enforce bounded agent execution and re-audit
 T10	Complete security regression and Playwright E2E verification	T09	Pending	test(hw2): add end-to-end and security regression coverage
 T11	Add scoped GitHub Actions verification	T10	Pending	ci(hw2): add scoped quality and browser verification workflow
@@ -236,7 +236,7 @@ Commit: test(hw2): verify MCP tool discovery and secure protocol responses
 
 Verification notes: typecheck, lint, build and tests/mcp (10 passed) succeeded against the real server process. Invalid input, runtime failures and unapproved patch calls all return isError: true and the server keeps serving.
 T08 — Connect tools to the agent and trusted approval host
-Status: Pending
+Status: Done
 Prerequisites: T07
 
 Objective: Connect the supported ToolLoopAgent API to discovered MCP tools and provide real local terminal approval.
@@ -244,14 +244,14 @@ Objective: Connect the supported ToolLoopAgent API to discovered MCP tools and p
 Affected paths: package.json, package-lock.json, src/agent/createAgent.ts, src/agent/mcpTools.ts, src/agent/provider.ts, src/host/approvalHost.ts, src/host/cli.ts, src/security/approvalGrant.ts, src/index.ts, .env.example, tests/agent/approvalHost.test.ts, tests/agent/mcpTools.test.ts
 
 Work and acceptance criteria:
-- [ ] Use the actual installed agent SDK and supported model provider API; map lecture toolApproval semantics to a documented equivalent where necessary.
-- [ ] Read provider config from local environment only; use verified model IDs/configuration and safe placeholder-only examples, never real keys in Git.
-- [ ] Connect real MCP tool discovery and calls to the agent; expose read-only tools independently of the mutation approval workflow.
-- [ ] Display the exact target, unified diff and expected revision to the human in the trusted local CLI.
-- [ ] Require an explicit affirmative action; denial, blank input, EOF or noninteractive runs must fail closed.
-- [ ] Inject a host-issued authorization into the protected execution path only after approval; never let the model approve itself or see the authorization secret.
-- [ ] Keep human input on the host terminal, separate from the MCP child process protocol stdin.
-- [ ] Use deterministic mock-model and injectable test approval inputs in tests; no real provider key is needed for automated checks.
+- [x] Use the actual installed agent SDK and supported model provider API; map lecture toolApproval semantics to a documented equivalent where necessary.
+- [x] Read provider config from local environment only; use verified model IDs/configuration and safe placeholder-only examples, never real keys in Git.
+- [x] Connect real MCP tool discovery and calls to the agent; expose read-only tools independently of the mutation approval workflow.
+- [x] Display the exact target, unified diff and expected revision to the human in the trusted local CLI.
+- [x] Require an explicit affirmative action; denial, blank input, EOF or noninteractive runs must fail closed.
+- [x] Inject a host-issued authorization into the protected execution path only after approval; never let the model approve itself or see the authorization secret.
+- [x] Keep human input on the host terminal, separate from the MCP child process protocol stdin.
+- [x] Use deterministic mock-model and injectable test approval inputs in tests; no real provider key is needed for automated checks.
 Verification:
 npm test -- tests/agent/approvalHost.test.ts tests/agent/mcpTools.test.ts
 npm run typecheck
@@ -259,6 +259,8 @@ npm run lint
 Expected: Read-only calls require no approval; mutation waits for real explicit approval; denial and absent human approval never issue a valid grant.
 
 Commit: feat(hw2): connect MCP tools to the trusted agent approval host
+
+Verification notes: typecheck, lint and tests/agent (17 passed) succeeded with a deterministic mock model and the real MCP server. The terminal prompt is in src/host/terminalPrompt.ts. The CLI entry point src/host/cli.ts follows in T09 with the run loop it starts. No provider key is configured on this machine, so no live model was called.
 T09 — Enforce the 15-step agent limit and post-patch re-audit
 Status: Pending
 Prerequisites: T08
@@ -398,4 +400,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T08 — Connect tools to the agent and trusted approval host.
+Current next task: T09 — Enforce the 15-step agent limit and post-patch re-audit.
