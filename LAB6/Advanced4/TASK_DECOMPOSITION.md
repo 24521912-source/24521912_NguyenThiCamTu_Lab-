@@ -56,7 +56,7 @@ UI behavior and accessibility rules instead.
 | T01 | Plan and guardrails | Done |
 | T02 | Strict toolchain and validated configuration | Done |
 | T03 | Express app with authentication and roles | Done |
-| T04 | Image signature detection | Pending |
+| T04 | Image signature detection | Done |
 | T05 | Guarded upload route | Pending |
 | T06 | Media ownership and publication | Pending |
 | T07 | Security headers and CORS | Pending |
@@ -121,7 +121,7 @@ UI behavior and accessibility rules instead.
 
 ### T04 - Image signature detection
 
-- Status: Pending
+- Status: Done
 - Objective: Detect JPEG and PNG from bytes with a pure function.
 - Files: `server/media/signature.ts`, `tests/signature.test.ts`
 - Prerequisites: T02
@@ -129,6 +129,7 @@ UI behavior and accessibility rules instead.
   - `FF D8 FF` is detected as JPEG and the full 8-byte PNG signature as PNG.
   - Empty, truncated, renamed-text and unsupported inputs are rejected.
 - Verification: `npm run typecheck`, `npm test -- signature`
+- Verification notes: lint, typecheck and test signature (13 tests) pass.
 - Commit: `feat(media): detect image types from file signatures`
 
 ### T05 - Guarded upload route
