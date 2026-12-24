@@ -24,7 +24,7 @@ T01	Project baseline and tooling	Completed
 T02	Local PostgreSQL and MongoDB replica set	Completed
 T03	Relational schema, migrations and seed	Completed
 T04	Append-only database privileges	Completed
-T05	Authentication and RBAC middleware	Pending
+T05	Authentication and RBAC middleware	Completed
 T06	Audited role administration	Pending
 T07	MongoDB models and indexes	Pending
 T08	Content API with deduplication	Pending
@@ -97,7 +97,8 @@ Roles come only from PostgreSQL.
 There is no hardcoded administrator bypass.
 A test verifier cannot be enabled in production.
 Verification: npm test, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: test (12 tests), test:integration (46 tests), typecheck, lint and build pass. Every permission is tested with a missing token, a forged token, a user without roles and each of the three roles, against real role rows in PostgreSQL. Firebase Authentication is confirmed as the provider: the real Admin SDK rejects malformed, unsigned and expired tokens in the unit tests, and the compiled server answered 401 with the configured project. The verifier is a parameter of createApp that server.ts always fills with Firebase; no setting can select the test verifier, and the Auth Emulator is refused unless the project ID starts with demo-. A new identity is registered as a member on its first request. A valid token from the live Firebase project is not tested in this task.
 Commit: feat(auth): enforce server-side role permissions
 T06: Audited role administration
 Objective: Let admins assign and revoke roles with an audit event in the same transaction.
