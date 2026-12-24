@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment files (the example is tracked)
+.env
+.env.*
+!.env.example
+
+# Test output and logs
+playwright-report/
+test-results/
+*.log
