@@ -109,7 +109,7 @@ Advanced1/
 | T02 | Define shared mutation contracts | Completed |
 | T03 | Implement verified authentication boundary | Completed |
 | T04 | Implement atomic MongoDB idempotency | Completed |
-| T05 | Expose authorized REST and event publishing | Pending |
+| T05 | Expose authorized REST and event publishing | Completed |
 | T06 | Implement canonical reconciliation | Pending |
 | T07 | Implement optimistic submission interface | Pending |
 | T08 | Implement persistent IndexedDB queue | Pending |
@@ -328,7 +328,9 @@ feat(persistence): enforce atomic request idempotency
 
 ## T05 - Expose Authorized REST and Event Publishing
 
-Status: Pending
+Status: Completed
+
+Verification notes: posts.api.test.ts (17 tests) passes over HTTP against a real mongod; the unit tests, typecheck and lint pass. The publisher is a deterministic fixture; channel signatures come from the real Pusher SDK with placeholder credentials. Delivery through a live Pusher app is not verified in this task.
 
 ### Objective
 
