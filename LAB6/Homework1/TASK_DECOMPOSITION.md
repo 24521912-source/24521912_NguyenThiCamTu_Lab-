@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 4/12
+- Current progress: 5/12
 - Status: In progress
 
 ## Technology Stack
@@ -41,7 +41,7 @@
 | T02 | Frontend and backend scaffolding | Completed |
 | T03 | Shared validation contracts | Completed |
 | T04 | Firebase authentication | Completed |
-| T05 | Database and feed API | Pending |
+| T05 | Database and feed API | Completed |
 | T06 | Stories and evidence feed UI | Pending |
 | T07 | Signed media upload API | Pending |
 | T08 | Authenticated post creation API | Pending |
@@ -326,7 +326,9 @@ npm run test
 npm run dev
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (48 tests; model and feed tests use a real `mongod` started by mongodb-memory-server). The server was also started against a local MongoDB, and stops with a clear message when MongoDB is unreachable. `scripts/vitest.mjs` was added because Vitest fails when the terminal reports a lower-case drive letter.
 
 **Commit**
 

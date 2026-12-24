@@ -16,7 +16,7 @@
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "node scripts/vitest.mjs run"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -31,5 +31,10 @@
   },
   "overrides": {
     "rollup": "4.70.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.2.6"
+    }
   }
 }
