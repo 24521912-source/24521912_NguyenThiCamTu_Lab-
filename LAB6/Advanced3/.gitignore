@@ -9,7 +9,7 @@ dist/
 !.env.example
 
 # Generated evidence, test output and logs
-evidence/
+/evidence/
 playwright-report/
 test-results/
 *.log
