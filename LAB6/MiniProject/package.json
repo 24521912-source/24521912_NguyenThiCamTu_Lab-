@@ -12,9 +12,10 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w @s3t/api\" \"npm run dev -w @s3t/web\"",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/e2e",
     "lint": "eslint .",
     "test": "node scripts/vitest.mjs run",
+    "test:e2e": "playwright test",
     "build": "npm run build --workspaces --if-present",
     "dev:db": "npm run dev:db -w @s3t/api",
     "seed": "npm run seed -w @s3t/api",
@@ -24,6 +25,7 @@
     "agent:smoke": "node --env-file-if-exists=packages/audit-agent/.env packages/audit-agent/src/host/smoke.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",

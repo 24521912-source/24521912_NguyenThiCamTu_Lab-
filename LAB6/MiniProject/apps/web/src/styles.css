@@ -79,6 +79,10 @@ video {
 main:focus {
   outline: none;
 }
+main {
+  /* Keeps the footer below the fold while the data loads, so it does not jump. */
+  min-height: 100vh;
+}
 
 button,
 input,

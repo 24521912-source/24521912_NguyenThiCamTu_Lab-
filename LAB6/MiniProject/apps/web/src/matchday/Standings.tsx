@@ -73,7 +73,7 @@ export function StandingsTable({ view }: { view: StandingsView }) {
       {rows.length === 0 ? (
         <p>{view.status === 'invalid-ranking' ? 'The latest table could not be ranked.' : 'No league table yet.'}</p>
       ) : (
-        <div className="table-scroll" role="region" aria-labelledby="table-title" tabIndex={0}>
+        <div className="table-scroll" role="region" aria-label="Table rows, scrollable" tabIndex={0}>
           <table>
             <caption className="visually-hidden">League table. {TRACKED_TEAM.name} is marked as the tracked team.</caption>
             <thead>

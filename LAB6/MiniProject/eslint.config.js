@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/playwright-report/**', '**/test-results/**', '**/.data/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/dist-e2e/**', '**/playwright-report/**', '**/test-results/**', '**/.data/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

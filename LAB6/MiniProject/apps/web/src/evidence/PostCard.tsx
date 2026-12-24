@@ -106,7 +106,7 @@ function ManageButtons({ post, isModerator }: { post: Post; isModerator: boolean
 }
 
 /** Memoized: a new post must not render the ones already shown. */
-export const PostCard = memo(function PostCard({ post, dossierTitle }: { post: Post; dossierTitle?: string }) {
+export const PostCard = memo(function PostCard({ post, dossierTitle, isFirst }: { post: Post; dossierTitle?: string; isFirst: boolean }) {
   const auth = useAuth();
   // A personal mark for this tab only; the API stores no likes.
   const [isLiked, setIsLiked] = useState(false);
@@ -125,7 +125,7 @@ export const PostCard = memo(function PostCard({ post, dossierTitle }: { post: P
           {formatDateTime(post.createdAt)}
         </time>
       </header>
-      <img src={post.imageUrl} alt={post.imageAlt} loading="lazy" width={640} height={360} />
+      <img src={post.imageUrl} alt={post.imageAlt} loading={isFirst ? 'eager' : 'lazy'} width={640} height={360} />
       <p className="post__caption">{post.caption}</p>
       {post.dossierId && dossierTitle && (
         <p>

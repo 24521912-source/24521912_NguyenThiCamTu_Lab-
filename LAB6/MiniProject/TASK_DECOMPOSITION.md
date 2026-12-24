@@ -134,7 +134,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(observability): add Sentry and Web Vitals
 
 ## T14. End-to-end, accessibility and performance hardening
-- Status: Pending
+- Status: Blocked
+- Notes: Code complete. Typecheck, lint and build pass; npm test passes 272 tests with 1 skipped; npm run test:e2e passes 26 tests in installed Chrome and with the Playwright Chromium build that CI uses. They run the production build, the real API and Change Stream on a temporary MongoDB; Firebase, Cloudinary, Pusher and Sentry are replaced. They cover both storylines, 401 and 403, WebMCP consent, the audit agent, axe checks in two themes on five routes, keyboard traps, 320 px width, 44 px targets and a burst of 60 reactions. Fixed after measuring: two regions with one name, layout shift on / (0.517 to 0.001) and uncompressed responses. Local Lighthouse 13 (mobile): accessibility 100 on /, /reels, /matchday and one dossier, performance 95 to 100. Outstanding: the GitHub Actions run needs an authorized push.
 - Objective: Add Playwright flows and fix measured accessibility and performance problems.
 - Files: tests/e2e, CI workflow, affected UI files
 - Prerequisites: T10, T12, T13

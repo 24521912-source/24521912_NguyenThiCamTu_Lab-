@@ -1,4 +1,5 @@
 import { demoRecords, healthSchema, postSchema, snapshotSchema } from '@s3t/contracts';
+import path from 'node:path';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +22,19 @@ describe('application', () => {
     expect(await send('{"broken')).toMatchObject({ status: 400, body: { error: 'Invalid request body' } });
     expect((await send(JSON.stringify({ text: 'x'.repeat(20_000) }))).status).toBe(413);
     expect(await request(app).get('/api/nope')).toMatchObject({ status: 404, body: { error: 'Not found' } });
+  });
+
+  it('serves the web app on page addresses, but not for missing files or API routes', async () => {
+    const app = createTestApp({ webRoot: path.join(import.meta.dirname, 'fixtures/web') });
+    for (const page of ['/', '/dossier/library-staircase']) {
+      const res = await request(app).get(page);
+      expect(res).toMatchObject({ status: 200, text: expect.stringContaining('built index') });
+      expect(res.headers).toMatchObject({ 'cache-control': 'no-cache', 'content-security-policy': expect.stringContaining("frame-ancestors 'none'") });
+    }
+    expect((await request(app).get('/assets/app-1.js')).headers['cache-control']).toContain('immutable');
+    for (const missing of ['/assets/none.js', '/media/none.svg', '/api/nope', '/..%2f..%2fapp.test.ts']) {
+      expect((await request(app).get(missing)).status).toBe(404);
+    }
   });
 
   it('hides internal error details', async () => {

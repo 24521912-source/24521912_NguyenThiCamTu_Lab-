@@ -23,9 +23,9 @@ export function PostFeed({ title, emptyText, dossierId }: PostFeedProps) {
       <p className="hint">Posts are not fact-checked. “Verified” means that a moderator reviewed the post. Likes stay in this tab.</p>
       {visible.length === 0 && (hasLoaded || error) && <p>{hasLoaded ? emptyText : 'Posts will appear here once the data has loaded.'}</p>}
       <ul className="feed" aria-label="Posts">
-        {visible.map((post) => (
+        {visible.map((post, index) => (
           <li key={post.id}>
-            <PostCard post={post} dossierTitle={titles.get(post.dossierId ?? '')} />
+            <PostCard post={post} isFirst={index === 0} dossierTitle={titles.get(post.dossierId ?? '')} />
           </li>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import { meSchema } from '@s3t/contracts';
+import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
 
@@ -12,6 +13,7 @@ import { createPostsRouter } from './routes/posts.ts';
 import { createReactionsRouter } from './routes/reactions.ts';
 import { createReelsRouter } from './routes/reels.ts';
 import { createSnapshotRouter } from './routes/snapshot.ts';
+import { securityHeaders, serveWeb } from './web.ts';
 
 export interface AppDeps {
   clientOrigin: string;
@@ -19,13 +21,17 @@ export interface AppDeps {
   moderatorUids: ReadonlySet<string>;
   /** null when the storage provider is not configured. */
   media: MediaService | null;
+  /** Folder of the built web app, or null when another server delivers it. */
+  webRoot?: string | null;
 }
 
-export function createApp({ clientOrigin, verifyToken, moderatorUids, media }: AppDeps) {
+export function createApp({ clientOrigin, verifyToken, moderatorUids, media, webRoot }: AppDeps) {
   const app = express();
   const guards = createGuards(verifyToken, moderatorUids);
 
   app.disable('x-powered-by');
+  app.use(securityHeaders);
+  app.use(compression());
   app.use(cors({ origin: clientOrigin }));
   // JSON metadata only; there is no route that accepts media bytes.
   app.use(express.json({ limit: '16kb' }));
@@ -38,6 +44,8 @@ export function createApp({ clientOrigin, verifyToken, moderatorUids, media }: A
   app.use('/api/v2/posts', createPostsRouter(guards, media));
   app.use('/api/v2/reactions', createReactionsRouter(guards));
   app.use('/api/v2/reels', createReelsRouter(guards, media));
+
+  if (webRoot) app.use(serveWeb(webRoot));
 
   app.use(() => {
     throw new HttpError(404, 'Not found');

@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
 import { createApp } from './app.ts';
 import { createFirebaseTokenVerifier } from './auth.ts';
 import { connectDatabase, disconnectDatabase } from './database.ts';
@@ -18,11 +21,15 @@ if (!config.pusher) console.warn('PUSHER_* is not set: live updates are disabled
 
 const feed = config.pusher && (await startChangeFeed(createPusherPublisher(config.pusher)));
 
+// Present after "npm run build". In development the Vite server delivers the web app.
+const webRoot = path.join(import.meta.dirname, '../../web/dist');
+
 const app = createApp({
   clientOrigin: config.CLIENT_ORIGIN,
   verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
   moderatorUids: config.MODERATOR_UIDS,
   media: config.storage && createCloudinaryMediaService(config.storage),
+  webRoot: existsSync(path.join(webRoot, 'index.html')) ? webRoot : null,
 });
 
 const server = app.listen(config.PORT, config.HOST, (error?: Error) => {

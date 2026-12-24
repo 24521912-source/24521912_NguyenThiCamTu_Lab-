@@ -4,7 +4,7 @@ import { postComposer } from '../evidence/composer.ts';
 import { PetitionCard } from '../evidence/PetitionCard.tsx';
 import { PostFeed } from '../evidence/PostFeed.tsx';
 import { StoriesCarousel } from '../evidence/StoriesCarousel.tsx';
-import { useLiveData } from '../state/LiveProvider.tsx';
+import { useLiveData, useLiveStatus } from '../state/LiveProvider.tsx';
 
 export function PostComposer() {
   const { dossiers } = useLiveData();
@@ -25,16 +25,22 @@ export function PostComposer() {
 }
 
 export function EvidencePage() {
+  const { hasLoaded, error } = useLiveStatus();
   return (
     <Page title="#JusticeForHimassTanVuu" intro="A shared record of what people saw, in their own pictures and words.">
-      <StoriesCarousel />
-      <div className="columns">
-        <PostFeed title="Latest evidence" emptyText="No posts yet. Sign in and publish the first one." />
-        <div className="stack">
-          <PetitionCard />
-          <PostComposer />
-        </div>
-      </div>
+      {/* Shown together, because sections that arrive one after another move the page under the reader. */}
+      {(hasLoaded || error) && (
+        <>
+          <StoriesCarousel />
+          <div className="columns">
+            <PostFeed title="Latest evidence" emptyText="No posts yet. Sign in and publish the first one." />
+            <div className="stack">
+              <PetitionCard />
+              <PostComposer />
+            </div>
+          </div>
+        </>
+      )}
     </Page>
   );
 }
