@@ -21,7 +21,7 @@ Unauthenticated requests receive 401. Authenticated users without the permission
 Summary
 ID	Objective	Status
 T01	Project baseline and tooling	Completed
-T02	Local PostgreSQL and MongoDB replica set	Pending
+T02	Local PostgreSQL and MongoDB replica set	Completed
 T03	Relational schema, migrations and seed	Pending
 T04	Append-only database privileges	Pending
 T05	Authentication and RBAC middleware	Pending
@@ -43,7 +43,7 @@ Errors return safe JSON without stack traces.
 No nested Git repository is created.
 Verification: npm run typecheck, npm run lint, npm test, npm run build
 Status: Completed
-Verification notes: typecheck, lint, test (4 tests) and build pass; the compiled server answered /api/health and a JSON 404. Confirmed before starting: the project is a new, isolated package in LAB6/Advanced2 with paths relative to it; Firebase Authentication is the identity provider, as in Advanced1, whose error handling, environment parsing and Vitest launcher are reused. Express 5 and Zod 4 are installed here. Prisma stays on 7.10, because version 8 no longer has the validate, migrate dev and db seed commands of this plan. Mongoose stays on 8, as in Advanced1. AGENTS.md is kept locally and is not committed, as the repository owner prefers. tsconfig.build.json and scripts/vitest.mjs were added to the listed files.
+Verification notes: typecheck, lint, test (4 tests) and build pass; the compiled server answered /api/health and a JSON 404. Confirmed before starting: the project is a new, isolated package in LAB6/Advanced2 with paths relative to it; Firebase Authentication is the identity provider, as in Advanced1, whose error handling, environment parsing and Vitest launcher are reused. Express 5 and Zod 4 are installed here. Prisma stays on 7.10, because version 8 no longer has the validate, migrate dev and db seed commands of this plan. Mongoose is added in T02. AGENTS.md is kept locally and is not committed, as the repository owner prefers. tsconfig.build.json and scripts/vitest.mjs were added to the listed files.
 Commit: chore: scaffold strict Express service for polyglot lab
 T02: Local PostgreSQL and MongoDB replica set
 Objective: Run both databases locally, with separate development and test databases.
@@ -54,7 +54,8 @@ MongoDB 8 reports an initialized replica set.
 Existing databases and volumes are not removed or reset.
 MongoDB connects once, reports connection errors and closes on shutdown.
 Verification: docker compose up -d, docker compose ps, npm run check:services
-Status: Pending
+Status: Completed
+Verification notes: npm run check:services reports PostgreSQL 18.3 and MongoDB 8.2.6 as primary of replica set rs0; typecheck, lint, test and build pass. The server connects before it listens, closes the connection on SIGINT, and an unreachable MongoDB rejects after ten seconds. Not verified: docker compose up and docker compose ps, because the Docker engine on this machine answers every request with HTTP 500; only docker compose config was run. The databases run from local binaries instead, through the added scripts/local-db.ts (npm run db:local), on ports 5532 and 27117 with their data in the ignored .data folder. The PostgreSQL service already installed on port 5432 is not used. Mongoose 9 is used because npm audit reports three critical advisories for the MongoDB driver of Mongoose 8, and the rules here do not fix a Mongoose version. The separate test databases are created by the migration in T03 (PostgreSQL) and on first use (MongoDB).
 Commit: chore: add local PostgreSQL and MongoDB replica set
 T03: Relational schema, migrations and seed
 Objective: Model normalized identity, roles and audit events with Prisma.

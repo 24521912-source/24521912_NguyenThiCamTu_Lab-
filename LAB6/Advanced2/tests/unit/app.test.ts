@@ -34,8 +34,8 @@ describe('HTTP errors', () => {
 
 describe('environment', () => {
   it('names the invalid variable without revealing its value', () => {
-    expect(() => loadConfig({ PORT: 'secret-value' })).toThrow(/PORT$/);
-    expect(() => loadConfig({ PORT: 'secret-value' })).not.toThrow(/secret-value/);
+    expect(() => loadConfig({ PORT: 'secret-value', MONGODB_URI: 'mongodb://localhost/x' })).toThrow(/PORT$/);
+    expect(() => loadConfig({ PORT: 'secret-value', MONGODB_URI: 'mongodb://localhost/x' })).not.toThrow(/secret-value/);
   });
 });
 

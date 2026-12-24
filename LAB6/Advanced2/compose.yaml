@@ -1,0 +1,40 @@
+name: lab6-advanced2
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: polyglot_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: polyglot
+    ports: ['127.0.0.1:5532:5432']
+    volumes: ['postgres-data:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U polyglot_owner -d polyglot']
+      interval: 5s
+      retries: 20
+
+  # Change Streams need a replica set, so a single node runs as one. The port is the same
+  # inside and outside, because clients connect to the address stored in the replica set.
+  mongodb:
+    image: mongo:8
+    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all', '--port', '27117']
+    ports: ['127.0.0.1:27117:27117']
+    volumes: ['mongodb-data:/data/db']
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --port
+        - '27117'
+        - --eval
+        - >-
+          try { rs.status().ok } catch {
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27117' }] }).ok }
+      interval: 5s
+      retries: 20
+
+volumes:
+  postgres-data:
+  mongodb-data:
