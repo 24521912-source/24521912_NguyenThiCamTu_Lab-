@@ -18,7 +18,7 @@ T02	Establish React 19 and strict TypeScript toolchain	Done	T01
 T03	Define validated domain contracts and demo fixtures	Done	T02
 T04	Implement and test current losing streak calculation	Done	T03
 T05	Implement and test standings and rank movement	Done	T03
-T06	Build accessible responsive dashboard	Pending	T04, T05
+T06	Build accessible responsive dashboard	Done	T04, T05
 T07	Configure one shared realtime data service	Pending	T03, T06
 T08	Integrate realtime subscription and reaction stories	Pending	T06, T07
 T09	Add Sentry monitoring and Core Web Vitals	Pending	T08
@@ -152,7 +152,8 @@ npm run typecheck
 npm run lint
 Proposed commit: feat(hw3): derive standings position and rank movement
 T06 — Build accessible responsive dashboard
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint, test (76 tests) and build pass. Checked in Chromium at 1280 px and 320 px: no console errors, visible focus on the scrollable table, and no page-level horizontal overflow after hidden table labels were contained.
 Objective: Render the tracker metrics, recent matches, standings and fan reaction stories using deterministic demo fixtures.
 Prerequisites: T04 and T05.
 
