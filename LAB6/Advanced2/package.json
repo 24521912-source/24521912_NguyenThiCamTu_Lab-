@@ -18,10 +18,14 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "test:integration": "node --env-file=.env scripts/vitest.mjs run --config vitest.integration.config.ts"
+    "test:integration": "node --env-file=.env scripts/vitest.mjs run --config vitest.integration.config.ts",
+    "db:role": "node --env-file=.env scripts/create-runtime-role.ts",
+    "db:setup": "npm run db:role && npm run db:migrate && npm run db:seed"
   },
   "overrides": {
-    "rollup": "4.70.2"
+    "rollup": "4.70.2",
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
   },
   "dependencies": {
     "@prisma/adapter-pg": "~7.10.1",

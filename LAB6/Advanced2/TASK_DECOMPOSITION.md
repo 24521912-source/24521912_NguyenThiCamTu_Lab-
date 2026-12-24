@@ -23,7 +23,7 @@ ID	Objective	Status
 T01	Project baseline and tooling	Completed
 T02	Local PostgreSQL and MongoDB replica set	Completed
 T03	Relational schema, migrations and seed	Completed
-T04	Append-only database privileges	Pending
+T04	Append-only database privileges	Completed
 T05	Authentication and RBAC middleware	Pending
 T06	Audited role administration	Pending
 T07	MongoDB models and indexes	Pending
@@ -70,7 +70,7 @@ Audit rows have no cascading foreign keys.
 Seed data is synthetic and safe to run twice.
 Verification: npx prisma validate, npx prisma migrate dev, npx prisma db seed, npm run test:integration
 Status: Completed
-Verification notes: prisma validate, migrate dev and db seed pass on the development database; test:integration (5 tests) applies the same migration to polyglot_test, runs the seed twice and checks keys, indexes, foreign keys and constraints in the PostgreSQL catalogs. typecheck, lint, test and build pass. Decisions: the event ID is "<operation_id>:attempt" or "<operation_id>:outcome", so the primary key allows one attempt and one outcome per operation (a CHECK constraint enforces the format); a sequence number orders decisions without relying on clocks; the actor reference uses RESTRICT, so a user with audit history cannot be deleted. Prisma 7.10.1 reads prisma.config.ts. npm audit reports 4 high advisories in the Prisma command-line tool (effect, mysql2), a development dependency whose fix is Prisma 8; npm audit --omit=dev reports none.
+Verification notes: prisma validate, migrate dev and db seed pass on the development database; test:integration (5 tests) applies the same migration to polyglot_test, runs the seed twice and checks keys, indexes, foreign keys and constraints in the PostgreSQL catalogs. typecheck, lint, test and build pass. Decisions: the event ID is "<operation_id>:attempt" or "<operation_id>:outcome", so the primary key allows one attempt and one outcome per operation (a CHECK constraint enforces the format); a sequence number orders decisions without relying on clocks; the actor reference uses RESTRICT, so a user with audit history cannot be deleted. Prisma 7.10.1 reads prisma.config.ts. npm audit reported 4 high advisories in the Prisma command-line tool (effect, mysql2); T04 overrides both packages with patched versions.
 Commit: feat(db): add identity, role and audit schema
 T04: Append-only database privileges
 Objective: Separate the migration role from the restricted runtime role.
@@ -83,7 +83,8 @@ The runtime role does not own the table and cannot change the schema.
 No password is stored in a committed file.
 Documentation states that administrators can still alter audit data.
 Verification: npx prisma migrate deploy, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: migrate deploy and test:integration (17 tests) pass; the privilege tests connect as polyglot_app. PostgreSQL refuses it UPDATE, DELETE, TRUNCATE, ALTER, DROP, CREATE TABLE and SET ROLE with error 42501, a GRANT to itself changes nothing, and it owns no table. npm run db:role creates the role with the password from DATABASE_URL; no committed file contains one. The migrations need the role first, so npm run db:setup runs role, migrations and seed in that order. This protects the log from the application only: the owner role and any PostgreSQL administrator can still change or delete audit rows (also stated in README.md in T12). The advisories noted in T03 are resolved by overriding effect and mysql2 with patched versions; npm audit reports none.
 Commit: feat(db): enforce append-only audit privileges
 T05: Authentication and RBAC middleware
 Objective: Verify identity first, then authorize using roles stored in PostgreSQL.

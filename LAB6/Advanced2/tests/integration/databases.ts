@@ -13,5 +13,6 @@ function testDatabase(name: string): string {
 
 export const testUrls = {
   owner: () => testDatabase('MIGRATION_DATABASE_URL'),
+  runtime: () => testDatabase('DATABASE_URL'),
   mongo: () => testDatabase('MONGODB_URI'),
 };
