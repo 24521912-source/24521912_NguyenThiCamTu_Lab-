@@ -5,6 +5,7 @@ import type { ModelMessage } from 'ai';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createAgent } from '../../src/agent/createAgent.ts';
 import { createMcpTools } from '../../src/agent/mcpTools.ts';
+import { StepBudget } from '../../src/agent/stepBudget.ts';
 import type { PatchCandidate } from '../../src/a11y/patchTypes.ts';
 import { ApprovalHost, type AskHuman } from '../../src/host/approvalHost.ts';
 import { terminalPrompt } from '../../src/host/terminalPrompt.ts';
@@ -24,7 +25,7 @@ async function runOnce(ask: AskHuman, input: object = INPUT) {
   const host = new ApprovalHost({ client, root, grantKey, ask });
   const prompts: string[] = [];
   const model = fakeModel([[toolCall('propose_a11y_patch', input)], 'done'], (options) => prompts.push(JSON.stringify(options.prompt)));
-  const agent = createAgent(model, await createMcpTools(client, (id, value) => host.execute(id, value)));
+  const agent = createAgent(model, await createMcpTools(client, (id, value) => host.execute(id, value)), new StepBudget());
   const messages: ModelMessage[] = [{ role: 'user', content: 'fix' }];
 
   const paused = await agent.generate({ messages });

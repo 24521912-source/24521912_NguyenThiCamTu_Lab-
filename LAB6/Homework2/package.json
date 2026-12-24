@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "agent": "node --env-file-if-exists=.env src/host/cli.ts",
+    "demo": "node src/host/cli.ts --demo",
+    "smoke:provider": "node --env-file-if-exists=.env src/host/smoke.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.149",

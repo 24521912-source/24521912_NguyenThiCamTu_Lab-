@@ -41,7 +41,7 @@ T05	Generate narrow accessibility patch previews	T04	Done	feat(hw2): generate de
 T06	Enforce exact human-approved patch mutation	T05	Done	feat(hw2): enforce one-time authorization for patch application
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Done	test(hw2): verify MCP tool discovery and secure protocol responses
 T08	Connect tools to the agent and trusted approval host	T07	Done	feat(hw2): connect MCP tools to the trusted agent approval host
-T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Pending	feat(hw2): enforce bounded agent execution and re-audit
+T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Done	feat(hw2): enforce bounded agent execution and re-audit
 T10	Complete security regression and Playwright E2E verification	T09	Pending	test(hw2): add end-to-end and security regression coverage
 T11	Add scoped GitHub Actions verification	T10	Pending	ci(hw2): add scoped quality and browser verification workflow
 T12	Finalize documentation and perform final acceptance	T11	Pending	docs(hw2): finalize QA agent documentation and acceptance checklist
@@ -262,7 +262,7 @@ Commit: feat(hw2): connect MCP tools to the trusted agent approval host
 
 Verification notes: typecheck, lint and tests/agent (17 passed) succeeded with a deterministic mock model and the real MCP server. The terminal prompt is in src/host/terminalPrompt.ts. The CLI entry point src/host/cli.ts follows in T09 with the run loop it starts. No provider key is configured on this machine, so no live model was called.
 T09 — Enforce the 15-step agent limit and post-patch re-audit
-Status: Pending
+Status: Done
 Prerequisites: T08
 
 Objective: Implement bounded agent orchestration, follow-up accessibility verification and distinct outcome reporting.
@@ -270,14 +270,14 @@ Objective: Implement bounded agent orchestration, follow-up accessibility verifi
 Affected paths: src/agent/createAgent.ts, src/agent/runAgent.ts, src/agent/stepBudget.ts, src/host/cli.ts, package.json, tests/agent/stepBudget.test.ts, tests/agent/agentWorkflow.test.ts
 
 Work and acceptance criteria:
-- [ ] Configure the actual supported equivalent of stopWhen: isStepCount(15); enforce a hard maximum of 15 agent steps for the complete run, including resumed execution.
-- [ ] Do not reset the budget after approval and do not invent an unsupported SDK stop predicate.
-- [ ] Reserve sufficient execution capacity to re-audit after a mutation, or refuse the mutation if required verification cannot be completed within the bounded workflow.
-- [ ] After a successful write, actually re-audit the authorized local route via MCP and report the observed findings; handle source changes that are not yet reflected by the running page.
-- [ ] Distinguish no change, approval denied, patch applied and verified, remaining defects, verification failure and step-limit termination.
-- [ ] Test a deterministic model that attempts more than 15 steps and prove no 16th agent step executes; test approval/denial and post-patch re-audit order.
-- [ ] Add the documented CLI script (npm run agent) and optional real-provider smoke command (npm run smoke:provider) using local authorized config only.
-- [ ] Record any real-provider smoke verification separately from deterministic mock success; do not claim live provider verification without actual credentials and a successful run.
+- [x] Configure the actual supported equivalent of stopWhen: isStepCount(15); enforce a hard maximum of 15 agent steps for the complete run, including resumed execution.
+- [x] Do not reset the budget after approval and do not invent an unsupported SDK stop predicate.
+- [x] Reserve sufficient execution capacity to re-audit after a mutation, or refuse the mutation if required verification cannot be completed within the bounded workflow.
+- [x] After a successful write, actually re-audit the authorized local route via MCP and report the observed findings; handle source changes that are not yet reflected by the running page.
+- [x] Distinguish no change, approval denied, patch applied and verified, remaining defects, verification failure and step-limit termination.
+- [x] Test a deterministic model that attempts more than 15 steps and prove no 16th agent step executes; test approval/denial and post-patch re-audit order.
+- [x] Add the documented CLI script (npm run agent) and optional real-provider smoke command (npm run smoke:provider) using local authorized config only.
+- [x] Record any real-provider smoke verification separately from deterministic mock success; do not claim live provider verification without actual credentials and a successful run.
 Verification:
 npm test -- tests/agent/stepBudget.test.ts tests/agent/agentWorkflow.test.ts
 npm run typecheck
@@ -288,6 +288,8 @@ npm run smoke:provider
 Expected: A maximum of 15 agent steps; the successful mutation workflow re-audits the real route; mock and live-provider outcomes are not conflated.
 
 Commit: feat(hw2): enforce bounded agent execution and re-audit
+
+Verification notes: typecheck, lint, build and test (102 passed) succeeded with deterministic models. Model steps and re-audits share one budget of 15, and an approval does not reset it. npm run smoke:provider reported SKIPPED because no provider key is configured, so the live provider is not verified.
 T10 — Complete security regression and Playwright E2E verification
 Status: Pending
 Prerequisites: T09
@@ -400,4 +402,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T09 — Enforce the 15-step agent limit and post-patch re-audit.
+Current next task: T10 — Complete security regression and Playwright E2E verification.

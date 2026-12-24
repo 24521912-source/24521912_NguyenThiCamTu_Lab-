@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createAgent } from '../../src/agent/createAgent.ts';
 import { createMcpTools } from '../../src/agent/mcpTools.ts';
 import { loadProviderModel } from '../../src/agent/provider.ts';
+import { StepBudget } from '../../src/agent/stepBudget.ts';
 import { connectServer } from '../../src/mcp/client.ts';
 import { tempProject } from '../helpers.ts';
 import { fakeModel, toolCall } from './fakeModel.ts';
@@ -15,7 +16,7 @@ describe('MCP tools for the agent', () => {
     const tools = await createMcpTools(client, executeApproved);
     expect(Object.keys(tools).sort()).toEqual(['audit_wcag_route', 'propose_a11y_patch', 'scan_env_secrets']);
 
-    const result = await createAgent(fakeModel([[toolCall('scan_env_secrets', {})], 'done']), tools).generate({ prompt: 'scan' });
+    const result = await createAgent(fakeModel([[toolCall('scan_env_secrets', {})], 'done']), tools, new StepBudget()).generate({ prompt: 'scan' });
     expect(result.text).toBe('done');
     expect(result.content.some((part) => part.type === 'tool-approval-request')).toBe(false);
     expect(result.steps[0]?.toolResults[0]?.output).toMatchObject({ scannedFiles: 1, findingCount: 0 });
