@@ -16,7 +16,7 @@ ID	Task	Status	Dependencies
 T01	Inspect repository and establish project documentation	Done	None
 T02	Establish React 19 and strict TypeScript toolchain	Done	T01
 T03	Define validated domain contracts and demo fixtures	Done	T02
-T04	Implement and test current losing streak calculation	Pending	T03
+T04	Implement and test current losing streak calculation	Done	T03
 T05	Implement and test standings and rank movement	Pending	T03
 T06	Build accessible responsive dashboard	Pending	T04, T05
 T07	Configure one shared realtime data service	Pending	T03, T06
@@ -108,7 +108,8 @@ npm run lint
 npm run build
 Proposed commit: feat(hw3): define validated tracker data contracts and fixtures
 T04 — Implement and test current losing streak calculation
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint and test pass (45 tests, 18 of them for match logic). The streak is recomputed from canonical matches on every call and no counter is stored.
 Objective: Compute the current consecutive losing streak from canonical completed matches.
 Prerequisites: T03.
 
