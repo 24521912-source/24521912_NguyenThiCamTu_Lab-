@@ -108,7 +108,7 @@ Advanced1/
 | T01 | Establish isolated project foundation | Completed |
 | T02 | Define shared mutation contracts | Completed |
 | T03 | Implement verified authentication boundary | Completed |
-| T04 | Implement atomic MongoDB idempotency | Pending |
+| T04 | Implement atomic MongoDB idempotency | Completed |
 | T05 | Expose authorized REST and event publishing | Pending |
 | T06 | Implement canonical reconciliation | Pending |
 | T07 | Implement optimistic submission interface | Pending |
@@ -279,7 +279,9 @@ feat(auth): enforce verified mutation ownership
 
 ## T04 - Implement Atomic MongoDB Idempotency
 
-Status: Pending
+Status: Completed
+
+Verification notes: idempotency.test.ts (7 tests) passes against a real mongod 8.2.6 started by mongodb-memory-server; typecheck and lint pass. 25 concurrent equivalent requests produced one record and 25 identical results. The server connects only after Post.init() has built the unique index.
 
 ### Objective
 
