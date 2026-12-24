@@ -124,7 +124,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(agent): add approval-gated audit loop
 
 ## T13. Observability and Web Vitals
-- Status: Pending
+- Status: Blocked
+- Notes: Code complete with Sentry React 11. Typecheck, lint and build pass; npm test passes 271 tests with 1 skipped. In Chrome with a fake DSN and an intercepted ingest address: LCP (1028 ms), INP (144 ms) and CLS (0.079, no unit) were each sent once, a thrown test error was sent once, no request carried trace headers, and the payloads contained no email, password, ID token, API key, URL query or draft text. Outstanding: a real test event needs VITE_SENTRY_DSN of an authorized Sentry project.
 - Objective: Add the Sentry error boundary, tracing and LCP, INP and CLS capture.
 - Files: apps/web observability module, .env.example
 - Prerequisites: T08, T09, an authorized Sentry DSN
