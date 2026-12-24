@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { loadServerConfig } from './config/env.js';
+import { createFirebaseTokenVerifier } from './config/firebase.js';
+import { createCloudinaryMediaService } from './services/media.js';
 
 if (existsSync('.env')) {
   process.loadEnvFile('.env');
@@ -16,7 +18,13 @@ await connectDatabase(config.MONGODB_URI).catch((error: unknown) => {
   process.exit(1);
 });
 
-const app = createApp({ clientOrigin: config.CLIENT_ORIGIN });
+if (!config.storage) console.warn('CLOUDINARY_* is not set: media uploads are disabled.');
+
+const app = createApp({
+  clientOrigin: config.CLIENT_ORIGIN,
+  verifyToken: createFirebaseTokenVerifier(config.FIREBASE_PROJECT_ID),
+  media: config.storage && createCloudinaryMediaService(config.storage),
+});
 
 const server = app.listen(config.PORT, '127.0.0.1', (error?: Error) => {
   if (error) throw error;

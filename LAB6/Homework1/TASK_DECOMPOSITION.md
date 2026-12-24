@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 6/12
+- Current progress: 7/12
 - Status: In progress
 
 ## Technology Stack
@@ -43,7 +43,7 @@
 | T04 | Firebase authentication | Completed |
 | T05 | Database and feed API | Completed |
 | T06 | Stories and evidence feed UI | Completed |
-| T07 | Signed media upload API | Pending |
+| T07 | Signed media upload API | Completed |
 | T08 | Authenticated post creation API | Pending |
 | T09 | Direct upload and optimistic UI | Pending |
 | T10 | Pusher realtime synchronization | Pending |
@@ -447,7 +447,9 @@ npm run typecheck
 npm run test
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (69 tests). Signatures are produced by the real Cloudinary SDK and compared with an independent SHA-1 calculation. No Cloudinary account was available, so a live upload with these parameters is not verified.
 
 **Commit**
 

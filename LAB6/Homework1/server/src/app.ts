@@ -2,13 +2,19 @@ import cors from 'cors';
 import express from 'express';
 
 import { errorHandler, HttpError } from './middleware/errors.js';
+import type { TokenVerifier } from './middleware/requireAuth.js';
+import { createMediaRouter } from './routes/media.js';
 import { createPostsRouter } from './routes/posts.js';
+import type { MediaService } from './services/media.js';
 
 export interface AppDeps {
   clientOrigin: string;
+  verifyToken: TokenVerifier;
+  /** null when the storage provider is not configured. */
+  media: MediaService | null;
 }
 
-export function createApp({ clientOrigin }: AppDeps) {
+export function createApp({ clientOrigin, verifyToken, media }: AppDeps) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -20,6 +26,7 @@ export function createApp({ clientOrigin }: AppDeps) {
     res.json({ status: 'ok' });
   });
 
+  app.use('/api/v2/media', createMediaRouter(verifyToken, media));
   app.use('/api/v2/posts', createPostsRouter());
 
   app.use(() => {

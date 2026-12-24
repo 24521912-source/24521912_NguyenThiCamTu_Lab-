@@ -3,9 +3,9 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createApp } from '../app.js';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { Post } from '../models/Post.js';
+import { createTestApp } from './helpers.js';
 
 // A real mongod process with throwaway storage, so sorting and indexes are genuine.
 let mongo: MongoMemoryServer;
@@ -24,7 +24,7 @@ beforeEach(async () => {
   await Post.deleteMany({});
 });
 
-const app = createApp({ clientOrigin: 'http://localhost:5173' });
+const app = createTestApp();
 
 const record = (n: number) => ({
   authorUid: 'alice-uid',

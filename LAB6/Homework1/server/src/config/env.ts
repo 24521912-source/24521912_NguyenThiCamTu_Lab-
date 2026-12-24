@@ -1,22 +1,41 @@
 import { z } from 'zod';
 
+const required = z.string().trim().min(1);
+
 const ServerEnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4100),
-  FIREBASE_PROJECT_ID: z.string().trim().min(1),
+  FIREBASE_PROJECT_ID: required,
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
   CLIENT_ORIGIN: z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin),
 });
 
-export type ServerConfig = z.infer<typeof ServerEnvSchema>;
+const StorageEnvSchema = z
+  .object({ CLOUDINARY_CLOUD_NAME: required, CLOUDINARY_API_KEY: required, CLOUDINARY_API_SECRET: required })
+  .transform((env) => ({
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    apiSecret: env.CLOUDINARY_API_SECRET,
+  }));
 
 /** Error messages list variable names only, so values can never leak into logs. */
-export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
-  const result = ServerEnvSchema.safeParse(env);
-
+function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.output<T> {
+  const result = schema.safeParse(env);
   if (!result.success) {
     const names = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
     throw new Error(`Invalid or missing server environment variables: ${names.join(', ')}`);
   }
-
   return result.data;
+}
+
+/** All variables blank: the integration is off. Some blank: a configuration error. */
+function parseOptional<T extends z.ZodType>(schema: T, prefix: string, env: NodeJS.ProcessEnv): z.output<T> | null {
+  const isSet = Object.entries(env).some(([name, value]) => name.startsWith(prefix) && value?.trim());
+  return isSet ? parseEnv(schema, env) : null;
+}
+
+export function loadServerConfig(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    ...parseEnv(ServerEnvSchema, env),
+    storage: parseOptional(StorageEnvSchema, 'CLOUDINARY_', env),
+  };
 }
