@@ -73,7 +73,8 @@ Acceptance: Fixed local route; non-root; CPU, memory and time limits; no secrets
 Verify: .\scripts\preview.ps1
 Commit: feat(preview): add isolated disposable preview
 T07: Playwright accessibility evidence
-Status: Pending
+Status: Completed
+Verification notes: url-policy.test.ts (2 tests) and accessibility.spec.ts (6 tests, real headless Chromium) pass; lint, typecheck and build pass. The e2e run starts the preview server directly, because the container could not run (T06). Findings come from axe-core WCAG A/AA rules, plus an ARIA snapshot.
 Objective: Capture ARIA and accessibility findings from the preview.
 Files: src/evidence/accessibility.ts, src/evidence/url-policy.ts, playwright.config.ts, tests/e2e/accessibility.spec.ts, tests/url-policy.test.ts
 Prerequisites: T02, T06
