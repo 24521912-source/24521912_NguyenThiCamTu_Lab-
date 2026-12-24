@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone can read the dashboard data. Nobody can write it from a client:
+    // the owner tool in scripts/ uses the Admin SDK, which does not pass through these rules.
+    match /trackers/man-dan-fc/{collection}/{recordId} {
+      allow read: if collection in ['matches', 'standings', 'reactions'];
+      allow write: if false;
+    }
+  }
+}

@@ -1,6 +1,5 @@
+import type { ConnectionStatus } from '../data/realtimeRepository.ts';
 import { plural } from '../lib/format.ts';
-
-export type ConnectionStatus = 'loading' | 'connected' | 'disconnected' | 'error';
 
 interface DataStatusProps {
   status: ConnectionStatus;

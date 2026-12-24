@@ -19,7 +19,7 @@ T03	Define validated domain contracts and demo fixtures	Done	T02
 T04	Implement and test current losing streak calculation	Done	T03
 T05	Implement and test standings and rank movement	Done	T03
 T06	Build accessible responsive dashboard	Done	T04, T05
-T07	Configure one shared realtime data service	Pending	T03, T06
+T07	Configure one shared realtime data service	Done	T03, T06
 T08	Integrate realtime subscription and reaction stories	Pending	T06, T07
 T09	Add Sentry monitoring and Core Web Vitals	Pending	T08
 T10	Add E2E tests and GitHub Actions quality gates	Pending	T09
@@ -182,7 +182,8 @@ Check dashboard rendering, responsive layout, keyboard navigation, focus, and de
 
 Proposed commit: feat(hw3): build accessible streak and standings dashboard
 T07 — Configure one shared realtime data service
-Status: Pending
+Status: Done
+Verification notes: Provider: Cloud Firestore (firebase 13.5.1, firebase-admin 14.7.0). typecheck, lint, test (80 tests) and build pass. The emulator suite (npm run test:emulator, 7 tests) passes: two independent clients receive one update, client writes are denied, owner writes succeed and older versions are skipped. The live Firebase project refused Firestore access, so live provider verification is outstanding and belongs to T11.
 Objective: Establish a genuine authorized shared data source for matches, standings and reaction stories.
 Prerequisites: T03, T06; confirm one available authorized service and its configuration.
 
