@@ -65,7 +65,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 
 ## T07. Accessible web shell and client state
 - Status: Completed
-- Notes: 2026-12-24. 125 tests, typecheck, lint and build pass. Keyboard check in Chrome at 400 px and 1200 px: focus is visible, the drawer and sign-in dialog close with Escape and return focus to their button, focus is never trapped, and it moves to the content after navigation. A real Firebase ID token was accepted by the API (200), a tampered one gave 401 and a member who tried to moderate got 403; the temporary account was deleted.
+- Notes: 2026-12-24. 130 tests, typecheck, lint and build pass. Keyboard check in Chrome at 400 px and 1200 px: focus is visible, the drawer and sign-in dialog close with Escape and return focus to their button, focus is never trapped, and it moves to the content after navigation. A real Firebase ID token was accepted by the API (200), a tampered one gave 401 and a member who tried to moderate got 403; the temporary account was deleted.
 - Objective: Build routing, theme tokens, split contexts, navigation drawer, dialogs and Firebase sign-in.
 - Files: apps/web
 - Prerequisites: T03, a Firebase web app
@@ -74,7 +74,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(web): add accessible application shell
 
 ## T08. Evidence and media hub (Track A)
-- Status: Pending
+- Status: Blocked
+- Notes: Code complete. Typecheck, lint and build pass; npm test passes 145 tests. In Chrome against the live API, MongoDB, Firebase and Pusher: a petition signature reached a second window in about 0.6 s, a second signature was reported as already signed, a dossier survived refresh, the demo reel played at 60 fps and no page scrolled sideways at 360 px. Outstanding: the manual upload check needs Cloudinary credentials (see T05). Upload progress is covered only by tests with a fake XMLHttpRequest; the page shows the API's 503 message until the provider is configured.
 - Objective: Build the feed, stories, dossiers, composer, Reels, petition UI and telemetry HUD.
 - Files: apps/web evidence features
 - Prerequisites: T05, T06, T07, authorized demo media

@@ -15,3 +15,10 @@ HTMLDialogElement.prototype.close = function close() {
 };
 window.scrollTo = () => {};
 window.matchMedia = (query) => ({ matches: false, media: query }) as MediaQueryList;
+// Not implemented by jsdom. Playback and visibility are tested in a real browser.
+window.IntersectionObserver = class {
+  observe() {}
+  disconnect() {}
+} as unknown as typeof IntersectionObserver;
+URL.createObjectURL = () => 'blob:preview';
+URL.revokeObjectURL = () => {};

@@ -8,6 +8,7 @@ import { subscribeToDeltas } from '../lib/pusher.ts';
 import type { Connection } from '../lib/pusher.ts';
 import { initialLiveState, liveReducer } from './live.ts';
 import type { LiveData } from './live.ts';
+import { recordBatch } from './telemetry.ts';
 
 /** Live events are applied together at this interval, so a burst causes one render. */
 export const FLUSH_MS = 100;
@@ -55,6 +56,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         queue.push(delta);
         timer ??= setTimeout(() => {
           dispatch({ type: 'deltas-received', deltas: queue });
+          recordBatch(queue.map((delta) => delta.committedAt));
           queue = [];
           timer = undefined;
         }, FLUSH_MS);

@@ -3,7 +3,10 @@ import { Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider.tsx';
 import { Layout } from './components/Layout.tsx';
 import { Page } from './components/Page.tsx';
+import { DossierPage } from './pages/DossierPage.tsx';
+import { EvidencePage } from './pages/EvidencePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { ReelsPage } from './pages/ReelsPage.tsx';
 import { LiveProvider } from './state/LiveProvider.tsx';
 
 export function App() {
@@ -12,8 +15,9 @@ export function App() {
       <LiveProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<Page title="Evidence" />} />
-            <Route path="reels" element={<Page title="Handcam reels" />} />
+            <Route index element={<EvidencePage />} />
+            <Route path="reels" element={<ReelsPage />} />
+            <Route path="dossier/:id" element={<DossierPage />} />
             <Route path="matchday" element={<Page title="Man Dan FC" />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

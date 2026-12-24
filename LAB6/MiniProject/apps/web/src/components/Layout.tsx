@@ -6,6 +6,7 @@ import { AuthForm } from '../auth/AuthForm.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Dialog } from './Dialog.tsx';
 import { LiveStatusBar } from './LiveStatusBar.tsx';
+import { TelemetryHud } from './TelemetryHud.tsx';
 import { useTheme } from './useTheme.ts';
 
 const LINKS = [
@@ -120,6 +121,7 @@ export function Layout() {
         </Dialog>
       )}
       <LiveStatusBar />
+      <TelemetryHud />
       <main id="main" ref={mainRef} tabIndex={-1}>
         <Outlet />
       </main>

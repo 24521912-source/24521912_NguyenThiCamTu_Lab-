@@ -6,6 +6,16 @@ const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 /** The API only puts messages here that are safe to show. */
 const errorBodySchema = z.object({ error: z.string().min(1) });
 
+/** A refusal by the API, as opposed to a network failure. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 /** Calls the API and validates the response, so callers only ever see contract-shaped data. */
 export async function requestJson<T extends z.ZodType>(path: string, schema: T, init?: RequestInit): Promise<z.output<T>> {
   let response: Response;
@@ -20,9 +30,9 @@ export async function requestJson<T extends z.ZodType>(path: string, schema: T, 
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    if (response.status === 401) throw new Error('Your session has expired. Sign in again.');
+    if (response.status === 401) throw new ApiError(401, 'Your session has expired. Sign in again.');
     const reason = errorBodySchema.safeParse(body).data?.error ?? 'The server could not complete the request';
-    throw new Error(`${reason} (HTTP ${response.status}).`);
+    throw new ApiError(response.status, `${reason} (HTTP ${response.status}).`);
   }
 
   const parsed = schema.safeParse(body);
