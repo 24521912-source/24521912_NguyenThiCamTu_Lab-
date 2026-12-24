@@ -20,3 +20,13 @@ export type ReelPayload = z.infer<typeof PAYLOADS.reels>;
 export type StreakPayload = z.infer<typeof PAYLOADS.streaks>;
 
 export const ContentKindSchema = z.enum(Object.keys(PAYLOADS) as [ContentKind, ...ContentKind[]]);
+
+const meta = { id: z.string(), authorId: z.uuid(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime() };
+
+/** What clients see. Parsing drops every other field, such as clientRequestId. */
+export const ContentItemSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('posts'), ...meta, ...PAYLOADS.posts.shape }),
+  z.object({ kind: z.literal('reels'), ...meta, ...PAYLOADS.reels.shape }),
+  z.object({ kind: z.literal('streaks'), ...meta, ...PAYLOADS.streaks.shape }),
+]);
+export type ContentItem = z.infer<typeof ContentItemSchema>;

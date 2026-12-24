@@ -27,7 +27,7 @@ T04	Append-only database privileges	Completed
 T05	Authentication and RBAC middleware	Completed
 T06	Audited role administration	Completed
 T07	MongoDB models and indexes	Completed
-T08	Content API with deduplication	Pending
+T08	Content API with deduplication	Completed
 T09	Cross-database moderation and reconciliation	Pending
 T10	Change Streams to Pusher	Pending
 T11	Live feed client and end-to-end checks	Pending
@@ -136,7 +136,8 @@ A retried clientRequestId returns the original document.
 Members cannot edit another user's content.
 No content document is copied into PostgreSQL.
 Verification: npm test, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test and build pass; test:integration passes with 82 tests, 16 of them for this task. Ten concurrent requests with one clientRequestId store one document and return the same ID (201 once, 200 nine times). The author always comes from the authenticated user, and authorId in a body is refused with 400. Moderators and administrators cannot edit content of others either. PostgreSQL contains only the identity and audit tables. The endpoints are POST /api/content/:kind and GET or PATCH /api/content/:kind/:id for posts, reels and streaks; the merged feed list follows in T11. A repeated clientRequestId returns the stored document even if its text differs.
 Commit: feat(content): add idempotent content endpoints
 T09: Cross-database moderation and reconciliation
 Objective: Hide or restore content while keeping a reliable link to the audit log.

@@ -6,6 +6,8 @@ import { afterAll, beforeAll } from 'vitest';
 import { createApp } from '../../src/app.ts';
 import type { RoleName } from '../../src/auth/permissions.ts';
 import type { TokenVerifier } from '../../src/auth/tokenVerifier.ts';
+import { ensureContentIndexes } from '../../src/content/models/index.ts';
+import { connectMongo, disconnectMongo } from '../../src/db/mongo.ts';
 import { connectPrisma } from '../../src/db/prismaClient.ts';
 import type { PrismaClient } from '../../src/generated/prisma/client.ts';
 import { findOrCreateUser } from '../../src/identity/userRepository.ts';
@@ -30,9 +32,14 @@ export function useTestApp() {
 
   beforeAll(async () => {
     prisma = await connectPrisma(testUrls.runtime());
+    await connectMongo(testUrls.mongo());
+    await ensureContentIndexes();
     app = createApp({ prisma, verifyToken: verifyTestToken });
   });
-  afterAll(() => prisma?.$disconnect());
+  afterAll(async () => {
+    await disconnectMongo();
+    await prisma?.$disconnect();
+  });
 
   return {
     get prisma() {
