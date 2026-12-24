@@ -94,7 +94,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(dashboard): add live streak and standings views
 
 ## T10. Browser WebMCP
-- Status: Pending
+- Status: Complete
+- Notes: Typecheck, lint, npm test (163 tests) and build pass. API checked against the Chrome documentation and Chrome 159 started with the WebMCP feature on: getTools() lists four tools with their annotations; executeTool() ran both read-only tools, and deny, Escape and a cancelled call sent no request. Approved calls published a reaction and a signature through the live API, and an approved call with a forged token was refused with 401. requestUserInteraction is not in the current specification or in Chrome 159, so consent uses the page's own dialog, which runs through that method if a browser offers it. WebMCP needs the origin trial or chrome://flags/#enable-webmcp-testing.
 - Objective: Register typed browser tools with user consent and publish llms.txt.
 - Files: apps/web WebMCP module, apps/web/public/llms.txt
 - Prerequisites: T08, T09, a verified WebMCP-capable browser

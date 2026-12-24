@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { signOut } from '../auth/auth.ts';
 import { AuthForm } from '../auth/AuthForm.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { WebMcpTools } from '../webmcp/WebMcpTools.tsx';
 import { Dialog } from './Dialog.tsx';
 import { LiveStatusBar } from './LiveStatusBar.tsx';
 import { TelemetryHud } from './TelemetryHud.tsx';
@@ -122,6 +123,7 @@ export function Layout() {
       )}
       <LiveStatusBar />
       <TelemetryHud />
+      <WebMcpTools />
       <main id="main" ref={mainRef} tabIndex={-1}>
         <Outlet />
       </main>
