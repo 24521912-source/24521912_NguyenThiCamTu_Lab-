@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
+    "collect": "node src/evidence/collect.ts",
     "test:e2e": "playwright test",
     "smoke:gemini": "node --env-file-if-exists=.env scripts/gemini-smoke.ts"
   },

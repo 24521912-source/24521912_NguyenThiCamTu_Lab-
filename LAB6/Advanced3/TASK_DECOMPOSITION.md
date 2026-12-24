@@ -82,7 +82,8 @@ Acceptance: Real headless run; only the fixed origin is reachable; off-origin re
 Verify: npm test; npm run test:e2e
 Commit: feat(evidence): capture accessibility findings
 T08: Chrome performance traces
-Status: Pending
+Status: Completed
+Verification notes: performance.test.ts (3 tests) and performance.spec.ts (3 tests, real CDP traces) pass; the 9 browser tests, lint, typecheck and build pass. A local collect run on the preview page wrote LCP 44.7 ms and interaction 9 ms. Values change between runs and machines.
 Objective: Measure LCP and interaction latency with a real CDP trace.
 Files: src/evidence/performance.ts, src/evidence/collect.ts, tests/e2e/performance.spec.ts, tests/performance.test.ts
 Prerequisites: T07
