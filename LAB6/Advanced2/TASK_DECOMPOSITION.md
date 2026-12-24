@@ -31,7 +31,7 @@ T08	Content API with deduplication	Completed
 T09	Cross-database moderation and reconciliation	Completed
 T10	Change Streams to Pusher	Completed
 T11	Live feed client and end-to-end checks	Completed
-T12	Final verification and documentation	Pending
+T12	Final verification and documentation	Completed
 T01: Project baseline and tooling
 Objective: Provide a strict TypeScript Express 5 application with validated environment, safe async errors and graceful shutdown.
 Affected files: package.json, tsconfig.json, eslint.config.mjs, vitest.config.ts, .gitignore, .env.example, src/app.ts, src/server.ts, src/config/env.ts, src/http/errors.ts, src/lifecycle/shutdown.ts, tests/unit/app.test.ts, Project_rules.md, AGENTS.md, AI_FAILURE_AUDIT.md, TASK_DECOMPOSITION.md
@@ -191,7 +191,8 @@ A real MongoDB write appears in the feed through Pusher, or this is recorded as 
 Setup, migration and seed steps work without exposing credentials.
 Audit entries describe only real incidents.
 Verification: npm run typecheck, npm run lint, npm test, npm run build, npm run test:integration, npm run test:e2e
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test (18), build, test:integration (103) and test:e2e (7) pass; npm audit reports no vulnerabilities. Setup, migration and seed also passed from a clean checkout of the committed files into a database that did not exist yet. That run found two defects, fixed in this task: npm run db:role needed an existing database, and npm run db:local ended silently with code 0 when mongod stopped, leaving PostgreSQL running. mongod had stopped once by itself during the session; the cause is unknown, because the script kept no log. Not verified, and listed in README.md: delivery of a MongoDB write through the real Pusher service (the browser tests use a mock), sign-in with a live Firebase account, and docker compose up. AI_FAILURE_AUDIT.md contains only the template; its entries are written by the repository owner.
 Commit: docs: record verification results and limitations
 
 Out of scope: Redis rate limiting for /api/v2/media/sign is optional and is not planned.

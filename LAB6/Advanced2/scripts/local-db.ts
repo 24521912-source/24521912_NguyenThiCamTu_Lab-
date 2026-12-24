@@ -33,8 +33,13 @@ if (!existsSync(pgData)) {
   }
 }
 
-const log = resolve('.data/postgres.log');
-run('pg_ctl', 'start', '-w', '-D', pgData, '-l', log, '-o', `-p ${owner.port} -h ${owner.hostname}`);
+try {
+  run('pg_ctl', 'status', '-D', pgData);
+} catch {
+  // It does not run yet. After a crash of this script it may still do.
+  const log = resolve('.data/postgres.log');
+  run('pg_ctl', 'start', '-w', '-D', pgData, '-l', log, '-o', `-p ${owner.port} -h ${owner.hostname}`);
+}
 const database = owner.pathname.slice(1);
 try {
   run('createdb', '-h', owner.hostname, '-p', owner.port, '-U', owner.username, database);
@@ -66,7 +71,13 @@ async function stop() {
   } catch {
     // Ctrl+C also reaches the server process on Windows, which may already have stopped.
   }
-  process.exit(0);
+  process.exit();
 }
+replicaSet.servers[0]?.instanceInfo?.instance.mongodProcess?.once('exit', (code, signal) => {
+  if (stopping) return;
+  console.error(`MongoDB ended unexpectedly (code ${code}, signal ${signal}).`);
+  process.exitCode = 1;
+  void stop();
+});
 process.on('SIGINT', () => void stop());
 process.on('SIGTERM', () => void stop());

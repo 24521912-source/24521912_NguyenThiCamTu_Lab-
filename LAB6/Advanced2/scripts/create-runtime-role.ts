@@ -8,7 +8,11 @@ if (runtime.username !== 'polyglot_app' || !runtime.password) {
   throw new Error('DATABASE_URL must contain the user polyglot_app and a password.');
 }
 
-const client = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
+// Roles belong to the server, and the first migration may still have to create the database.
+const owner = new URL(process.env.MIGRATION_DATABASE_URL ?? '');
+owner.pathname = '/postgres';
+
+const client = new Client({ connectionString: owner.href });
 await client.connect();
 try {
   await client.query("SELECT set_config('polyglot.runtime_password', $1, false)", [
