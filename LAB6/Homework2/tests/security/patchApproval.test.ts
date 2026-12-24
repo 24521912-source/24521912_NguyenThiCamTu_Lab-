@@ -77,9 +77,14 @@ describe('approval enforcement', () => {
 
   it('refuses a stale source, even when the change is unrelated to the fix', async () => {
     const t = await setup();
+    // The edit is far from the fix, so the diff stays identical and only the source hash can reveal it.
+    const padded = SOURCE + '\n'.repeat(10);
+    const edited = `${padded}<!-- edited later -->\n`;
+    await writeFile(path.join(t.root, 'index.html'), padded);
+    const reviewed = await preparePatch(t.root, REQUEST);
     const token = await t.grant();
-    const edited = `${SOURCE}\n\n\n\n\n<!-- edited later -->\n`;
     await writeFile(path.join(t.root, 'index.html'), edited);
+    expect((await preparePatch(t.root, REQUEST)).diff).toBe(reviewed.diff);
     await expect(t.call(token)).rejects.toThrow('source changed');
     expect(await t.source()).toBe(edited);
   });

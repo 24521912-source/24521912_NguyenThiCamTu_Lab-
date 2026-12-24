@@ -42,7 +42,7 @@ T06	Enforce exact human-approved patch mutation	T05	Done	feat(hw2): enforce one-
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Done	test(hw2): verify MCP tool discovery and secure protocol responses
 T08	Connect tools to the agent and trusted approval host	T07	Done	feat(hw2): connect MCP tools to the trusted agent approval host
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Done	feat(hw2): enforce bounded agent execution and re-audit
-T10	Complete security regression and Playwright E2E verification	T09	Pending	test(hw2): add end-to-end and security regression coverage
+T10	Complete security regression and Playwright E2E verification	T09	Done	test(hw2): add end-to-end and security regression coverage
 T11	Add scoped GitHub Actions verification	T10	Pending	ci(hw2): add scoped quality and browser verification workflow
 T12	Finalize documentation and perform final acceptance	T11	Pending	docs(hw2): finalize QA agent documentation and acceptance checklist
 4. Detailed tasks
@@ -291,7 +291,7 @@ Commit: feat(hw2): enforce bounded agent execution and re-audit
 
 Verification notes: typecheck, lint, build and test (102 passed) succeeded with deterministic models. Model steps and re-audits share one budget of 15, and an approval does not reset it. npm run smoke:provider reported SKIPPED because no provider key is configured, so the live provider is not verified.
 T10 — Complete security regression and Playwright E2E verification
-Status: Pending
+Status: Done
 Prerequisites: T09
 
 Objective: Validate the complete scan/audit/preview/approval/apply/re-audit workflow and its security boundaries.
@@ -299,13 +299,13 @@ Objective: Validate the complete scan/audit/preview/approval/apply/re-audit work
 Affected paths: playwright.config.ts, package.json, package-lock.json, tests/e2e/qaWorkflow.spec.ts, tests/e2e/fixtures/, tests/security/regression.test.ts, relevant existing implementation/tests only for verified defects
 
 Work and acceptance criteria:
-- [ ] Add an actual Playwright E2E suite with real local fixtures on isolated temporary project copies.
-- [ ] Demonstrate initial defects, exact preview, mock deterministic agent with test-controlled human decision, authorized apply and final re-audit in the positive workflow.
-- [ ] Demonstrate denial and direct protocol bypass attempts leave source unchanged.
-- [ ] Cover scanner redaction, path traversal, symlink/junction escape where supported, scope restrictions, origin/redirect/resource restrictions, stale source, mismatched grants, replay and browser cleanup.
-- [ ] Test supported failure paths, step-limit termination and protocol stdout isolation.
-- [ ] Ensure automated tests require neither real provider credentials nor public network access to model services.
-- [ ] Treat OS capability limitations transparently; do not silently disable meaningful security checks.
+- [x] Add an actual Playwright E2E suite with real local fixtures on isolated temporary project copies.
+- [x] Demonstrate initial defects, exact preview, mock deterministic agent with test-controlled human decision, authorized apply and final re-audit in the positive workflow.
+- [x] Demonstrate denial and direct protocol bypass attempts leave source unchanged.
+- [x] Cover scanner redaction, path traversal, symlink/junction escape where supported, scope restrictions, origin/redirect/resource restrictions, stale source, mismatched grants, replay and browser cleanup.
+- [x] Test supported failure paths, step-limit termination and protocol stdout isolation.
+- [x] Ensure automated tests require neither real provider credentials nor public network access to model services.
+- [x] Treat OS capability limitations transparently; do not silently disable meaningful security checks.
 Verification:
 npm run typecheck
 npm run lint
@@ -315,6 +315,8 @@ npm run test:e2e
 Expected: All quality checks pass, with real browser E2E verification and meaningful assertions for the required security behaviors.
 
 Commit: test(hw2): add end-to-end and security regression coverage
+
+Verification notes: typecheck, lint, build, test (105 passed, 1 skipped) and test:e2e (3 passed) succeeded on Windows 11 with real Chromium and a scripted model. The skipped test needs file symlinks, which Windows allows only with admin rights or Developer Mode; directory junction escapes are tested. Removing five safeguards one at a time made tests fail; the source-revision check needed a stronger test first.
 T11 — Add scoped GitHub Actions verification
 Status: Pending
 Prerequisites: T10
@@ -402,4 +404,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T10 — Complete security regression and Playwright E2E verification.
+Current next task: T11 — Add scoped GitHub Actions verification.
