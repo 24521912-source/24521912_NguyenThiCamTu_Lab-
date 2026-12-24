@@ -1,0 +1,50 @@
+name: Lab 6 Homework 3 CI
+
+on:
+  push:
+    paths:
+      - 'LAB6/Homework3/**'
+      - '.github/workflows/lab6-hw3-ci.yml'
+  pull_request:
+    paths:
+      - 'LAB6/Homework3/**'
+      - '.github/workflows/lab6-hw3-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-hw3-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/Homework3
+
+jobs:
+  quality-gate:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: LAB6/Homework3/package-lock.json
+      - run: npm ci
+      - name: Strict TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npm run test:e2e

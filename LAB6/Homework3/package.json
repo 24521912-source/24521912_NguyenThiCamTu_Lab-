@@ -15,7 +15,8 @@
     "test": "vitest run",
     "emulator": "npx --yes firebase-tools@16.0.1 emulators:start --only firestore --project demo-man-dan-fc",
     "test:emulator": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-man-dan-fc \"vitest run --config vitest.emulator.config.ts\"",
-    "matchday": "node scripts/matchday.ts"
+    "matchday": "node scripts/matchday.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@sentry/react": "^11.29.0",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",

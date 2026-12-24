@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/vite-env.d.ts", "vite.config.ts", "vitest.emulator.config.ts", "scripts", "tests/emulator"]
+  "include": ["src/vite-env.d.ts", "vite.config.ts", "vitest.emulator.config.ts", "playwright.config.ts", "scripts", "tests/emulator", "e2e"]
 }
