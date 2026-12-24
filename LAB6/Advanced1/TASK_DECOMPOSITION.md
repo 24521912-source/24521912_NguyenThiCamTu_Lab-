@@ -106,7 +106,7 @@ Advanced1/
 | ID | Task | Status |
 |----|------|--------|
 | T01 | Establish isolated project foundation | Completed |
-| T02 | Define shared mutation contracts | Pending |
+| T02 | Define shared mutation contracts | Completed |
 | T03 | Implement verified authentication boundary | Pending |
 | T04 | Implement atomic MongoDB idempotency | Pending |
 | T05 | Expose authorized REST and event publishing | Pending |
@@ -187,7 +187,9 @@ chore(advanced1): initialize isolated concurrency project
 
 ## T02 - Define Shared Mutation Contracts
 
-Status: Pending
+Status: Completed
+
+Verification notes: contracts.test.ts (18 tests), typecheck and lint pass. Request IDs are lower-cased, because two spellings of one UUID would otherwise be two keys in the unique index.
 
 ### Objective
 
