@@ -110,7 +110,7 @@ Advanced1/
 | T03 | Implement verified authentication boundary | Completed |
 | T04 | Implement atomic MongoDB idempotency | Completed |
 | T05 | Expose authorized REST and event publishing | Completed |
-| T06 | Implement canonical reconciliation | Pending |
+| T06 | Implement canonical reconciliation | Completed |
 | T07 | Implement optimistic submission interface | Pending |
 | T08 | Implement persistent IndexedDB queue | Pending |
 | T09 | Implement safe offline replay engine | Pending |
@@ -380,7 +380,9 @@ feat(api): expose idempotent posts and canonical events
 
 ## T06 - Implement Canonical Reconciliation
 
-Status: Pending
+Status: Completed
+
+Verification notes: reconcile.test.ts (12 tests), typecheck and lint pass. Every arrival order of three records gives the same feed. The operation schema (src/client/offline/queue.schema.ts) was added here because the state needs its type; persistence follows in T08.
 
 ### Objective
 
