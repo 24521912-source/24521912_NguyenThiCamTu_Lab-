@@ -16,8 +16,10 @@ export function closeOnSignal(server: Server, resources: (() => Promise<void>)[]
   const shutdown = () => {
     if (closing) return;
     closing = true;
+    // Nothing keeps the process alive once everything is closed, so it ends by itself. Calling
+    // process.exit() while a network request is being cleaned up crashes Node on Windows.
     setTimeout(() => process.exit(1), FORCE_EXIT_AFTER_MS).unref();
-    void closeAll(server, resources).then(() => process.exit(0));
+    void closeAll(server, resources);
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
