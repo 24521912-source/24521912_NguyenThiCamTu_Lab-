@@ -37,7 +37,8 @@ Acceptance: Oversized, unknown or malformed data is rejected; secret-like fixtur
 Verify: npm test; npm run typecheck
 Commit: feat(reviewer): add bounded evidence schemas and redaction
 T03: Stateless Streamable HTTP MCP endpoint
-Status: Pending
+Status: Completed
+Verification notes: mcp-protocol.test.ts passes (10 tests) with the real SDK client over HTTP in both eras; typecheck, lint and build pass and the compiled server starts. The SDK itself rejects contradicting Mcp-Method and version headers (-32020) and unsupported versions (-32022).
 Objective: Serve POST /mcp with one read-only fixture tool.
 Files: src/mcp/server.ts, src/http/app.ts, src/index.ts, tests/mcp-protocol.test.ts
 Prerequisites: T02
