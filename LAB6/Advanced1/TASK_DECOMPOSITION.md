@@ -114,7 +114,7 @@ Advanced1/
 | T07 | Implement optimistic submission interface | Completed |
 | T08 | Implement persistent IndexedDB queue | Completed |
 | T09 | Implement safe offline replay engine | Completed |
-| T10 | Integrate real-time and reconnect lifecycle | Pending |
+| T10 | Integrate real-time and reconnect lifecycle | Completed |
 | T11 | Verify end-to-end concurrency and recovery | Pending |
 | T12 | Complete acceptance and technical documentation | Pending |
 
@@ -584,7 +584,9 @@ feat(sync): replay offline mutations with bounded retries
 
 ## T10 - Integrate Real-Time and Reconnect Lifecycle
 
-Status: Pending
+Status: Completed
+
+Verification notes: realtime.test.ts (10 tests), the full unit suite (91 tests), typecheck, lint and build pass. The provider connection is a deterministic stand-in for pusher-js; no Pusher application is configured on this machine, so live delivery is not verified. Limitation across tabs: each tab replays the shared queue on its own, so two tabs can send the same request; the unique index keeps one record and the later request gets HTTP 200. A tab whose post was sent by another tab confirms it by an event or by its next snapshot.
 
 ### Objective
 

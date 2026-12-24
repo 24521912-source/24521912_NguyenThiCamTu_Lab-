@@ -7,7 +7,7 @@ import { SignInForm } from './components/SignInForm.tsx';
 import { usePosts } from './hooks/usePosts.ts';
 
 export function Workspace({ session, tokenVersion }: { session: Session; tokenVersion: number }) {
-  const { state, loadStatus, refresh, submit, dismiss, sync } = usePosts(session, tokenVersion);
+  const { state, loadStatus, refresh, submit, dismiss, sync, isLive } = usePosts(session, tokenVersion);
 
   return (
     <>
@@ -16,6 +16,7 @@ export function Workspace({ session, tokenVersion }: { session: Session; tokenVe
         state={state}
         loadStatus={loadStatus}
         syncStatus={sync.status}
+        isLive={isLive}
         onReload={() => void refresh()}
         onRetry={() => void sync.syncNow()}
         onDismiss={(operation) => void dismiss(operation)}

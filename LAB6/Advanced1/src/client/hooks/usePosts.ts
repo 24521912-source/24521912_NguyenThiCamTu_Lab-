@@ -7,7 +7,9 @@ import type { Session } from '../auth/AuthProvider.tsx';
 import { addOperation, removeOperations } from '../offline/queue.ts';
 import type { Operation } from '../offline/queue.schema.ts';
 import { addOptimistic, emptyState, postReducer } from '../state/post.store.ts';
+import { selectUnsyncedCount } from '../state/selectors.ts';
 import { useOfflineSync } from './useOfflineSync.ts';
+import { useRealtimePosts } from './useRealtimePosts.ts';
 
 export type LoadStatus = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string };
 
@@ -18,20 +20,48 @@ export function usePosts(session: Session, tokenVersion: number) {
   const [loadStatus, setLoadStatus] = useState<LoadStatus>({ kind: 'loading' });
 
   const onOperation = useCallback((operation: Operation) => dispatch({ type: 'operation', operation }), []);
+  // Whoever delivers a canonical record first (response, event or snapshot) confirms it.
   const onConfirmed = useCallback((post: Post) => dispatch({ type: 'canonical', posts: [post] }), []);
   const sync = useOfflineSync({ session, tokenVersion, onOperation, onConfirmed });
   const { flush } = sync;
 
+  /** Records that did not come from the replay engine may still settle a queued operation. */
+  const receive = useCallback(
+    (posts: Post[]) => {
+      dispatch({ type: 'canonical', posts });
+      removeOperations(
+        session.uid,
+        posts.map((post) => post.clientRequestId),
+      ).catch((error: unknown) => console.error('The offline queue is not available:', error));
+    },
+    [session],
+  );
+
   const refresh = useCallback(async () => {
     try {
-      dispatch({ type: 'canonical', posts: await fetchPosts(session) });
+      receive(await fetchPosts(session));
       setLoadStatus({ kind: 'ready' });
     } catch (error: unknown) {
       setLoadStatus({ kind: 'error', message: toApiError(error).message });
     }
-  }, [session]);
+  }, [session, receive]);
 
-  useEffect(() => void refresh(), [refresh]);
+  // On load, after a token refresh and when the connection returns.
+  useEffect(() => {
+    const load = () => void refresh();
+    load();
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
+  }, [refresh, tokenVersion]);
+
+  const onPost = useCallback((post: Post) => receive([post]), [receive]);
+  const isLive = useRealtimePosts({ session, tokenVersion, onPost, onSubscribed: refresh });
+
+  // The queue is empty but a card is still waiting: another tab has sent it.
+  const wasSentElsewhere = sync.status === 'idle' && selectUnsyncedCount(state) > 0;
+  useEffect(() => {
+    if (wasSentElsewhere) void refresh();
+  }, [wasSentElsewhere, refresh]);
 
   /**
    * Call inside a transition. One call is one logical submission with one request ID.
@@ -65,5 +95,5 @@ export function usePosts(session: Session, tokenVersion: number) {
     dispatch({ type: 'dismiss', clientRequestId });
   }, []);
 
-  return { state: visibleState, loadStatus, refresh, submit, dismiss, sync };
+  return { state: visibleState, loadStatus, refresh, submit, dismiss, sync, isLive };
 }

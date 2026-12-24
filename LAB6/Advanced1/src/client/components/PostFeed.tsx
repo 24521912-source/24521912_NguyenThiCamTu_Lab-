@@ -10,12 +10,21 @@ interface PostFeedProps {
   state: PostState;
   loadStatus: LoadStatus;
   syncStatus: SyncStatus;
+  isLive: boolean;
   onReload: () => void;
   onRetry: () => void;
   onDismiss: (operation: Operation) => void;
 }
 
-export function PostFeed({ state, loadStatus, syncStatus, onReload, onRetry, onDismiss }: PostFeedProps) {
+export function PostFeed({
+  state,
+  loadStatus,
+  syncStatus,
+  isLive,
+  onReload,
+  onRetry,
+  onDismiss,
+}: PostFeedProps) {
   const items = selectFeed(state);
 
   return (
@@ -24,6 +33,7 @@ export function PostFeed({ state, loadStatus, syncStatus, onReload, onRetry, onD
         <h2 id="feed-title">Your posts ({selectConfirmedCount(state)})</h2>
         <PendingSyncBadge count={selectUnsyncedCount(state)} status={syncStatus} onRetry={onRetry} />
       </header>
+      <p className="hint">{isLive ? 'Live updates are on.' : 'Live updates are off.'}</p>
 
       {loadStatus.kind === 'loading' && <p>Loading posts…</p>}
       {loadStatus.kind === 'error' && (
