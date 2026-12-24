@@ -1,0 +1,35 @@
+{
+  "name": "webdev-qa-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom web-development MCP server and bounded, human-approved QA agent (Lab 6, Homework 2).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ai": "^7.1.20",
+    "parse5": "^8.1.1",
+    "playwright": "^1.66.1",
+    "typescript": "~6.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider": "^4.0.43",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
