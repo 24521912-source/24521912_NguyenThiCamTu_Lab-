@@ -5,11 +5,12 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { loadConfig } from '../src/config.ts';
 import { createServer } from '../src/mcp/server.ts';
+import { createFakeGitHub } from './fake-github.ts';
 import { AUTH, MODERN, modern, ORIGIN, startApp, TOKEN, type TestServer } from './helpers.ts';
 
 let server: TestServer;
 beforeAll(async () => {
-  server = await startApp(createServer);
+  server = await startApp(() => createServer(createFakeGitHub().client));
 });
 afterAll(() => server.app.close());
 
@@ -76,7 +77,7 @@ describe('time limits', () => {
   });
 
   test('drops an upload that never finishes', async () => {
-    const slow = await startApp(createServer, limits);
+    const slow = await startApp(() => createServer(createFakeGitHub().client), limits);
     const { host, port, hostname } = new URL(slow.url);
     const socket = net.connect(Number(port), hostname);
     let reply = '';
@@ -91,7 +92,7 @@ describe('time limits', () => {
 });
 
 describe('configuration', () => {
-  const valid = { MCP_ALLOWED_HOSTS: 'mcp.example', MCP_ALLOWED_ORIGINS: ORIGIN, MCP_AUTH_TOKEN: TOKEN };
+  const valid = { MCP_ALLOWED_HOSTS: 'mcp.example', MCP_ALLOWED_ORIGINS: ORIGIN, MCP_AUTH_TOKEN: TOKEN, GITHUB_REPOSITORY: 'o/r', GITHUB_READ_TOKEN: 'x' };
 
   test('listens on loopback by default', () => {
     expect(loadConfig(valid)).toMatchObject({ HOST: '127.0.0.1', PORT: 8787, MCP_ALLOWED_ORIGINS: [ORIGIN] });
@@ -104,6 +105,8 @@ describe('configuration', () => {
     ['MCP_ALLOWED_ORIGINS', `${ORIGIN}/path`],
     ['MCP_AUTH_TOKEN', undefined],
     ['MCP_AUTH_TOKEN', 'too-short-secret'],
+    ['GITHUB_REPOSITORY', 'https://github.com/o/r'],
+    ['GITHUB_READ_TOKEN', undefined],
   ])('refuses to start with %s=%s and does not print the value', (name, value) => {
     const load = vi.fn(() => loadConfig({ ...valid, [name]: value }));
     expect(load).toThrow(name);

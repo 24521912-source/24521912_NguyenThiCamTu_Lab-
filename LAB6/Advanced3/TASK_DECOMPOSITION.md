@@ -91,7 +91,8 @@ Acceptance: A real trace and representative interaction produce numbers; results
 Verify: npm test; npm run test:e2e
 Commit: feat(evidence): record lab performance traces
 T09: Read-only MCP review tools
-Status: Pending
+Status: Completed
+Verification notes: mcp-tools.test.ts passes (22 tests) through the real HTTP endpoint with a fake GitHub; the full suite (86 tests), typecheck, lint and build pass. The GitHub client also read the metadata of one public run and pull request from the real API. Reading a real evidence artifact waits for the first workflow run (T11).
 Objective: Expose diff metadata, accessibility findings and performance summaries.
 Files: src/github/read-client.ts, src/mcp/tools/*.ts, src/mcp/server.ts, tests/mcp-tools.test.ts
 Prerequisites: T03, T08

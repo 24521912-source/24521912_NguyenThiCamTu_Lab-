@@ -16,7 +16,15 @@ export interface TestServer {
 /** Starts the real HTTP server on a free port with that port in the Host allowlist. */
 export async function startApp(createServer: McpServerFactory, limits?: HttpLimits): Promise<TestServer> {
   const hosts: string[] = [];
-  const config: Config = { HOST: '127.0.0.1', PORT: 1, MCP_ALLOWED_HOSTS: hosts, MCP_ALLOWED_ORIGINS: [ORIGIN], MCP_AUTH_TOKEN: TOKEN };
+  const config: Config = {
+    HOST: '127.0.0.1',
+    PORT: 1,
+    MCP_ALLOWED_HOSTS: hosts,
+    MCP_ALLOWED_ORIGINS: [ORIGIN],
+    MCP_AUTH_TOKEN: TOKEN,
+    GITHUB_REPOSITORY: 'owner/repository',
+    GITHUB_READ_TOKEN: 'unused',
+  };
   const probe = createApp(config, createServer, limits);
   await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
   const { port } = probe.address() as AddressInfo;

@@ -12,6 +12,9 @@ const configSchema = z.object({
     z.array(z.string().refine((value) => URL.canParse(value) && new URL(value).origin === value, 'Expected an exact origin such as https://example.com')).min(1),
   ),
   MCP_AUTH_TOKEN: z.string().min(32),
+  /** The one repository whose evidence can be read. */
+  GITHUB_REPOSITORY: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+  GITHUB_READ_TOKEN: z.string().min(1),
 });
 
 export type Config = z.infer<typeof configSchema>;

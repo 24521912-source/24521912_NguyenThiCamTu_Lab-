@@ -71,3 +71,19 @@ export function parseEvidence(body: string): Evidence {
   if (Buffer.byteLength(body) > LIMITS.evidenceBytes) throw new Error('The evidence is larger than the limit.');
   return evidenceSchema.parse(JSON.parse(body));
 }
+
+export const metricSchema = z.strictObject({
+  id: z.enum(['perf-lcp', 'perf-interaction']),
+  name: z.string(),
+  valueMs: milliseconds.nullable(),
+  /** Web Vitals "good" limit. It applies to field data, so here it is only a reference. */
+  referenceMs: milliseconds,
+});
+export type Metric = z.infer<typeof metricSchema>;
+
+export function listMetrics(performance: PerformanceEvidence): Metric[] {
+  return [
+    { id: 'perf-lcp', name: 'Lab LCP', valueMs: performance.lcpMs, referenceMs: 2_500 },
+    { id: 'perf-interaction', name: 'Lab interaction latency', valueMs: performance.interactionMs, referenceMs: 200 },
+  ];
+}

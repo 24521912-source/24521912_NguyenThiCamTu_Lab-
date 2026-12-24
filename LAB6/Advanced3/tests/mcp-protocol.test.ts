@@ -1,14 +1,15 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createServer, SERVER_INFO } from '../src/mcp/server.ts';
-import { SHA } from './fixtures.ts';
+import { createFakeGitHub, RUN_ID } from './fake-github.ts';
+import { evidence, SHA } from './fixtures.ts';
 import { AUTH, MODERN, modern, startApp, type TestServer } from './helpers.ts';
 
 let server: TestServer;
 let url: string;
 
 beforeAll(async () => {
-  server = await startApp(createServer);
+  server = await startApp(() => createServer(createFakeGitHub().client));
   url = server.url;
 });
 afterAll(() => server.app.close());
@@ -38,14 +39,14 @@ describe('SDK client', () => {
     expect(tools.length).toBeGreaterThan(0);
     for (const tool of tools) expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
 
-    const result = await client.callTool({ name: 'get_fixture_summary', arguments: { head_sha: SHA } });
-    expect(result.structuredContent).toEqual({ headSha: SHA, findings: 0 });
+    const result = await client.callTool({ name: 'get_accessibility_findings', arguments: { run_id: RUN_ID, head_sha: SHA } });
+    expect(result.structuredContent).toEqual(evidence.accessibility);
     await client.close();
   });
 
   test('reports invalid arguments and unknown tools as errors', async () => {
     const client = await connect('modern');
-    const invalid = await client.callTool({ name: 'get_fixture_summary', arguments: { head_sha: '../etc/passwd' } });
+    const invalid = await client.callTool({ name: 'get_diff_metadata', arguments: { run_id: RUN_ID, head_sha: '../etc/passwd' } });
     expect(invalid.isError).toBe(true);
     await expect(client.callTool({ name: 'merge_pull_request', arguments: {} })).rejects.toThrow();
     await client.close();
