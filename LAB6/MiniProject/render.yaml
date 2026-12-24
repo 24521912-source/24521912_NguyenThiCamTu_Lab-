@@ -1,0 +1,65 @@
+# Render Blueprint. Set "Blueprint Path" to LAB6/MiniProject/render.yaml when you create it.
+# One Node process serves the API and the built web app, because the Change Stream needs a long-lived process.
+services:
+  - type: web
+    name: s3t-pulse
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: LAB6/MiniProject
+    buildFilter:
+      paths:
+        - LAB6/MiniProject/**
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: CLIENT_ORIGIN="$RENDER_EXTERNAL_URL" exec node apps/api/src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      # The test database is not needed on the server.
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+
+      # Server only. Render asks for these values; they are never stored in this file.
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: MODERATOR_UIDS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PUSHER_APP_ID
+        sync: false
+      - key: PUSHER_KEY
+        sync: false
+      - key: PUSHER_SECRET
+        sync: false
+      - key: PUSHER_CLUSTER
+        sync: false
+
+      # Public. Vite embeds these values in the bundle at build time.
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_PUSHER_KEY
+        sync: false
+      - key: VITE_PUSHER_CLUSTER
+        sync: false
+      - key: VITE_SENTRY_DSN
+        sync: false
+      - key: VITE_SENTRY_ENVIRONMENT
+        value: production

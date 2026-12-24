@@ -144,7 +144,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: test(lab6): cover critical and accessibility flows
 
 ## T15. Deployment and final evidence
-- Status: Pending
+- Status: Blocked
+- Notes: Prepared: a Render Blueprint (render.yaml, valid against Render's published schema) and the README with architecture, setup, deployment steps, verification table and limitations. Typecheck, lint and build pass; npm test passes 272 tests with 1 skipped and npm run test:e2e passes 26 tests. The Blueprint's start command was run on Windows with a temporary database: health, page reload on /matchday and a dossier, 404 for a missing file and 401 without a token are correct. A run in a Linux container was not possible because the local Docker disk was full. Outstanding: a live URL needs approved hosting, a MongoDB Atlas database, Cloudinary credentials and an authorized push; then run the live checklist in the README and Lighthouse on the deployed pages.
 - Objective: Deploy, verify real integrations and complete the documentation.
 - Files: deployment configs, README.md, AGENTS.md, AI_FAILURE_AUDIT.md, TASK_DECOMPOSITION.md
 - Prerequisites: T14, approved hosting providers
