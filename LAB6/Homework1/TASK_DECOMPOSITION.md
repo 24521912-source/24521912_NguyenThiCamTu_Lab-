@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 1/12
+- Current progress: 2/12
 - Status: In progress
 
 ## Technology Stack
@@ -38,7 +38,7 @@
 | ID | Task | Status |
 |----|------|--------|
 | T01 | Project planning and documentation | Completed |
-| T02 | Frontend and backend scaffolding | Pending |
+| T02 | Frontend and backend scaffolding | Completed |
 | T03 | Shared validation contracts | Pending |
 | T04 | Firebase authentication | Pending |
 | T05 | Database and feed API | Pending |
@@ -149,7 +149,9 @@ npm run typecheck
 npm run lint
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm install`, `npm run typecheck`, `npm run lint` and `npm run build` passed. `npm run dev` started both servers; `GET /api/health` returned HTTP 200 directly and through the Vite proxy.
 
 **Commit**
 
