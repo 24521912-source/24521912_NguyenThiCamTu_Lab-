@@ -25,7 +25,7 @@ T02	Local PostgreSQL and MongoDB replica set	Completed
 T03	Relational schema, migrations and seed	Completed
 T04	Append-only database privileges	Completed
 T05	Authentication and RBAC middleware	Completed
-T06	Audited role administration	Pending
+T06	Audited role administration	Completed
 T07	MongoDB models and indexes	Pending
 T08	Content API with deduplication	Pending
 T09	Cross-database moderation and reconciliation	Pending
@@ -110,7 +110,8 @@ Zod rejects unknown fields, preventing privilege escalation.
 Repeated requests with one operation ID do not duplicate changes.
 All queries are parameterized.
 Verification: npm run typecheck, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test and build pass; test:integration passes with 57 tests, 11 of them for this task. A forced failure of the audit insert rolls the role change back. Six concurrent requests with one operation ID change the role once and write one event, and repeating an old operation after a newer change does nothing. An operation ID that is reused for a different change gets 409. The API is POST /api/admin/role-changes. All queries go through Prisma, which sends parameters separately. An administrator can revoke their own role; npm run db:seed with BOOTSTRAP_ADMIN_UID restores one, and that bootstrap step is not audited.
 Commit: feat(admin): add audited role assignment
 T07: MongoDB models and indexes
 Objective: Define typed Post, Reel and StreakEntry collections.
