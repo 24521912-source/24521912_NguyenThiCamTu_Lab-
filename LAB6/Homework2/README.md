@@ -125,7 +125,7 @@ Results on 2026-12-24, Windows 11, Node.js 24.14.0:
 | Typecheck, lint, build | Passed |
 | Vitest | 105 passed, 1 skipped |
 | Playwright end-to-end | 3 passed |
-| Live model (`npm run smoke:provider`) | Not verified: no provider key was configured |
+| Live model (`npm run smoke:provider`) | Passed on 2026-12-24 with `gemini-3.5-flash-lite`: 3 steps, both read-only tools used, the requested patch denied. `gemini-3.8-flash` timed out in one run. |
 | GitHub Actions | Not verified: the workflow has not run yet |
 
 The automated tests use the real MCP server, real Chromium and real files in temporary folders. The model is scripted and the test code plays the reviewer. The skipped test needs file symlinks, which Windows allows only with admin rights or Developer Mode.
