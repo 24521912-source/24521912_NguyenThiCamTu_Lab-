@@ -77,3 +77,12 @@ export const patchInputSchema = z.strictObject({
     .regex(/^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M} .,:()/-]*[\p{L}\p{N}\p{M}.)])?$/u)
     .describe('Short accessible name to add as aria-label. Letters, digits, spaces and simple punctuation only.'),
 });
+
+export const patchReportSchema = z.object({
+  applied: z.literal(true),
+  patchId: z.string(),
+  path: z.string(),
+  diff: z.string().describe('The applied unified diff'),
+  sourceSha256: z.string().describe('Hash of the file before the patch'),
+  resultSha256: z.string().describe('Hash of the file after the patch'),
+});

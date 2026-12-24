@@ -38,7 +38,7 @@ T02	Establish MCP STDIO transport, schemas and tool infrastructure	T01	Done	feat
 T03	Implement read-only credential and env scanning	T02	Done	feat(hw2): add scoped and redacted secret scanning tool
 T04	Implement real local Playwright accessibility auditing	T02	Done	feat(hw2): add local route accessibility audit tool
 T05	Generate narrow accessibility patch previews	T04	Done	feat(hw2): generate deterministic accessibility patch previews
-T06	Enforce exact human-approved patch mutation	T05	Pending	feat(hw2): enforce one-time authorization for patch application
+T06	Enforce exact human-approved patch mutation	T05	Done	feat(hw2): enforce one-time authorization for patch application
 T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Pending	test(hw2): verify MCP tool discovery and secure protocol responses
 T08	Connect tools to the agent and trusted approval host	T07	Pending	feat(hw2): connect MCP tools to the trusted agent approval host
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Pending	feat(hw2): enforce bounded agent execution and re-audit
@@ -185,7 +185,7 @@ Commit: feat(hw2): generate deterministic accessibility patch previews
 
 Verification notes: typecheck, lint and test (48 passed) succeeded. Git applies every generated diff to exactly the expected bytes. Supported fixes: aria-label on an unnamed button, input, select or textarea that has a unique static id, in .html, .jsx and .tsx files. Heading order is reported but not patched.
 T06 — Enforce exact human-approved patch mutation
-Status: Pending
+Status: Done
 Prerequisites: T05
 
 Objective: Register propose_a11y_patch and ensure its execution layer writes only a previously reviewed and explicitly authorized candidate.
@@ -193,14 +193,14 @@ Objective: Register propose_a11y_patch and ensure its execution layer writes onl
 Affected paths: src/tools/proposeA11yPatch.ts, src/a11y/applyPatch.ts, src/security/approvalGrant.ts, src/security/grantStore.ts, src/security/projectRoot.ts, src/mcp/contracts.ts, src/mcp/server.ts, tests/security/patchApproval.test.ts
 
 Work and acceptance criteria:
-- [ ] Register the exact tool name propose_a11y_patch with the lecture-required mutation/approval annotation and appropriate actual SDK annotations (not read-only).
-- [ ] Implement a trusted local authorization mechanism: host-only authenticated one-use grant, bound to canonical path, exact diff hash, expected source hash, session and expiry.
-- [ ] Ensure the grant cannot be minted through the model or a public MCP tool; keep signing material/private approval channel out of model-visible inputs and results.
-- [ ] Validate authorization inside the server mutation execution layer as well as at the trusted host boundary. A model-supplied boolean, direct call without a grant, or fabricated token must fail.
-- [ ] Revalidate path, policy, diff and source revision immediately before writing; use serialized per-target operations and safe write handling to reduce races.
-- [ ] Consume authorization once, reject replay, expiry, denial, mismatch and stale source; do not write on any failed validation.
-- [ ] Apply only the exact approved supported diff; no unrestricted shell, generic write tool or unrelated edit.
-- [ ] Test authorization using deterministic test-issued grants only, never a production auto-approval path.
+- [x] Register the exact tool name propose_a11y_patch with the lecture-required mutation/approval annotation and appropriate actual SDK annotations (not read-only).
+- [x] Implement a trusted local authorization mechanism: host-only authenticated one-use grant, bound to canonical path, exact diff hash, expected source hash, session and expiry.
+- [x] Ensure the grant cannot be minted through the model or a public MCP tool; keep signing material/private approval channel out of model-visible inputs and results.
+- [x] Validate authorization inside the server mutation execution layer as well as at the trusted host boundary. A model-supplied boolean, direct call without a grant, or fabricated token must fail.
+- [x] Revalidate path, policy, diff and source revision immediately before writing; use serialized per-target operations and safe write handling to reduce races.
+- [x] Consume authorization once, reject replay, expiry, denial, mismatch and stale source; do not write on any failed validation.
+- [x] Apply only the exact approved supported diff; no unrestricted shell, generic write tool or unrelated edit.
+- [x] Test authorization using deterministic test-issued grants only, never a production auto-approval path.
 Verification:
 npm test -- tests/security/patchApproval.test.ts
 npm run typecheck
@@ -208,6 +208,8 @@ npm run lint
 Expected: Approved exact patch changes only the intended source; unauthorized, denied, stale and replayed requests leave source bytes unchanged.
 
 Commit: feat(hw2): enforce one-time authorization for patch application
+
+Verification notes: typecheck, lint and tests/security (30 passed) succeeded. A grant is an HMAC-signed, single-use token bound to path, diff hash, source hash, session and a 60 second expiry. It travels in the MCP request _meta, outside the tool input schema. Without a key from the approval host, the server refuses every patch.
 T07 — Verify complete MCP protocol and tool integration
 Status: Pending
 Prerequisites: T03, T04, T06
@@ -394,4 +396,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T06 — Enforce exact human-approved patch mutation.
+Current next task: T07 — Verify complete MCP protocol and tool integration.

@@ -1,7 +1,20 @@
 import { McpServer } from '@modelcontextprotocol/server';
+import { GRANT_META_KEY } from '../security/approvalGrant.ts';
+import type { GrantStore } from '../security/grantStore.ts';
 import { auditWcagRoute } from '../tools/auditWcagRoute.ts';
+import { proposeA11yPatch } from '../tools/proposeA11yPatch.ts';
 import { scanEnvSecrets } from '../tools/scanEnvSecrets.ts';
-import { auditInputSchema, auditReportSchema, READ_ONLY, scanInputSchema, secretReportSchema, SERVER_INFO } from './contracts.ts';
+import {
+  auditInputSchema,
+  auditReportSchema,
+  MUTATING,
+  patchInputSchema,
+  patchReportSchema,
+  READ_ONLY,
+  scanInputSchema,
+  secretReportSchema,
+  SERVER_INFO,
+} from './contracts.ts';
 import { toolResult } from './results.ts';
 
 export interface ServerContext {
@@ -9,6 +22,8 @@ export interface ServerContext {
   root: string;
   /** Exact loopback origins the audit browser may contact. */
   allowedOrigins: ReadonlySet<string>;
+  /** Verifier for host-issued approvals, or null when patching is disabled. */
+  grants: GrantStore | null;
 }
 
 /** Builds the MCP server for one connection. */
@@ -39,6 +54,20 @@ export function createServer(context: ServerContext): McpServer {
       annotations: READ_ONLY,
     },
     ({ url }) => toolResult('audit_wcag_route', () => auditWcagRoute(url, context.allowedOrigins)),
+  );
+
+  server.registerTool(
+    'propose_a11y_patch',
+    {
+      title: 'Apply an approved accessibility patch',
+      description:
+        'MUTATING. Adds an aria-label to one unnamed button or form control in a source file. A human must review the exact unified diff first; without that approval the call is refused and nothing changes.',
+      inputSchema: patchInputSchema,
+      outputSchema: patchReportSchema,
+      annotations: MUTATING,
+    },
+    (request, extra) =>
+      toolResult('propose_a11y_patch', () => proposeA11yPatch(context.root, context.grants, request, extra.mcpReq._meta?.[GRANT_META_KEY])),
   );
 
   return server;

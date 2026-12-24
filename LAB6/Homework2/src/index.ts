@@ -4,15 +4,20 @@ import path from 'node:path';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { createServer, type ServerContext } from './mcp/server.ts';
 import { parseAllowedOrigins } from './security/allowedOrigins.ts';
+import { GrantStore } from './security/grantStore.ts';
 import { resolveRoot, ToolFailure } from './security/projectRoot.ts';
 
 let context: ServerContext;
 try {
+  const grantKey = process.env.QA_GRANT_KEY;
+  // Child processes (Git and the browser) must not inherit the approval key.
+  delete process.env.QA_GRANT_KEY;
   const configured = process.env.QA_PROJECT_ROOT;
   if (!configured) throw new ToolFailure('QA_PROJECT_ROOT is not set.');
   context = {
     root: await resolveRoot(configured),
     allowedOrigins: parseAllowedOrigins(process.env.QA_ALLOWED_ORIGINS ?? ''),
+    grants: grantKey ? new GrantStore(grantKey) : null,
   };
 } catch (error) {
   console.error(`[FATAL] ${error instanceof ToolFailure ? error.message : 'Invalid server configuration.'}`);

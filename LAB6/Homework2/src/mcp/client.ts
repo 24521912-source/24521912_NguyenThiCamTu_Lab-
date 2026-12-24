@@ -6,12 +6,19 @@ import { PROTOCOL_VERSION } from './contracts.ts';
 export interface ServerProcessOptions {
   root: string;
   allowedOrigins?: readonly string[];
+  /** Enables patching. Only the approval host creates and keeps this key. */
+  grantKey?: string;
   onStderr?: (text: string) => void;
 }
 
 export function serverEnvironment(options: ServerProcessOptions): Record<string, string> {
   // Only the SDK's safe default variables are inherited, so provider keys never reach the server.
-  return { ...getDefaultEnvironment(), QA_PROJECT_ROOT: options.root, QA_ALLOWED_ORIGINS: (options.allowedOrigins ?? []).join(',') };
+  return {
+    ...getDefaultEnvironment(),
+    QA_PROJECT_ROOT: options.root,
+    QA_ALLOWED_ORIGINS: (options.allowedOrigins ?? []).join(','),
+    ...(options.grantKey ? { QA_GRANT_KEY: options.grantKey } : {}),
+  };
 }
 
 /** The entry point next to this module: `.ts` when run from source, `.js` when run from `dist`. */
