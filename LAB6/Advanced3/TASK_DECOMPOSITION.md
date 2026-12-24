@@ -46,7 +46,8 @@ Acceptance: Discovery, tool listing and calls work; legacy initialization works;
 Verify: npm test -- tests/mcp-protocol.test.ts; npm run build
 Commit: feat(mcp): serve stateless Streamable HTTP endpoint
 T04: Endpoint security
-Status: Pending
+Status: Completed
+Verification notes: http-security.test.ts passes (20 tests); typecheck, lint and build pass. The SDK originValidation() accepts a missing Origin, so src/http/security.ts implements the stricter check. On a timeout, 2026-07-28 callers get 504; a 2025-era reply is already streaming, so its connection is dropped.
 Objective: Enforce Origin, Host, authentication, size and time limits.
 Files: src/config.ts, src/http/security.ts, src/http/app.ts, .env.example, tests/http-security.test.ts
 Prerequisites: T03

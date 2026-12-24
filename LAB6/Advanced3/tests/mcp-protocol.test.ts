@@ -1,41 +1,29 @@
-import type { AddressInfo } from 'node:net';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { createApp } from '../src/http/app.ts';
 import { createServer, SERVER_INFO } from '../src/mcp/server.ts';
 import { SHA } from './fixtures.ts';
+import { AUTH, MODERN, modern, startApp, type TestServer } from './helpers.ts';
 
-const MODERN = '2026-07-28';
-const app = createApp(createServer);
+let server: TestServer;
 let url: string;
 
 beforeAll(async () => {
-  await new Promise<void>((resolve) => app.listen(0, '127.0.0.1', resolve));
-  url = `http://127.0.0.1:${(app.address() as AddressInfo).port}/mcp`;
+  server = await startApp(createServer);
+  url = server.url;
 });
-afterAll(() => app.close());
+afterAll(() => server.app.close());
 
 function post(body: unknown, headers: Record<string, string> = {}) {
   return fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers },
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...AUTH, ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
 
-/** A 2026-07-28 request: the version and client facts travel with every request. */
-function modern(method: string, params: Record<string, unknown> = {}, version = MODERN) {
-  const _meta = {
-    'io.modelcontextprotocol/protocolVersion': version,
-    'io.modelcontextprotocol/clientInfo': { name: 'raw', version: '1' },
-    'io.modelcontextprotocol/clientCapabilities': {},
-  };
-  return { jsonrpc: '2.0', id: 1, method, params: { ...params, _meta } };
-}
-
 async function connect(mode: 'modern' | 'legacy') {
   const client = new Client({ name: 'test', version: '1' }, mode === 'modern' ? { versionNegotiation: { mode: { pin: MODERN } } } : {});
-  await client.connect(new StreamableHTTPClientTransport(new URL(url)));
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: AUTH } }));
   return client;
 }
 
@@ -104,8 +92,8 @@ describe('raw HTTP', () => {
   });
 
   test('serves only POST /mcp', async () => {
-    expect((await fetch(url)).status).toBe(405);
-    expect((await fetch(url, { method: 'DELETE' })).status).toBe(405);
-    expect((await fetch(url.replace('/mcp', '/sse'))).status).toBe(404);
+    expect((await fetch(url, { headers: AUTH })).status).toBe(405);
+    expect((await fetch(url, { method: 'DELETE', headers: AUTH })).status).toBe(405);
+    expect((await fetch(url.replace('/mcp', '/sse'), { headers: AUTH })).status).toBe(404);
   });
 });
