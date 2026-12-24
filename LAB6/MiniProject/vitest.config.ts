@@ -6,7 +6,9 @@ export default defineConfig({
     restoreMocks: true,
     projects: [
       { extends: true, test: { name: 'contracts', include: ['packages/contracts/src/**/*.test.ts'] } },
-      { extends: true, test: { name: 'api', include: ['apps/api/tests/**/*.test.ts'] } },
+      // Forty conflicting transactions need more than the default 5 s on a busy machine. A test that times out
+      // also leaves requests behind, which then write into the next test.
+      { extends: true, test: { name: 'api', include: ['apps/api/tests/**/*.test.ts'], testTimeout: 60_000 } },
       {
         extends: true,
         // These tests start real server processes and a real headless browser.

@@ -15,16 +15,18 @@ export function PetitionCard() {
   const { petition } = useLiveData();
   const { apply } = useLiveActions();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
-  // One more while the request runs. React returns to the stored count when it ends, also after a failure.
-  const [isSigning, setIsSigning] = useOptimistic(false);
+  // The count that the user should see while the request runs. React drops it when the request ends, also
+  // after a failure. It is a total and not "+1", because the stored count may already include the signature.
+  const [expectedCount, setExpectedCount] = useOptimistic<number | null>(null);
   if (!petition) return null;
 
-  const count = petition.count + (isSigning ? 1 : 0);
+  const isSigning = expectedCount !== null;
+  const count = Math.max(petition.count, expectedCount ?? 0);
 
-  function sign() {
+  function sign(nextCount: number) {
     if (isSigning) return;
     startTransition(async () => {
-      setIsSigning(true);
+      setExpectedCount(nextCount);
       setResult(null);
       try {
         const { petition: record, alreadySigned } = await signPetition();
@@ -51,7 +53,7 @@ export function PetitionCard() {
       </p>
       <progress max={petition.goal} value={Math.min(count, petition.goal)} aria-label="Demo signatures" />
       {auth.status === 'signed-in' ? (
-        <button type="button" className="primary" aria-disabled={isSigning} onClick={sign}>
+        <button type="button" className="primary" aria-disabled={isSigning} onClick={() => sign(petition.count + 1)}>
           Add demo signature
         </button>
       ) : (

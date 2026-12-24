@@ -84,7 +84,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(evidence): add media hub and dossiers
 
 ## T09. Crisis and streak dashboard (Track B)
-- Status: Complete
+- Status: Completed
 - Notes: Typecheck, lint and build pass; npm test passes 155 tests. Results and tables are written only by the owner's scripts (npm run seed, npm run matchday); signed-in users can add reactions. Checked in two separate Chrome sessions against the live API, local MongoDB replica set, Firebase and Pusher: a loss, a correction and a win changed streak and rank in both windows, a repeated update wrote nothing, a reaction arrived in 0.9 s, and a burst of 25 reactions arrived complete. The second window sent no snapshot request during these updates and one after reconnecting.
 - Objective: Show streak, results, standings, rank movement and live fan reactions.
 - Files: apps/web dashboard, apps/api match and reaction modules, seed script
@@ -94,7 +94,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(dashboard): add live streak and standings views
 
 ## T10. Browser WebMCP
-- Status: Complete
+- Status: Completed
 - Notes: Typecheck, lint, npm test (163 tests) and build pass. API checked against the Chrome documentation and Chrome 159 started with the WebMCP feature on: getTools() lists four tools with their annotations; executeTool() ran both read-only tools, and deny, Escape and a cancelled call sent no request. Approved calls published a reaction and a signature through the live API, and an approved call with a forged token was refused with 401. requestUserInteraction is not in the current specification or in Chrome 159, so consent uses the page's own dialog, which runs through that method if a browser offers it. WebMCP needs the origin trial or chrome://flags/#enable-webmcp-testing.
 - Objective: Register typed browser tools with user consent and publish llms.txt.
 - Files: apps/web WebMCP module, apps/web/public/llms.txt
@@ -104,7 +104,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(webmcp): expose consent-gated browser tools
 
 ## T11. External MCP audit server
-- Status: Complete
+- Status: Completed
 - Notes: Reuses the Homework 2 server (MCP SDK 2.6). Typecheck, lint and build pass; npm test passes 237 tests with 1 skipped, because this Windows account cannot create file symlinks. The audit now waits for client-rendered pages. A real STDIO client scanned this project (158 files, three findings, all invented credentials in test files) and audited /, /reels, /matchday and one dossier of the running app with 0 violations. A foreign origin, a path outside the project and a patch without an approval host were refused. The CI workflow installs Chromium for these tests and now watches its own file name; it has not run on GitHub yet.
 - Objective: Reuse or implement the HW2 v2 server with scan_env_secrets, audit_wcag_route and propose_a11y_patch.
 - Files: packages/mcp-audit-server
@@ -135,7 +135,7 @@ Status values: Pending, In Progress, Completed, Blocked.
 
 ## T14. End-to-end, accessibility and performance hardening
 - Status: Blocked
-- Notes: Code complete. Typecheck, lint and build pass; npm test passes 272 tests with 1 skipped; npm run test:e2e passes 26 tests in installed Chrome and with the Playwright Chromium build that CI uses. They run the production build, the real API and Change Stream on a temporary MongoDB; Firebase, Cloudinary, Pusher and Sentry are replaced. They cover both storylines, 401 and 403, WebMCP consent, the audit agent, axe checks in two themes on five routes, keyboard traps, 320 px width, 44 px targets and a burst of 60 reactions. Fixed after measuring: two regions with one name, layout shift on / (0.517 to 0.001) and uncompressed responses. Local Lighthouse 13 (mobile): accessibility 100 on /, /reels, /matchday and one dossier, performance 95 to 100. Outstanding: the GitHub Actions run needs an authorized push.
+- Notes: Code complete. Typecheck, lint and build pass; npm test passes 272 tests with 1 skipped; npm run test:e2e passes 26 tests in installed Chrome and with the Playwright Chromium build that CI uses. They run the production build, the real API and Change Stream on a temporary MongoDB; Firebase, Cloudinary, Pusher and Sentry are replaced. They cover both storylines, 401 and 403, WebMCP consent, the audit agent, axe checks in two themes on five routes, keyboard traps, 320 px width, 44 px targets and a burst of 60 reactions. Fixed after measuring: two regions with one name, layout shift on / (0.517 to 0.001) and uncompressed responses. Local Lighthouse 13 (mobile): accessibility 100 on /, /reels, /matchday and one dossier, performance 95 to 100. Correction: the run just before the first commit of this task had 2 failed petition tests. The API tests exceeded the default 5 s limit on a busy machine, and the same investigation found that the petition count could briefly rise by 2. Both are fixed; the full suite then passed 5 of 5 runs under CPU load. Outstanding: the GitHub Actions run needs an authorized push.
 - Objective: Add Playwright flows and fix measured accessibility and performance problems.
 - Files: tests/e2e, CI workflow, affected UI files
 - Prerequisites: T10, T12, T13

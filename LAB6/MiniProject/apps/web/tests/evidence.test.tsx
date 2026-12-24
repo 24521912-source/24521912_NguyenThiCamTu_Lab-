@@ -171,6 +171,10 @@ describe('petition', () => {
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Add demo signature' }));
     await waitFor(() => expect(count()).toBe('8'));
+    // The live event of the same signature can arrive before the response. It must not count twice.
+    live.emit({ entity: 'petition', committedAt: COMMITTED_AT, record: petition({ count: 8, version: 9 }) });
+    await waitFor(() => expect(screen.getByText('Live events').nextSibling).toHaveTextContent(/^[1-9]/));
+    expect(count()).toBe('8');
     answer(json({ petition: petition({ count: 12, version: 13 }), alreadySigned: false }));
     expect(await screen.findByText('Your demo signature is counted.')).toBeInTheDocument();
     expect(count()).toBe('12');
