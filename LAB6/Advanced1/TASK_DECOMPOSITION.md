@@ -107,7 +107,7 @@ Advanced1/
 |----|------|--------|
 | T01 | Establish isolated project foundation | Completed |
 | T02 | Define shared mutation contracts | Completed |
-| T03 | Implement verified authentication boundary | Pending |
+| T03 | Implement verified authentication boundary | Completed |
 | T04 | Implement atomic MongoDB idempotency | Pending |
 | T05 | Expose authorized REST and event publishing | Pending |
 | T06 | Implement canonical reconciliation | Pending |
@@ -232,7 +232,9 @@ feat(contracts): define validated post mutation schemas
 
 ## T03 - Implement Verified Authentication Boundary
 
-Status: Pending
+Status: Completed
+
+Verification notes: auth.test.ts (15 tests), typecheck and lint pass. The tests run the real Firebase Admin SDK against rejected tokens; expiry is checked in the SDK's emulator mode with an unsigned token. The server refuses to start in emulator mode unless the project ID starts with demo-. A token issued by a live Firebase project is not verified in this task.
 
 ### Objective
 
