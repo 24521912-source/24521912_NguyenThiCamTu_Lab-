@@ -9,6 +9,11 @@ export default defineConfig({
       { extends: true, test: { name: 'api', include: ['apps/api/tests/**/*.test.ts'] } },
       {
         extends: true,
+        // These tests start real server processes and a real headless browser.
+        test: { name: 'mcp', include: ['packages/mcp-audit-server/tests/**/*.test.ts'], testTimeout: 60_000, hookTimeout: 60_000 },
+      },
+      {
+        extends: true,
         test: {
           name: 'web',
           environment: 'jsdom',

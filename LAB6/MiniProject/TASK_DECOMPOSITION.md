@@ -104,7 +104,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(webmcp): expose consent-gated browser tools
 
 ## T11. External MCP audit server
-- Status: Pending
+- Status: Complete
+- Notes: Reuses the Homework 2 server (MCP SDK 2.6). Typecheck, lint and build pass; npm test passes 237 tests with 1 skipped, because this Windows account cannot create file symlinks. The audit now waits for client-rendered pages. A real STDIO client scanned this project (158 files, three findings, all invented credentials in test files) and audited /, /reels, /matchday and one dossier of the running app with 0 violations. A foreign origin, a path outside the project and a patch without an approval host were refused. The CI workflow installs Chromium for these tests and now watches its own file name; it has not run on GitHub yet.
 - Objective: Reuse or implement the HW2 v2 server with scan_env_secrets, audit_wcag_route and propose_a11y_patch.
 - Files: packages/mcp-audit-server
 - Prerequisites: T02, T07

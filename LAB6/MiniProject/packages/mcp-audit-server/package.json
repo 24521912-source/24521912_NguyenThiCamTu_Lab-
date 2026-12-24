@@ -1,0 +1,21 @@
+{
+  "name": "@s3t/mcp-audit-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "parse5": "^8.1.1",
+    "playwright": "^1.66.1",
+    "typescript": "~5.9.3",
+    "zod": "^4.6.7"
+  }
+}
