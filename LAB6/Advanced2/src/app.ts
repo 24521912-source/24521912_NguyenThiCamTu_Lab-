@@ -7,6 +7,7 @@ import { errorHandler, HttpError } from './http/errors.ts';
 import { createAdminRouter } from './routes/admin.ts';
 import { createContentRouter } from './routes/content.ts';
 import { createMeRouter } from './routes/me.ts';
+import { createModerationRouter } from './routes/moderation.ts';
 
 export interface AppDeps {
   prisma: PrismaClient;
@@ -29,6 +30,7 @@ export function createApp({ prisma, verifyToken }: AppDeps) {
   app.use('/api/me', createMeRouter());
   app.use('/api/admin', createAdminRouter(prisma));
   app.use('/api/content', createContentRouter());
+  app.use('/api/moderation', createModerationRouter(prisma));
 
   app.use(() => {
     throw new HttpError(404, 'not_found', 'Not found.');

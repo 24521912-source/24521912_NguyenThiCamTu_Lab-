@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { getUser } from '../auth/authenticate.ts';
 import { authorize } from '../auth/authorize.ts';
+import { permissionsOf } from '../auth/permissions.ts';
 import { createContent, editContent, readContent } from '../content/contentService.ts';
 import { ContentKindSchema, PAYLOADS } from '../content/schemas.ts';
 import { HttpError, parseInput } from '../http/errors.ts';
@@ -25,7 +26,8 @@ export function createContentRouter(): Router {
   });
 
   router.get('/:kind/:id', authorize('feed:read'), async (req, res) => {
-    res.json(await readContent(kindOf(req), idOf(req)));
+    const mayModerate = permissionsOf(getUser(res).roles).includes('content:moderate');
+    res.json(await readContent(kindOf(req), idOf(req), mayModerate));
   });
 
   router.patch('/:kind/:id', authorize('content:write'), async (req, res) => {

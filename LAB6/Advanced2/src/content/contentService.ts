@@ -29,8 +29,9 @@ export async function createContent(
   }
 }
 
-export async function readContent(kind: ContentKind, id: string): Promise<ContentItem> {
-  const item = await findContent(kind, id);
+/** Hidden content does not exist for readers who may not moderate it. */
+export async function readContent(kind: ContentKind, id: string, withHidden = false): Promise<ContentItem> {
+  const item = await findContent(kind, id, withHidden);
   if (!item) throw notFound();
   return item;
 }

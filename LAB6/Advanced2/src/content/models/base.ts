@@ -5,6 +5,10 @@ export interface ContentBase {
   /** PostgreSQL users.id. MongoDB cannot check it, so it only ever comes from authenticate(). */
   authorId: string;
   clientRequestId: string;
+  hidden: boolean;
+  /** The moderation operation that set `hidden`, and its position in the audit log. */
+  moderationOperationId?: string | undefined;
+  moderationSequence: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -12,6 +16,9 @@ export interface ContentBase {
 export const baseFields = {
   authorId: { type: String, required: true },
   clientRequestId: { type: String, required: true },
+  hidden: { type: Boolean, required: true, default: false },
+  moderationOperationId: { type: String },
+  moderationSequence: { type: Number, required: true, default: 0 },
 };
 
 export const baseOptions = { timestamps: true, strict: 'throw' } satisfies SchemaOptions;

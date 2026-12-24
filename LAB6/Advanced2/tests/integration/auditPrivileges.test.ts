@@ -13,7 +13,7 @@ beforeAll(async () => {
   await db.connect();
   await db.query(
     `INSERT INTO moderation_audit_events (event_id, operation_id, event_type, actor_id, action, target_id)
-     SELECT $1 || ':attempt', $1::uuid, 'attempted', id, 'content.hide', $1 FROM users WHERE external_id = 'seed-moderator'`,
+     SELECT $1 || ':outcome', $1::uuid, 'completed', id, 'content.hide', $1 FROM users WHERE external_id = 'seed-moderator'`,
     [operationId],
   );
 });
@@ -22,7 +22,7 @@ afterAll(() => db.end());
 describe('runtime role', () => {
   it('can append and read audit events', async () => {
     const { rows } = await db.query('SELECT event_type FROM moderation_audit_events WHERE target_id = $1', [operationId]);
-    expect(rows).toEqual([{ event_type: 'attempted' }]);
+    expect(rows).toEqual([{ event_type: 'completed' }]);
   });
 
   it.each([

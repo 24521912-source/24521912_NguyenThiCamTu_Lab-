@@ -29,8 +29,8 @@ export async function findByRequest(kind: ContentKind, authorId: string, clientR
   return toItem(kind, await MODELS[kind].findOne({ authorId, clientRequestId }).orFail().lean());
 }
 
-export async function findContent(kind: ContentKind, id: string): Promise<ContentItem | null> {
-  const record = await MODELS[kind].findById(id).lean();
+export async function findContent(kind: ContentKind, id: string, withHidden: boolean): Promise<ContentItem | null> {
+  const record = await MODELS[kind].findOne(withHidden ? { _id: id } : { _id: id, hidden: false }).lean();
   return record && toItem(kind, record);
 }
 
@@ -42,7 +42,7 @@ export async function updateOwnContent(
   changes: object,
 ): Promise<ContentItem | null> {
   const record = await MODELS[kind]
-    .findOneAndUpdate({ _id: id, authorId }, { $set: changes }, { returnDocument: 'after', runValidators: true })
+    .findOneAndUpdate({ _id: id, authorId, hidden: false }, { $set: changes }, { returnDocument: 'after', runValidators: true })
     .lean();
   return record && toItem(kind, record);
 }
@@ -51,4 +51,30 @@ export async function updateOwnContent(
 export function isDuplicateRequest(error: unknown): boolean {
   const { code, keyPattern } = (error ?? {}) as { code?: unknown; keyPattern?: Record<string, unknown> };
   return code === 11000 && keyPattern?.clientRequestId !== undefined;
+}
+
+export interface Decision {
+  operationId: string;
+  sequence: number;
+  hidden: boolean;
+}
+
+/**
+ * Applies a moderation decision in one atomic update. The sequence in the filter keeps an
+ * older decision from replacing a newer one, and makes repeating a decision harmless.
+ */
+export async function applyDecision(
+  kind: ContentKind,
+  id: string,
+  { operationId, sequence, hidden }: Decision,
+): Promise<'applied' | 'superseded' | 'target_not_found'> {
+  const { matchedCount } = await MODELS[kind].updateOne(
+    { _id: id, moderationSequence: { $lt: sequence } },
+    { $set: { hidden, moderationOperationId: operationId, moderationSequence: sequence } },
+  );
+  if (matchedCount > 0) return 'applied';
+
+  const current = await MODELS[kind].findById(id).lean();
+  if (!current) return 'target_not_found';
+  return current.moderationOperationId === operationId ? 'applied' : 'superseded';
 }

@@ -28,7 +28,7 @@ T05	Authentication and RBAC middleware	Completed
 T06	Audited role administration	Completed
 T07	MongoDB models and indexes	Completed
 T08	Content API with deduplication	Completed
-T09	Cross-database moderation and reconciliation	Pending
+T09	Cross-database moderation and reconciliation	Completed
 T10	Change Streams to Pusher	Pending
 T11	Live feed client and end-to-end checks	Pending
 T12	Final verification and documentation	Pending
@@ -150,7 +150,8 @@ A simulated failure between the two databases is recovered by retry or reconcili
 Reconciliation is safe to run repeatedly and never updates audit rows.
 A stale operation cannot overwrite a newer moderation decision.
 Verification: npm run test:integration, npm run reconcile
-Status: Pending
+Status: Completed
+Verification notes: typecheck, lint, test and build pass; test:integration passes with 92 tests, 10 of them for this task. npm run reconcile completed one interrupted operation in the test databases, and a second run found nothing to do. The failure tests simulate the two gaps: the MongoDB write fails after the attempt, and the outcome cannot be written after the MongoDB change. Both are injected errors, not a stopped server. The request then answers 503 and the operation is finished by a retry or by the reconciliation. The audit sequence number is part of the MongoDB update filter, so a stale operation ends as failed with the reason superseded. There is no transaction across the databases, and a superseded entry only means that a newer decision was in force when the operation was finished. The sequence must keep growing: if PostgreSQL is restored from an older backup than MongoDB, new decisions can be refused as superseded. Moderation reasons are fixed codes, so no free text enters the log. The test databases are now dropped and created again before every integration run.
 Commit: feat(moderation): link content actions to audit events
 T10: Change Streams to Pusher
 Objective: Publish validated MongoDB changes to a Pusher channel.
