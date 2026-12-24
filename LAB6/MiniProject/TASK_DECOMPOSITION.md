@@ -24,7 +24,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: build(lab6): scaffold workspaces and quality gates
 
 ## T03. Shared contracts and dashboard domain rules
-- Status: Pending
+- Status: Completed
+- Notes: 2026-12-24. 66 tests, typecheck and lint pass. Streak, rank and demo-season logic is reused from HW3.
 - Objective: Define Zod contracts and pure losing-streak and rank-movement logic.
 - Files: packages/contracts
 - Prerequisites: T02

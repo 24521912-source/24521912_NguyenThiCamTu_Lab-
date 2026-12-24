@@ -1,4 +1,4 @@
-import { HealthSchema } from '@s3t/contracts';
+import { healthSchema } from '@s3t/contracts';
 import request from 'supertest';
 import { expect, it } from 'vitest';
 
@@ -8,6 +8,6 @@ const origin = 'http://localhost:5273';
 
 it('reports health and allows only the configured browser origin', async () => {
   const response = await request(createApp({ clientOrigin: origin })).get('/api/health').set('Origin', 'https://evil.example');
-  expect(HealthSchema.parse(response.body)).toEqual({ status: 'ok' });
+  expect(healthSchema.parse(response.body)).toEqual({ status: 'ok' });
   expect(response.headers['access-control-allow-origin']).toBe(origin);
 });
