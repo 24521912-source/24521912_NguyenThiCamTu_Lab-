@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const ServerEnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4100),
+  FIREBASE_PROJECT_ID: z.string().trim().min(1),
   CLIENT_ORIGIN: z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin),
 });
 
