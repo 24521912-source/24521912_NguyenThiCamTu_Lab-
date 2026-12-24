@@ -63,7 +63,7 @@ UI behavior and accessibility rules instead.
 | T08 | Synthetic token stream endpoint | Done |
 | T09 | Token batcher and stream client | Done |
 | T10 | Accessible web UI | Done |
-| T11 | Browser and accessibility tests | Pending |
+| T11 | Browser and accessibility tests | Done |
 | T12 | Before/after responsiveness measurement | Pending |
 | T13 | Deployment check and final documentation | Pending |
 
@@ -257,7 +257,7 @@ UI behavior and accessibility rules instead.
 
 ### T11 - Browser and accessibility tests
 
-- Status: Pending
+- Status: Done
 - Objective: Verify real browser behavior against the production build.
 - Files: `playwright.config.ts`, `e2e/stream.spec.ts`, `e2e/upload.spec.ts`,
   `e2e/accessibility.spec.ts`, `package.json`; UI files only if a test finds a defect
@@ -268,6 +268,12 @@ UI behavior and accessibility rules instead.
   - axe reports no WCAG A/AA violation in light and dark themes.
   - Target sizes and a 320 CSS pixel wide layout are checked.
 - Verification: `npm run build`, `npm run test:e2e`
+- Verification notes: lint, typecheck, test (130 tests), build and test:e2e (19 tests)
+  pass in Chromium. Every browser test also fails on a CSP violation or an uncaught page
+  error. Two deliberate defects were tried and then reverted: removing the `jitless`
+  setting and not aborting the previous run; the tests caught both. The automated checks
+  do not replace a test with a real screen reader. `e2e/fixtures.ts` was added to the
+  listed files.
 - Commit: `test(e2e): cover streaming keyboard and accessibility`
 
 ### T12 - Before/after responsiveness measurement
