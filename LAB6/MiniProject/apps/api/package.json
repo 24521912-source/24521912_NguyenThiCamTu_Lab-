@@ -8,7 +8,8 @@
     "start": "node --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --noEmit",
     "dev:db": "node scripts/dev-db.ts",
-    "seed": "node --env-file-if-exists=.env scripts/seed.ts"
+    "seed": "node --env-file-if-exists=.env scripts/seed.ts",
+    "matchday": "node --env-file-if-exists=.env scripts/matchday.ts"
   },
   "dependencies": {
     "@s3t/contracts": "*",

@@ -84,7 +84,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: feat(evidence): add media hub and dossiers
 
 ## T09. Crisis and streak dashboard (Track B)
-- Status: Pending
+- Status: Complete
+- Notes: Typecheck, lint and build pass; npm test passes 155 tests. Results and tables are written only by the owner's scripts (npm run seed, npm run matchday); signed-in users can add reactions. Checked in two separate Chrome sessions against the live API, local MongoDB replica set, Firebase and Pusher: a loss, a correction and a win changed streak and rank in both windows, a repeated update wrote nothing, a reaction arrived in 0.9 s, and a burst of 25 reactions arrived complete. The second window sent no snapshot request during these updates and one after reconnecting.
 - Objective: Show streak, results, standings, rank movement and live fan reactions.
 - Files: apps/web dashboard, apps/api match and reaction modules, seed script
 - Prerequisites: T06, T07

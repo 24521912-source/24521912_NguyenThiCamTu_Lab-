@@ -74,7 +74,7 @@ export const reactionSchema = z.object({
   id: idSchema,
   version: versionSchema,
   matchId: idSchema,
-  authorName: z.string().trim().min(1).max(60),
+  authorName: z.string().trim().min(1).max(80),
   text: z.string().trim().min(1, 'Write a reaction.').max(MAX_REACTION_LENGTH),
   createdAt: timestampSchema,
   /** True for invented content. The UI labels it. */

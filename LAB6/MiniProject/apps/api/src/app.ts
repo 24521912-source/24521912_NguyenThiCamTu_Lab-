@@ -9,6 +9,7 @@ import type { MediaService } from './media.ts';
 import { createMediaRouter } from './routes/media.ts';
 import { createPetitionRouter } from './routes/petition.ts';
 import { createPostsRouter } from './routes/posts.ts';
+import { createReactionsRouter } from './routes/reactions.ts';
 import { createReelsRouter } from './routes/reels.ts';
 import { createSnapshotRouter } from './routes/snapshot.ts';
 
@@ -35,6 +36,7 @@ export function createApp({ clientOrigin, verifyToken, moderatorUids, media }: A
   app.use('/api/v2/media', createMediaRouter(guards, media));
   app.use('/api/v2/petition', createPetitionRouter(guards));
   app.use('/api/v2/posts', createPostsRouter(guards, media));
+  app.use('/api/v2/reactions', createReactionsRouter(guards));
   app.use('/api/v2/reels', createReelsRouter(guards, media));
 
   app.use(() => {

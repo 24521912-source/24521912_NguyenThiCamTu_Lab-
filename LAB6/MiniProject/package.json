@@ -17,7 +17,8 @@
     "test": "node scripts/vitest.mjs run",
     "build": "npm run build --workspaces --if-present",
     "dev:db": "npm run dev:db -w @s3t/api",
-    "seed": "npm run seed -w @s3t/api"
+    "seed": "npm run seed -w @s3t/api",
+    "matchday": "npm run matchday -w @s3t/api --"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
