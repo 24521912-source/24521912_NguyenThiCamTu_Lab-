@@ -14,7 +14,8 @@ Status values: Pending, In Progress, Completed, Blocked.
 - Commit: docs(lab6): define mini project plan and guardrails
 
 ## T02. Workspace scaffold, quality gates and CI baseline
-- Status: Pending
+- Status: Completed
+- Notes: 2026-12-24. Clean npm ci, typecheck, lint, 2 tests and build pass. Reused: HW1 (auth, media, posts), HW2 (MCP, agent), HW3 (streak, standings, Sentry), Lab 5 Ex 3.2 (WebMCP). Recoil 0.7.7 crashes on React 19.3 (`ReactCurrentDispatcher` of undefined); the owner approved a small store on `useSyncExternalStore` instead. Rollup is pinned to 4.70.2 because Windows Application Control blocks newer native binaries. CI has not run on GitHub yet.
 - Objective: Inventory reusable work, verify package compatibility (including Recoil with React 19) and create the npm workspaces.
 - Files: package.json, package-lock.json, tsconfig and ESLint configs, apps/web, apps/api, packages/contracts, <git-root>/.github/workflows/lab6-miniproject.yml
 - Prerequisites: T01

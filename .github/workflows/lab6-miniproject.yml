@@ -1,0 +1,42 @@
+name: Lab 6 Mini Project CI
+
+on:
+  push:
+    paths:
+      - 'LAB6/MiniProject/**'
+      - '.github/workflows/lab6-miniproject-ci.yml'
+  pull_request:
+    paths:
+      - 'LAB6/MiniProject/**'
+      - '.github/workflows/lab6-miniproject-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-miniproject-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/MiniProject
+
+# No service credentials: external services are replaced by test doubles and MongoDB runs in memory.
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: LAB6/MiniProject/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
