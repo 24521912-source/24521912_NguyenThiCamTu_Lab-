@@ -115,7 +115,7 @@ Advanced1/
 | T08 | Implement persistent IndexedDB queue | Completed |
 | T09 | Implement safe offline replay engine | Completed |
 | T10 | Integrate real-time and reconnect lifecycle | Completed |
-| T11 | Verify end-to-end concurrency and recovery | Pending |
+| T11 | Verify end-to-end concurrency and recovery | Completed |
 | T12 | Complete acceptance and technical documentation | Pending |
 
 ---
@@ -639,7 +639,9 @@ feat(realtime): synchronize canonical posts across reconnects
 
 ## T11 - Verify End-to-End Concurrency and Recovery
 
-Status: Pending
+Status: Completed
+
+Verification notes: typecheck, lint, test (91 tests), test:integration (26 tests, real mongod), test:e2e (14 tests; 42 of 42 passed with --repeat-each=3) and build pass. The browser tests use the real API, a real mongod, the Firebase Auth Emulator and real Chromium IndexedDB. Pusher is a deterministic local fixture that speaks the Pusher protocol to the real pusher-js client; it does not verify the real provider. An integration test drops the unique index and shows that the same load then creates duplicates. Without a service worker the page cannot load while offline, so the reload test keeps the API unreachable instead of the whole network.
 
 ### Objective
 
