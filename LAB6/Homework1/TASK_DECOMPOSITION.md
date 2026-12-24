@@ -7,7 +7,7 @@
 - Architecture: Full-stack React and Express application
 - Total planned tasks: 12
 - Total planned commits: 12
-- Current progress: 2/12
+- Current progress: 3/12
 - Status: In progress
 
 ## Technology Stack
@@ -39,7 +39,7 @@
 |----|------|--------|
 | T01 | Project planning and documentation | Completed |
 | T02 | Frontend and backend scaffolding | Completed |
-| T03 | Shared validation contracts | Pending |
+| T03 | Shared validation contracts | Completed |
 | T04 | Firebase authentication | Pending |
 | T05 | Database and feed API | Pending |
 | T06 | Stories and evidence feed UI | Pending |
@@ -206,7 +206,9 @@ npm run typecheck
 npm run test
 ```
 
-**Status:** Pending
+**Status:** Completed
+
+**Verification notes:** `npm run typecheck`, `npm run lint` and `npm run test` passed (25 contract tests). The compiled server was also checked to load the shared TypeScript package under Node 24.
 
 **Commit**
 

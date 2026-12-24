@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lab6-hw1/contracts": "*",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "zod": "^4.6.7"

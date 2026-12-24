@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lab6-hw1/contracts": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
