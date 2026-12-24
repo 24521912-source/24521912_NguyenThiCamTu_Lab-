@@ -113,7 +113,7 @@ Advanced1/
 | T06 | Implement canonical reconciliation | Completed |
 | T07 | Implement optimistic submission interface | Completed |
 | T08 | Implement persistent IndexedDB queue | Completed |
-| T09 | Implement safe offline replay engine | Pending |
+| T09 | Implement safe offline replay engine | Completed |
 | T10 | Integrate real-time and reconnect lifecycle | Pending |
 | T11 | Verify end-to-end concurrency and recovery | Pending |
 | T12 | Complete acceptance and technical documentation | Pending |
@@ -529,7 +529,9 @@ feat(offline): persist user-scoped pending mutations
 
 ## T09 - Implement Safe Offline Replay Engine
 
-Status: Pending
+Status: Completed
+
+Verification notes: replay.test.ts (15 tests), the full unit suite (81 tests, run three times), typecheck and lint pass. Automatic retries stop after 6 attempts with delays of 1 to 30 seconds plus jitter. Retry moved from the single card to one button next to the Pending Sync badge, because one engine sends the whole queue.
 
 ### Objective
 

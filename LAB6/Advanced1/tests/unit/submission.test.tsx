@@ -33,7 +33,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 async function setup() {
-  render(<Workspace session={session} />);
+  render(<Workspace session={session} tokenVersion={0} />);
   await screen.findByText(/Nothing here yet/);
   const user = userEvent.setup();
   return {
@@ -52,8 +52,9 @@ it('shows a pending card at once and turns it into one confirmed card', async ()
 
   await write('Hello');
   const pending = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
-  expect(screen.getByRole('status').textContent).toBe('Pending Sync: 1 post');
+  expect(screen.getByRole('status').textContent).toBe('Pending Sync: 1 post. Sending…');
 
+  await waitFor(() => expect(respond).toHaveBeenCalledTimes(1));
   response.resolve(stored(sentRequests()[0]!));
   const confirmed = await screen.findByRole('article', { name: 'Posted: Hello' });
   expect(confirmed).toBe(pending);
@@ -89,13 +90,17 @@ it('sends one request for two submits in the same tick', async () => {
 });
 
 it('accepts a deliberate second post while the first is still in flight', async () => {
-  respond.mockReturnValue(new Promise(() => {}));
+  const response = Promise.withResolvers<Response>();
+  respond.mockReturnValueOnce(response.promise);
+  respond.mockImplementation(async (request) => stored(request));
   const { write } = await setup();
 
   await write('Same text');
   await write('Same text');
-
   expect(await screen.findAllByRole('article', { name: 'Pending Sync: Same text' })).toHaveLength(2);
+
+  response.resolve(stored(sentRequests()[0]!));
+  await waitFor(() => expect(screen.getAllByRole('article', { name: 'Posted: Same text' })).toHaveLength(2));
   const [first, second] = sentRequests();
   expect(first?.clientRequestId).not.toBe(second?.clientRequestId);
 });
@@ -106,8 +111,7 @@ it('keeps the ID and payload when a lost request is retried', async () => {
   const { user, write } = await setup();
 
   await write('Hello');
-  const card = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
-  await user.click(await within(card).findByRole('button', { name: 'Retry now' }));
+  await user.click(await screen.findByRole('button', { name: 'Retry now' }));
   await screen.findByRole('article', { name: 'Posted: Hello' });
 
   const [first, second] = sentRequests();
@@ -121,7 +125,7 @@ it('marks a permanent rejection as not posted, with the reason and no retry', as
   await write('Hello');
   const card = await screen.findByRole('article', { name: 'Not posted: Hello' });
   expect(within(card).getByText('Already used.')).toBeTruthy();
-  expect(within(card).queryByRole('button', { name: 'Retry now' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Retry now' })).toBeNull();
   expect(screen.getByRole('heading', { name: 'Your posts (0)' })).toBeTruthy();
 
   await user.click(within(card).getByRole('button', { name: 'Dismiss' }));
@@ -129,12 +133,13 @@ it('marks a permanent rejection as not posted, with the reason and no retry', as
 });
 
 it('keeps a dismissed post away while another one is still being sent', async () => {
-  respond.mockReturnValueOnce(new Promise(() => {}));
-  respond.mockResolvedValue(apiError(409, 'request_conflict', 'Already used.'));
+  respond.mockResolvedValueOnce(apiError(409, 'request_conflict', 'Already used.'));
+  respond.mockReturnValue(new Promise(() => {}));
   const { user, write } = await setup();
 
-  await write('Slow');
   await write('Refused');
+  await screen.findByRole('article', { name: 'Not posted: Refused' });
+  await write('Slow');
   await user.click(await screen.findByRole('button', { name: 'Dismiss' }));
 
   await waitFor(() =>
@@ -153,8 +158,8 @@ it.each([
   const { write } = await setup();
 
   await write('Hello');
-  const card = await screen.findByRole('article', { name: 'Pending Sync: Hello' });
-  expect(await within(card).findByRole('button', { name: 'Retry now' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Retry now' })).toBeTruthy();
+  expect(screen.getByRole('article', { name: 'Pending Sync: Hello' })).toBeTruthy();
 });
 
 it('stores the post before sending it and removes it after confirmation', async () => {

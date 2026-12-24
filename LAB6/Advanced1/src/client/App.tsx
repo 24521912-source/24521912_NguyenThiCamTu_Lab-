@@ -6,8 +6,8 @@ import { PostFeed } from './components/PostFeed.tsx';
 import { SignInForm } from './components/SignInForm.tsx';
 import { usePosts } from './hooks/usePosts.ts';
 
-export function Workspace({ session }: { session: Session }) {
-  const { state, loadStatus, refresh, submit, retry, dismiss } = usePosts(session);
+export function Workspace({ session, tokenVersion }: { session: Session; tokenVersion: number }) {
+  const { state, loadStatus, refresh, submit, dismiss, sync } = usePosts(session, tokenVersion);
 
   return (
     <>
@@ -15,8 +15,9 @@ export function Workspace({ session }: { session: Session }) {
       <PostFeed
         state={state}
         loadStatus={loadStatus}
+        syncStatus={sync.status}
         onReload={() => void refresh()}
-        onRetry={(operation) => void retry(operation)}
+        onRetry={() => void sync.syncNow()}
         onDismiss={(operation) => void dismiss(operation)}
       />
     </>
@@ -48,7 +49,9 @@ function Shell() {
         )}
         {auth.status === 'signed-out' && <SignInForm />}
         {/* The key discards all state of the previous account. */}
-        {auth.status === 'signed-in' && <Workspace key={auth.session.uid} session={auth.session} />}
+        {auth.status === 'signed-in' && (
+          <Workspace key={auth.session.uid} session={auth.session} tokenVersion={auth.tokenVersion} />
+        )}
       </main>
     </>
   );

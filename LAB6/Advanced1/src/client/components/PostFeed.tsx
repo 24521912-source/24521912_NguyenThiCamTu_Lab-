@@ -1,5 +1,6 @@
 import type { LoadStatus } from '../hooks/usePosts.ts';
 import type { Operation } from '../offline/queue.schema.ts';
+import type { SyncStatus } from '../offline/replay.ts';
 import type { PostState } from '../state/post.store.ts';
 import { selectConfirmedCount, selectFeed, selectUnsyncedCount } from '../state/selectors.ts';
 import { PendingSyncBadge } from './PendingSyncBadge.tsx';
@@ -8,19 +9,20 @@ import { PostCard } from './PostCard.tsx';
 interface PostFeedProps {
   state: PostState;
   loadStatus: LoadStatus;
+  syncStatus: SyncStatus;
   onReload: () => void;
-  onRetry: (operation: Operation) => void;
+  onRetry: () => void;
   onDismiss: (operation: Operation) => void;
 }
 
-export function PostFeed({ state, loadStatus, onReload, onRetry, onDismiss }: PostFeedProps) {
+export function PostFeed({ state, loadStatus, syncStatus, onReload, onRetry, onDismiss }: PostFeedProps) {
   const items = selectFeed(state);
 
   return (
     <section aria-labelledby="feed-title">
       <header className="feed-header">
         <h2 id="feed-title">Your posts ({selectConfirmedCount(state)})</h2>
-        <PendingSyncBadge count={selectUnsyncedCount(state)} />
+        <PendingSyncBadge count={selectUnsyncedCount(state)} status={syncStatus} onRetry={onRetry} />
       </header>
 
       {loadStatus.kind === 'loading' && <p>Loading posts…</p>}
@@ -40,7 +42,7 @@ export function PostFeed({ state, loadStatus, onReload, onRetry, onDismiss }: Po
           const { clientRequestId } = 'post' in item ? item.post : item.operation;
           return (
             <li key={clientRequestId}>
-              <PostCard item={item} onRetry={onRetry} onDismiss={onDismiss} />
+              <PostCard item={item} onDismiss={onDismiss} />
             </li>
           );
         })}

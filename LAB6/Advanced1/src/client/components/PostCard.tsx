@@ -13,11 +13,10 @@ const timeFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyl
 
 interface PostCardProps {
   item: FeedItem;
-  onRetry: (operation: Operation) => void;
   onDismiss: (operation: Operation) => void;
 }
 
-export function PostCard({ item, onRetry, onDismiss }: PostCardProps) {
+export function PostCard({ item, onDismiss }: PostCardProps) {
   const operation = 'operation' in item ? item.operation : null;
   const { content, createdAt } = 'post' in item ? item.post : { ...item.operation.payload, ...item.operation };
 
@@ -29,11 +28,6 @@ export function PostCard({ item, onRetry, onDismiss }: PostCardProps) {
         <time dateTime={createdAt}>{timeFormat.format(new Date(createdAt))}</time>
       </footer>
       {operation?.lastError && operation.state !== 'pending' && <p className="error">{operation.lastError}</p>}
-      {operation?.state === 'retryable' && (
-        <button type="button" onClick={() => onRetry(operation)}>
-          Retry now
-        </button>
-      )}
       {operation?.state === 'failed' && (
         <button type="button" onClick={() => onDismiss(operation)}>
           Dismiss

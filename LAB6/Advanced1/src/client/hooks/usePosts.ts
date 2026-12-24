@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useOptimistic, useReducer, useState } from 'react';
 
 import { PostPayloadSchema } from '../../shared/post.schema.ts';
-import { fetchPosts, sendPost, toApiError } from '../api/posts.ts';
+import type { Post } from '../../shared/post.schema.ts';
+import { fetchPosts, toApiError } from '../api/posts.ts';
 import type { Session } from '../auth/AuthProvider.tsx';
-import { addOperation, listOperations, removeOperations, updateOperation } from '../offline/queue.ts';
+import { addOperation, removeOperations } from '../offline/queue.ts';
 import type { Operation } from '../offline/queue.schema.ts';
 import { addOptimistic, emptyState, postReducer } from '../state/post.store.ts';
+import { useOfflineSync } from './useOfflineSync.ts';
 
 export type LoadStatus = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string };
 
 /** The feed of one account. Remount it (`key={uid}`) to switch accounts. */
-export function usePosts(session: Session) {
+export function usePosts(session: Session, tokenVersion: number) {
   const [state, dispatch] = useReducer(postReducer, emptyState);
   const [visibleState, showOptimistic] = useOptimistic(state, addOptimistic);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>({ kind: 'loading' });
+
+  const onOperation = useCallback((operation: Operation) => dispatch({ type: 'operation', operation }), []);
+  const onConfirmed = useCallback((post: Post) => dispatch({ type: 'canonical', posts: [post] }), []);
+  const sync = useOfflineSync({ session, tokenVersion, onOperation, onConfirmed });
+  const { flush } = sync;
 
   const refresh = useCallback(async () => {
     try {
@@ -25,35 +32,6 @@ export function usePosts(session: Session) {
   }, [session]);
 
   useEffect(() => void refresh(), [refresh]);
-
-  // Work left over from an earlier page load.
-  useEffect(() => {
-    listOperations(session.uid).then(
-      (operations) => operations.forEach((operation) => dispatch({ type: 'operation', operation })),
-      (error: unknown) => console.error('The offline queue could not be read:', error),
-    );
-  }, [session]);
-
-  const send = useCallback(
-    async (operation: Operation) => {
-      const { clientRequestId, payload } = operation;
-      try {
-        const post = await sendPost(session, { clientRequestId, ...payload });
-        dispatch({ type: 'canonical', posts: [post] });
-        await removeOperations(session.uid, [clientRequestId]);
-      } catch (error: unknown) {
-        const { kind, message } = toApiError(error);
-        const next: Operation = {
-          ...operation,
-          state: kind === 'rejected' ? 'failed' : 'retryable',
-          attempts: operation.attempts + 1,
-          lastError: message,
-        };
-        if (await updateOperation(next)) dispatch({ type: 'operation', operation: next });
-      }
-    },
-    [session],
-  );
 
   /**
    * Call inside a transition. One call is one logical submission with one request ID.
@@ -76,25 +54,16 @@ export function usePosts(session: Session) {
       };
       showOptimistic(operation);
       await addOperation(operation);
-      dispatch({ type: 'operation', operation });
-      void send(operation);
+      onOperation(operation);
+      flush();
     },
-    [session, send, showOptimistic],
+    [session, showOptimistic, onOperation, flush],
   );
 
-  /** Repeats the same request; the operation keeps its ID and payload. */
-  const retry = useCallback(
-    async (operation: Operation) => {
-      dispatch({ type: 'operation', operation: { ...operation, state: 'pending' } });
-      await send(operation);
-    },
-    [send],
-  );
-
-  const dismiss = useCallback(async (operation: Operation) => {
-    await removeOperations(operation.ownerUid, [operation.clientRequestId]);
-    dispatch({ type: 'dismiss', clientRequestId: operation.clientRequestId });
+  const dismiss = useCallback(async ({ ownerUid, clientRequestId }: Operation) => {
+    await removeOperations(ownerUid, [clientRequestId]);
+    dispatch({ type: 'dismiss', clientRequestId });
   }, []);
 
-  return { state: visibleState, loadStatus, refresh, submit, retry, dismiss };
+  return { state: visibleState, loadStatus, refresh, submit, dismiss, sync };
 }
