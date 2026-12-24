@@ -13,6 +13,8 @@ const API_RESPONSE_BYTES = 5 * 1024 * 1024;
 
 /** An expected failure. Its message is fixed text and may be shown to the caller. */
 export class ReviewError extends Error {}
+/** The pull request was closed or has a newer commit. There is nothing left to review for this run. */
+export class StaleRunError extends ReviewError {}
 
 export const runIdSchema = z.int().positive();
 
@@ -100,7 +102,7 @@ export function createReadClient({ repository, token, fetch: send = fetch }: Git
       ({ state, head, base }) =>
         state === 'open' && head.sha === headSha && head.repo?.id === run.head_repository.id && base.repo.full_name === repository,
     );
-    if (!pull) throw new ReviewError('No open pull request has this head SHA. The run is stale.');
+    if (!pull) throw new StaleRunError('No open pull request has this head SHA. The run is stale.');
     return { runId: run.id, headSha, pullNumber: pull.number, conclusion: run.conclusion };
   }
 

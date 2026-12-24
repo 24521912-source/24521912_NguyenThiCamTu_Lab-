@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
 import { EVIDENCE_ARTIFACT, EVIDENCE_WORKFLOW } from '../src/github/read-client.ts';
@@ -68,6 +68,47 @@ describe('pr-evidence.yml (untrusted)', () => {
     expect(last.if).toBe('always()');
     expect(last.run).toContain('docker rm --force');
   });
+});
+
+describe('pr-review.yml (trusted)', () => {
+  const review = load('.github/workflows/pr-review.yml');
+  const { text, workflow, steps } = review;
+  const { synthesize, publish } = workflow.jobs as { synthesize: Job; publish: Job };
+
+  test('follows the common rules', () => checkCommonRules(review));
+
+  test('starts only after the evidence workflow and never checks out pull request code', () => {
+    expect(workflow.on).toEqual({ workflow_run: { workflows: [load(EVIDENCE_WORKFLOW).workflow.name], types: ['completed'] } });
+    for (const step of steps.filter(({ uses }) => uses?.startsWith('actions/checkout@'))) {
+      expect(step.with).toEqual({ 'persist-credentials': false });
+    }
+  });
+
+  test('only the publisher can write, and only to pull requests', () => {
+    expect(workflow.permissions).toEqual({});
+    expect(synthesize.permissions).toEqual({ contents: 'read', actions: 'read', 'pull-requests': 'read' });
+    expect(publish.permissions).toEqual({ contents: 'read', actions: 'read', 'pull-requests': 'write' });
+  });
+
+  test('keeps the Gemini key and the MCP token away from the publisher', () => {
+    expect(JSON.stringify(publish)).not.toContain('secrets.');
+    expect(text.match(/secrets\.\w+/g)).toEqual(['secrets.GEMINI_API_KEY', 'secrets.MCP_AUTH_TOKEN']);
+  });
+});
+
+test('only the comment publisher sends write requests, and none can merge or approve', () => {
+  const root = new URL('../', import.meta.url);
+  const files = ['src', 'scripts'].flatMap((folder) =>
+    readdirSync(new URL(folder, root), { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => `${folder}/${name.replaceAll('\\', '/')}`),
+  );
+  expect(files).toContain('src/publish/comment.ts');
+  for (const file of files) {
+    const source = readFileSync(new URL(file, root), 'utf8');
+    if (file !== 'src/publish/comment.ts') expect(source, file).not.toMatch(/'(?:PATCH|PUT|DELETE)'|method: 'POST'/);
+    expect(source, file).not.toMatch(/\/merges?\b|\/reviews\b|\/contents\b|\/git\/refs|graphql/);
+  }
 });
 
 test('the preview container gets no privileges, volumes or variables from the host', () => {

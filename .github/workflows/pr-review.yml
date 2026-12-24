@@ -1,0 +1,90 @@
+# Stage 2 of 2. Has secrets, so it never checks out or runs pull request code.
+# workflow_run always uses this file and the code from the default branch.
+name: PR review
+
+on:
+  workflow_run:
+    workflows: ['PR evidence']
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: pr-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/Advanced3
+
+jobs:
+  synthesize:
+    name: Verify evidence and ask Gemini
+    # Off until the maintainer configures the deployed MCP server.
+    if: github.event.workflow_run.event == 'pull_request' && vars.MCP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      reviewed: ${{ steps.result.outputs.reviewed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Write review.json, or nothing when the run is stale
+        run: node scripts/review.ts
+        env:
+          GITHUB_READ_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          MCP_URL: ${{ vars.MCP_URL }}
+          MCP_ORIGIN: ${{ vars.MCP_ORIGIN }}
+          MCP_AUTH_TOKEN: ${{ secrets.MCP_AUTH_TOKEN }}
+      - id: result
+        run: if [ -f review.json ]; then echo "reviewed=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.result.outputs.reviewed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: LAB6/Advanced3/review.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    name: Publish one comment
+    needs: synthesize
+    if: needs.synthesize.outputs.reviewed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: review.json
+          path: LAB6/Advanced3
+      - run: node scripts/publish.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}

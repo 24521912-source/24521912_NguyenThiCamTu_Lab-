@@ -10,6 +10,7 @@ dist/
 
 # Generated evidence, test output and logs
 /evidence/
+/review.json
 playwright-report/
 test-results/
 *.log

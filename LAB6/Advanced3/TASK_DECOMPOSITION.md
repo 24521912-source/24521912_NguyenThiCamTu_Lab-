@@ -118,7 +118,8 @@ Acceptance: contents: read only; no secrets; exact head SHA; pinned actions; per
 Verify: npm test -- tests/workflow-policy.test.ts, then a run on a test PR
 Commit: ci(review): collect evidence in unprivileged job
 T12: Trusted synthesis and publisher workflow
-Status: Pending
+Status: Blocked (sandbox run)
+Verification notes: publisher.test.ts (7 tests) and workflow-policy.test.ts (10 tests) pass against a fake GitHub; the full suite (128 tests), typecheck, lint, build and actionlint pass. Blocked: workflow_run starts only from the default branch on GitHub (R4), so the first real run needs a push plus the MCP and Gemini settings.
 Objective: Verify provenance, synthesize, and create or update one bot comment.
 Files: .github/workflows/pr-review.yml, src/publish/verify-source.ts, src/publish/comment.ts, tests/publisher.test.ts
 Prerequisites: T10, T11; workflow on the sandbox default branch
