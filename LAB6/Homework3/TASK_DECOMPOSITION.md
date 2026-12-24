@@ -15,7 +15,7 @@ Task overview
 ID	Task	Status	Dependencies
 T01	Inspect repository and establish project documentation	Done	None
 T02	Establish React 19 and strict TypeScript toolchain	Done	T01
-T03	Define validated domain contracts and demo fixtures	Pending	T02
+T03	Define validated domain contracts and demo fixtures	Done	T02
 T04	Implement and test current losing streak calculation	Pending	T03
 T05	Implement and test standings and rank movement	Pending	T03
 T06	Build accessible responsive dashboard	Pending	T04, T05
@@ -82,7 +82,8 @@ Open the displayed development URL and verify the application renders.
 
 Proposed commit: chore(hw3): establish strict React and Vite toolchain
 T03 — Define validated domain contracts and demo fixtures
-Status: Pending
+Status: Done
+Verification notes: typecheck, lint, test (27 tests) and build pass with Zod 4.6.7. The canonical rule is in src/domain/canonical.ts: the higher version wins, and serialized content breaks a tie. Fixtures describe one synthetic ten-team season.
 Objective: Establish canonical typed records and validation rules for the tracker before computing metrics or connecting the service.
 Prerequisites: T02.
 
