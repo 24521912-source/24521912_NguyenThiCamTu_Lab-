@@ -64,7 +64,8 @@ Acceptance: Record the installed SDK exports, model ID, protocol version receive
 Verify: npm run smoke:gemini (real provider call)
 Commit: test(gemini): verify remote MCP compatibility
 T06: Disposable preview environment
-Status: Pending
+Status: Blocked (container run)
+Verification notes: Blocked: the Docker Desktop engine on this machine stays in the 'starting' state (HTTP 500), so no container was built or run. Checked without Docker: the preview server answers 200 and 404, preview.ps1 fails cleanly, and preview.sh removes the container after success and failure against a stub docker command.
 Objective: Run the change under review in an isolated, resource-limited container.
 Files: preview/Dockerfile, preview/app/*, scripts/preview.ps1, scripts/preview.sh
 Prerequisites: T01; Docker Desktop locally or an agreed equivalent
