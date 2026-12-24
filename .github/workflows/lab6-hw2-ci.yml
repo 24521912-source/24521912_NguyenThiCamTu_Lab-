@@ -1,0 +1,45 @@
+name: Lab 6 Homework 2 CI
+
+on:
+  push:
+    paths:
+      - 'LAB6/Homework2/**'
+      - '.github/workflows/lab6-hw2-ci.yml'
+  pull_request:
+    paths:
+      - 'LAB6/Homework2/**'
+      - '.github/workflows/lab6-hw2-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-hw2-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: LAB6/Homework2
+
+jobs:
+  verify:
+    name: Quality and browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: LAB6/Homework2/package-lock.json
+      - run: npm ci
+      # Vitest and Playwright both use a real browser. No provider key is needed or configured.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:e2e

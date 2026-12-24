@@ -43,7 +43,7 @@ T07	Verify complete MCP protocol and tool integration	T03, T04, T06	Done	test(hw
 T08	Connect tools to the agent and trusted approval host	T07	Done	feat(hw2): connect MCP tools to the trusted agent approval host
 T09	Enforce the 15-step agent limit and post-patch re-audit	T08	Done	feat(hw2): enforce bounded agent execution and re-audit
 T10	Complete security regression and Playwright E2E verification	T09	Done	test(hw2): add end-to-end and security regression coverage
-T11	Add scoped GitHub Actions verification	T10	Pending	ci(hw2): add scoped quality and browser verification workflow
+T11	Add scoped GitHub Actions verification	T10	Done	ci(hw2): add scoped quality and browser verification workflow
 T12	Finalize documentation and perform final acceptance	T11	Pending	docs(hw2): finalize QA agent documentation and acceptance checklist
 4. Detailed tasks
 T01 — Verify workspace, bootstrap TypeScript and project rules
@@ -318,7 +318,7 @@ Commit: test(hw2): add end-to-end and security regression coverage
 
 Verification notes: typecheck, lint, build, test (105 passed, 1 skipped) and test:e2e (3 passed) succeeded on Windows 11 with real Chromium and a scripted model. The skipped test needs file symlinks, which Windows allows only with admin rights or Developer Mode; directory junction escapes are tested. Removing five safeguards one at a time made tests fail; the source-revision check needed a stronger test first.
 T11 — Add scoped GitHub Actions verification
-Status: Pending
+Status: Done
 Prerequisites: T10
 
 Objective: Create a reproducible CI workflow scoped to Homework2 without interfering with other labs.
@@ -326,12 +326,12 @@ Objective: Create a reproducible CI workflow scoped to Homework2 without interfe
 Affected paths: repository-root-relative .github/workflows/lab6-hw2-ci.yml
 
 Work and acceptance criteria:
-- [ ] Confirm the actual repository-root-relative Homework2 path before writing workflow filters and working-directory.
-- [ ] Trigger the workflow for relevant homework and workflow file changes on push/pull request.
-- [ ] Use compatible Node version, npm ci with committed lockfile, Playwright Chromium installation and a bounded job timeout.
-- [ ] Run typecheck, lint, Vitest, build and Playwright E2E.
-- [ ] Configure least necessary workflow permissions; no live provider secrets or external model calls in CI.
-- [ ] Preserve existing workflows and unrelated exercises; distinguish local checks from an observed remote CI run.
+- [x] Confirm the actual repository-root-relative Homework2 path before writing workflow filters and working-directory.
+- [x] Trigger the workflow for relevant homework and workflow file changes on push/pull request.
+- [x] Use compatible Node version, npm ci with committed lockfile, Playwright Chromium installation and a bounded job timeout.
+- [x] Run typecheck, lint, Vitest, build and Playwright E2E.
+- [x] Configure least necessary workflow permissions; no live provider secrets or external model calls in CI.
+- [x] Preserve existing workflows and unrelated exercises; distinguish local checks from an observed remote CI run.
 Verification from Homework2:
 npm ci
 npx playwright install chromium
@@ -344,6 +344,8 @@ git diff --check
 Expected: Local CI-equivalent checks pass and workflow YAML is scoped correctly. Remote GitHub Actions status is verified only after an authorized push and an actual run.
 
 Commit: ci(hw2): add scoped quality and browser verification workflow
+
+Verification notes: The workflow commands were run locally on Windows after npm ci: typecheck, lint, test (105 passed, 1 skipped), build and test:e2e (3 passed) succeeded. Two earlier full test runs had 4 and 3 failures. The recorded error was that the server connection closed during the MCP discovery probe, while other work was running on the machine. The cause was not found; the next 12 full runs passed, and no retry was added. The workflow has not run on GitHub because nothing was pushed.
 T12 — Finalize documentation and perform final acceptance
 Status: Pending
 Prerequisites: T11
@@ -404,4 +406,4 @@ Hard 15-step limit and actual post-patch re-audit	T09	T09–T10
 Typecheck, lint, Vitest, build, real Playwright E2E	T01–T10	T10–T12
 Scoped GitHub Actions	T11	T11–T12
 Project rules, AGENTS, task plan, genuine failure audit, final README	T01, T12	T12
-Current next task: T11 — Add scoped GitHub Actions verification.
+Current next task: T12 — Finalize documentation and perform final acceptance.
