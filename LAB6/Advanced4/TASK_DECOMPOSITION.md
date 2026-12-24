@@ -58,7 +58,7 @@ UI behavior and accessibility rules instead.
 | T03 | Express app with authentication and roles | Done |
 | T04 | Image signature detection | Done |
 | T05 | Guarded upload route | Done |
-| T06 | Media ownership and publication | Pending |
+| T06 | Media ownership and publication | Done |
 | T07 | Security headers and CORS | Pending |
 | T08 | Synthetic token stream endpoint | Pending |
 | T09 | Token batcher and stream client | Pending |
@@ -156,7 +156,7 @@ UI behavior and accessibility rules instead.
 
 ### T06 - Media ownership and publication
 
-- Status: Pending
+- Status: Done
 - Objective: Prevent unsafe references and access to unapproved media.
 - Files: `server/media/routes.ts`, `server/media/store.ts`, `server/app.ts`,
   `tests/media-access.test.ts`
@@ -167,6 +167,9 @@ UI behavior and accessibility rules instead.
   - Other users receive 404, so the existence of private media is not disclosed.
   - The response content type comes from server metadata.
 - Verification: `npm run lint`, `npm run typecheck`, `npm test -- media-access`
+- Verification notes: lint, typecheck, test media-access (14 tests) and test upload pass.
+  Published media is readable by every signed-in user, not by anonymous visitors, because
+  the plan does not ask for public access.
 - Commit: `feat(media): enforce ownership and explicit publication`
 
 ### T07 - Security headers and CORS

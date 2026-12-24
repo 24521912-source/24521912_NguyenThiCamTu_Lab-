@@ -1,15 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ImageType } from './signature.ts';
+import { z } from 'zod';
 
-export interface MediaRecord {
-  id: string;
-  owner: string;
-  type: ImageType;
-  size: number;
-  published: boolean;
-}
+const idSchema = z.uuidv4();
+
+const recordSchema = z.object({
+  id: idSchema,
+  owner: z.string(),
+  type: z.enum(['image/jpeg', 'image/png']),
+  size: z.number().int().positive(),
+  published: z.boolean(),
+});
+
+export type MediaRecord = z.output<typeof recordSchema>;
 
 /** Keeps each image as `<id>.bin` with its metadata in `<id>.json`. Only the server chooses the ID. */
 export class MediaStore {
@@ -19,7 +23,7 @@ export class MediaStore {
     this.#dir = path.resolve(dir);
   }
 
-  async save(owner: string, type: ImageType, bytes: Buffer): Promise<MediaRecord> {
+  async save(owner: string, type: MediaRecord['type'], bytes: Buffer): Promise<MediaRecord> {
     const record: MediaRecord = { id: randomUUID(), owner, type, size: bytes.length, published: false };
     await mkdir(this.#dir, { recursive: true });
     try {
@@ -34,7 +38,33 @@ export class MediaStore {
     return record;
   }
 
+  /** Returns null for unknown media and for anything that is not a UUID, before any path is built. */
+  async find(id: string): Promise<MediaRecord | null> {
+    if (!idSchema.safeParse(id).success) return null;
+    try {
+      return recordSchema.parse(JSON.parse(await readFile(this.#file(id, 'json'), 'utf8')));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+
+  read(record: MediaRecord): Promise<Buffer> {
+    return readFile(this.#file(record.id, 'bin'));
+  }
+
+  async publish(record: MediaRecord): Promise<MediaRecord> {
+    const published = { ...record, published: true };
+    const target = this.#file(record.id, 'json');
+    const temporary = `${target}.${randomUUID()}.tmp`;
+    // A rename replaces the metadata in one step, so a crash cannot leave a half-written file.
+    await writeFile(temporary, JSON.stringify(published), { flag: 'wx' });
+    await rename(temporary, target);
+    return published;
+  }
+
+  /** `idSchema` also protects this last step, in case a caller ever passes an unchecked value. */
   #file(id: string, extension: 'bin' | 'json') {
-    return path.join(this.#dir, `${id}.${extension}`);
+    return path.join(this.#dir, `${idSchema.parse(id)}.${extension}`);
   }
 }
