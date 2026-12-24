@@ -14,12 +14,18 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "db:local": "node --env-file=.env scripts/local-db.ts",
-    "check:services": "node --env-file=.env scripts/check-services.ts"
+    "check:services": "node --env-file=.env scripts/check-services.ts",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "test:integration": "node --env-file=.env scripts/vitest.mjs run --config vitest.integration.config.ts"
   },
   "overrides": {
     "rollup": "4.70.2"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
     "express": "^5.3.0",
     "mongoose": "^9.13.6",
     "zod": "^4.6.7"
@@ -34,6 +40,7 @@
     "globals": "^16.5.0",
     "mongodb-memory-server": "^12.1.0",
     "pg": "^8.23.1",
+    "prisma": "~7.10.1",
     "supertest": "^7.3.2",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0",

@@ -22,7 +22,7 @@ Summary
 ID	Objective	Status
 T01	Project baseline and tooling	Completed
 T02	Local PostgreSQL and MongoDB replica set	Completed
-T03	Relational schema, migrations and seed	Pending
+T03	Relational schema, migrations and seed	Completed
 T04	Append-only database privileges	Pending
 T05	Authentication and RBAC middleware	Pending
 T06	Audited role administration	Pending
@@ -69,7 +69,8 @@ A composite index exists on (target_id, action_timestamp).
 Audit rows have no cascading foreign keys.
 Seed data is synthetic and safe to run twice.
 Verification: npx prisma validate, npx prisma migrate dev, npx prisma db seed, npm run test:integration
-Status: Pending
+Status: Completed
+Verification notes: prisma validate, migrate dev and db seed pass on the development database; test:integration (5 tests) applies the same migration to polyglot_test, runs the seed twice and checks keys, indexes, foreign keys and constraints in the PostgreSQL catalogs. typecheck, lint, test and build pass. Decisions: the event ID is "<operation_id>:attempt" or "<operation_id>:outcome", so the primary key allows one attempt and one outcome per operation (a CHECK constraint enforces the format); a sequence number orders decisions without relying on clocks; the actor reference uses RESTRICT, so a user with audit history cannot be deleted. Prisma 7.10.1 reads prisma.config.ts. npm audit reports 4 high advisories in the Prisma command-line tool (effect, mysql2), a development dependency whose fix is Prisma 8; npm audit --omit=dev reports none.
 Commit: feat(db): add identity, role and audit schema
 T04: Append-only database privileges
 Objective: Separate the migration role from the restricted runtime role.
